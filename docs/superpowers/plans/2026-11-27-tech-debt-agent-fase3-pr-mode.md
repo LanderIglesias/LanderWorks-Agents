@@ -20,12 +20,12 @@
 - Límites de contenedor: `--memory 2g --cpus 2 --pids-limit 512 --cap-drop ALL --security-opt no-new-privileges`. Tiempos: `install` 300 s, `agent` 1200 s. Tamaño máximo de `/work`: 1 GiB.
 - Parches: máximo 1 MB en total y 200 archivos.
 - Rama: `senior-cleanup/<sha7>`, con sufijo `-<YYYYmmdd-HHMMSS>` si ya existe en el remoto. Push solo a `HEAD:refs/heads/<rama>`, nunca `--force`.
-- Coste: `CostGuard` propio en `TECH_DEBT_FIX_DB_PATH` (por defecto `data/tech_debt_fix.sqlite3` bajo la raíz del repo), 10 €/mes, 5 ejecuciones/día, reserva de 2.0 USD.
+- Coste: `CostGuard` propio en `TECH_DEBT_FIX_DB_PATH` (por defecto `backend/data/tech_debt_fix.sqlite3`, junto a la base de la fase 1), 10 €/mes, 5 ejecuciones/día, reserva de 2.0 USD.
 - Modelo dentro del contenedor: `claude-sonnet-5-5`.
 - Aviso fijo arriba de la descripción del PR, nunca truncado: `> Los tests en verde no garantizan que el código sea seguro. La revisión humana es el control final.`
 - Descripción del PR: máximo 60 000 caracteres.
 - Textos de usuario en español; el README del agente sigue en inglés.
-- Variables de activación del host: `TECH_DEBT_FIX_ENABLED=1`, `GITHUB_FIX_TOKEN`, `TECH_DEBT_FIX_ALLOWLIST` (`owner/repo,owner/repo`). **Desviación consciente de la spec:** `ANTHROPIC_API_KEY` la lee solo el compose del sandbox para `keyproxy`; el host no la necesita y en su lugar comprueba que `keyproxy` responde.
+- Variables de activación del host: `TECH_DEBT_FIX_ENABLED=1`, `GITHUB_FIX_TOKEN`, `TECH_DEBT_FIX_ALLOWLIST` (`owner/repo,owner/repo`). `ANTHROPIC_API_KEY` la lee solo el compose del sandbox para `keyproxy`; el host no la necesita y en su lugar comprueba que `keyproxy` responde.
 
 ## Review Focus
 
@@ -93,7 +93,7 @@ def test_load_config_completa():
 def test_load_config_desactivada(env): assert load_config(env, in_container=False) is None
 def test_load_config_dentro_de_un_contenedor_es_none(): assert load_config(FULL_ENV, in_container=True) is None
 
-# parametrizado: "https://github.com/ana/demo-py", "https://github.com/ANA/Demo-Py.git", "github.com/ana/demo-py/"
+# parametrizado: "https://github.com/ana/demo-py", "https://github.com/ANA/Demo-Py.git", "https://www.github.com/ana/demo-py/"
 def test_check_repo_acepta_variantes(url, cfg): assert check_repo(cfg, url)[1].lower() == "demo-py"
 def test_check_repo_fuera_de_lista_403(cfg): ...  # FixError.status == 403
 
@@ -112,7 +112,7 @@ def test_scrub_recorta_por_el_final():
 ```
 
 - [ ] **Step 2: Run to verify fail.** `.venv/Scripts/python -m pytest tests/tech_debt_agent/test_fix_allowlist.py tests/tech_debt_agent/test_fix_scrub.py -q` → FAIL (`ModuleNotFoundError`).
-- [ ] **Step 3: Implement** `fix/config.py` y `fix/scrub.py`. `db_path`: `TECH_DEBT_FIX_DB_PATH` o `<raíz>/data/tech_debt_fix.sqlite3`, igual que `cost_guard.default_db_path`.
+- [ ] **Step 3: Implement** `fix/config.py` y `fix/scrub.py`. `db_path`: `TECH_DEBT_FIX_DB_PATH` o `<raíz>/backend/data/tech_debt_fix.sqlite3`, igual que `cost_guard.default_db_path`.
 - [ ] **Step 4: Run to verify pass** (mismo comando) → PASS.
 - [ ] **Step 5: Commit** `feat(tech-debt-fix): configuración, lista permitida, guarda local y limpiador de credenciales`
 

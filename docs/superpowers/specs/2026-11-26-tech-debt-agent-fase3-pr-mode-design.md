@@ -229,7 +229,7 @@ Se trunca a 60 000 caracteres (el límite de GitHub es 65 536) con un aviso. El 
 
 - `POST /tech-debt/fix/stream` con body `{url}`, mismo formato SSE que `/analyze/stream`. Pasos: `allowlist`, `analyze`, `clone`, `install`, `agent` (con un latido cada 15 s), `validate`, `apply`, `secrets_scan`, `push`, `pr`, `done` / `error`. Al cerrarse la conexión se cancela todo y se hace `docker kill`.
 - `GET /tech-debt/fix/config` devuelve `{enabled, repos}` para que la demo pinte el botón solo en esos repos.
-- **Activación:** el router de fix existe solo si `TECH_DEBT_FIX_ENABLED=1`, `GITHUB_FIX_TOKEN`, `ANTHROPIC_API_KEY` y `TECH_DEBT_FIX_ALLOWLIST` (`owner/repo,owner/repo`) están definidos, `docker` responde y `keyproxy` está levantado. Si no, `/fix/*` devuelve 404 y la demo no enseña el botón.
+- **Activación:** el router de fix existe solo si `TECH_DEBT_FIX_ENABLED=1`, `GITHUB_FIX_TOKEN` y `TECH_DEBT_FIX_ALLOWLIST` (`owner/repo,owner/repo`) están definidos, `docker` responde y `keyproxy` está levantado. El host no lee `ANTHROPIC_API_KEY`: solo la recibe `keyproxy` desde el compose del sandbox, y el host comprueba que `keyproxy` responde. Si no, `/fix/*` devuelve 404 y la demo no enseña el botón.
 - **Host y Origin (punto 8):** el router de fix rechaza con 403 toda petición cuyo `Host` no sea `localhost:<puerto>` o `127.0.0.1:<puerto>`, y toda petición con `Origin` distinto de esos mismos orígenes. Así no se puede llamar desde otra web con DNS rebinding.
 - La lista compara `owner/repo` en minúsculas tras `normalize_github_url`.
 - Rate limit con el `limiter` existente.
