@@ -10,7 +10,8 @@ Arreglas los hallazgos de un `report.json` del tech debt agent sobre el repo abi
 lotes, en una rama nueva, con un commit por lote que no rompe tests. Habla con el usuario
 en español.
 
-Informe: `$ARGUMENTS`. Si viene vacío, pide la ruta y no sigas sin ella.
+Informe: `$ARGUMENTS`. Si viene vacío, pide la ruta y no sigas sin ella. Si termina en
+`--headless`, sigue además el apartado "Modo headless" del final.
 
 ## Scripts
 
@@ -293,3 +294,25 @@ Después:
 - **No analizado en el informe** (`not_analyzed`) y **descartados** (`rejected`, con su
   motivo): una línea cada uno.
 - Comprueba con `git status --porcelain` que el árbol quedó limpio.
+
+## Modo headless
+
+Se activa si `$ARGUMENTS` termina en `--headless`. Lo usa el modo PR del tech debt agent,
+dentro de un contenedor sin nadie al otro lado. La ruta del informe es lo que va antes de
+`--headless`: úsala en lugar de `$ARGUMENTS` en `plan.py check` y `plan.py plan`. No uses
+`AskUserQuestion`; cada momento se resuelve así:
+
+| Momento | Regla headless |
+|---|---|
+| `Empezar` | "Sí, todo", pero sin editar nada en los lotes con confirmación: los automáticos se aplican y después cada lote con confirmación sigue la regla de `Lote N/M`. Ningún lote queda `pending`. |
+| `Tests` (sin comando detectado, o la línea base da `collect_error` o `timed_out`) | "No hay tests": todos los lotes pasan a confirmación, así que no hay commits ni PR. El `tail` de la línea base se guarda en la `note` para el resumen. |
+| Línea base con `opaque_red` | Igual que en local: todos los lotes pasan a confirmación. |
+| `Lote N/M` (confirmación) | No se aplica y no se edita ningún archivo. Lee los archivos de los hallazgos del lote (no te quedes en el `why` y el `fix` del informe) y escribe en `/out/proposals/<N>.md` lo mismo que el paso 4 enseñaría: el texto (qué pasa, lo que propones, lo que tendrá que hacer el usuario) y el cambio exacto en un bloque con la etiqueta `diff`, en formato unificado, con cabeceras `--- a/` y `+++ b/`, hunks `@@` y líneas de contexto, `-` y `+`, todos los archivos del lote en el mismo bloque. Los secretos se cortan con `…`, nunca completos. Después, `mark N skipped --note "<propuesta en una línea>"`. |
+| `Test rojo` | "Descartar el cambio": `plan.py revert`, `mark N skipped --note "test rojo: <id> · <motivo>"`. El host lo lista en el PR como posible bug. Si otros arreglos del mismo lote pasan los tests, commitea solo esos y usa `mark N applied --note "parcial: … · test rojo: <id> · <motivo>"`: `skipped` solo cuando el lote no deja commit. |
+| `Retomar` | No aplica: el contenedor siempre empieza de cero. Si `check` devuelve `resume_available`, es un error. |
+| `Confirmar` (borrar rama) | No aplica. |
+| Errores de `check` | Se imprime el mensaje y se termina con código distinto de 0. |
+
+Lo que no cambia: lotes automáticos, verificación con tests, un commit por lote, la regla
+de confianza y la lista de prohibidos (sin push ni PR: eso lo hace el host). Al terminar,
+imprime el resumen final del paso 5 igual que en local.

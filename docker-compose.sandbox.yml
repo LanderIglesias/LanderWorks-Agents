@@ -1,0 +1,61 @@
+# Modo PR del tech debt agent (fase 3): redes y proxies del sandbox.
+# Los contenedores de trabajo no viven aquí: los lanza el host con `docker run`.
+#
+#   docker compose -f docker-compose.sandbox.yml --profile build build sandbox   # imagen tech-debt-sandbox:latest
+#   docker compose -f docker-compose.sandbox.yml up -d --build                   # proxies
+#
+# Necesita ANTHROPIC_API_KEY y KEYPROXY_ADMIN_TOKEN en el entorno o en .env.
+name: tech-debt-sandbox
+
+services:
+  egress-proxy:
+    build:
+      context: backend/agents/tech_debt_agent/sandbox
+      dockerfile_inline: |
+        FROM alpine:3.24.4@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+        RUN apk add --no-cache 'tinyproxy~1.11.3'
+        COPY tinyproxy.conf /etc/tinyproxy/tinyproxy.conf
+        COPY tinyproxy.filter /etc/tinyproxy/filter
+        USER tinyproxy
+        CMD ["tinyproxy", "-d", "-c", "/etc/tinyproxy/tinyproxy.conf"]
+    networks: [tech-debt-install, default]
+    restart: unless-stopped
+
+  keyproxy:
+    build: backend/agents/tech_debt_agent/sandbox/keyproxy
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:?falta ANTHROPIC_API_KEY}
+      KEYPROXY_ADMIN_TOKEN: ${KEYPROXY_ADMIN_TOKEN:?falta KEYPROXY_ADMIN_TOKEN}
+      # USD por millón de tokens de claude-sonnet-5-5, de
+      # https://platform.claude.com/docs/en/about-claude/pricing (consultado el 2026-11-30).
+      # Escritura de caché al precio de 1 h (4), no al de 5 min (2.50): keyproxy no distingue
+      # el TTL y el tope debe sobreestimar, nunca quedarse corto.
+      KEYPROXY_PRICE_INPUT: "2"
+      KEYPROXY_PRICE_OUTPUT: "10"
+      KEYPROXY_PRICE_CACHE_WRITE: "4"
+      KEYPROXY_PRICE_CACHE_READ: "0.10"
+    ports: ["127.0.0.1:8081:8081"]
+    networks: [tech-debt-agent, default]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8081/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  sandbox:  # solo para construir la imagen; nunca se arranca con `up`
+    profiles: [build]
+    image: tech-debt-sandbox:latest
+    build:
+      context: backend/agents/tech_debt_agent/sandbox
+      additional_contexts:
+        skill: tools/skills/senior-cleanup
+    network_mode: none
+
+networks:
+  tech-debt-install:
+    name: tech-debt-install
+    internal: true
+  tech-debt-agent:
+    name: tech-debt-agent
+    internal: true

@@ -386,6 +386,17 @@ Si `test_no_llega_al_host` falla en Docker Desktop, se marca `xfail(strict=True,
 - [ ] **Step 4: Verify.** Test de red → PASS (o `xfail` documentado). Prueba manual de la imagen sobre `senior-cleanup-demo-py` generado en local: fase `install`, después fase `agent` con un `report.json` real; `/out/patches` tiene al menos un parche y `progress.json` existe. Tests de la fase 2 (dependen del SKILL.md): `.venv/Scripts/python -m pytest tests/senior_cleanup -q` → PASS.
 - [ ] **Step 5: Commit** `feat(tech-debt-fix): imagen del sandbox, redes, proxy de salida y modo headless de la skill`
 
+**Notas de la implementación (2026-11-30):**
+- Imagen: se construye con `docker compose -f docker-compose.sandbox.yml --profile build build sandbox` (contexto adicional `skill` = `tools/skills/senior-cleanup`), no con `docker build` sobre la carpeta. El compose exige `ANTHROPIC_API_KEY` y `KEYPROXY_ADMIN_TOKEN` incluso para construir → README (Task 12).
+- `egress-proxy`: no hay imagen oficial de tinyproxy; se construye sobre `alpine:3.24.4` fijado por digest con `tinyproxy~1.11.3`. Filtros en `sandbox/tinyproxy.filter`.
+- Precios en el compose (página oficial, 2026-11-30): input 2, output 10, cache read 0.10; cache write a 4 (precio de 1 h) para que el tope nunca se quede corto.
+- `npm ci`/`npm install` instalan en `/work/node_modules` (excluido en `info/exclude`), no en `.deps`: jest no resuelve bien con `NODE_PATH`.
+- `--max-turns` no sale en `claude --help` de la 2.1.332 pero se acepta.
+- `test_no_llega_al_host` pasa en Docker Desktop: no hace falta `xfail`.
+- **Para la Task 9:** `clone_repo` ya clona con `core.autocrlf=false` (con CRLF, el git del contenedor veía el árbol sucio y `check` daba `dirty_tree`). Los commits del contenedor salen con autor `senior-cleanup <senior-cleanup@users.noreply.github.com>`.
+- **Para la Task 9:** no fiarse solo de `progress.json`: cruzar cada parche (`fix(senior-cleanup): lote N · …`) con el estado de su lote; un lote con parche debe estar `applied` o `kept_red`, y uno `skipped`/`reverted` no debe tener parche. En la prueba real el LLM marcó `skipped` un lote aplicado en parte (regla ya aclarada en el SKILL.md, sin volver a verificar en vivo). Si no cuadra → `FixError` sin PR.
+- Prueba real (2026-11-30, `LanderIglesias/senior-cleanup-demo-py`, 3 ejecuciones): parches correctos, 17 propuestas (9 con diff; 8 sin diff justificadas: ya resueltas, solapadas o pendientes de decisión), keyproxy contó 0.23/0.17/0.32 USD frente a 0.17/0.13/0.26 de Claude Code, sin contenedores vivos.
+
 ---
 
 ### Task 9: Orquestador

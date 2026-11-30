@@ -196,6 +196,8 @@ def clone_repo(
         "git",
         "-c",
         "core.symlinks=false",
+        "-c",
+        "core.autocrlf=false",  # con CRLF, el git Linux del sandbox vería el árbol sucio
         *protocols,
         "clone",
         "--no-tags",
