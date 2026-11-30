@@ -2,6 +2,8 @@ import json
 import logging
 import tempfile
 import threading
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 from backend.agents.tech_debt_agent.findings import Family, FamilyResult, Finding, Severity
@@ -32,7 +34,17 @@ def _not_analyzed(reason: str) -> list[FamilyResult]:
     return [FamilyResult(Family.SECRETS, "not_analyzed", reason)]
 
 
-def _leaks(repo_root: Path, tmp: Path, name: str, extra: list[str], cancel) -> list[dict]:
+@contextmanager
+def gitleaks_workdir() -> Iterator[Path]:
+    """Carpeta temporal con la config propia y un ignore vacío, como espera run_gitleaks."""
+    with tempfile.TemporaryDirectory() as tmp_name:
+        tmp = Path(tmp_name)
+        (tmp / "gitleaks.toml").write_text(GITLEAKS_CONFIG, encoding="utf-8")
+        (tmp / "sin-ignore").mkdir()
+        yield tmp
+
+
+def run_gitleaks(repo_root: Path, tmp: Path, name: str, extra: list[str], cancel) -> list[dict]:
     report = tmp / f"{name}.json"
     run_tool(
         [
@@ -79,14 +91,12 @@ def _key(leak: dict, root: Path) -> tuple[str, str]:
 
 
 def scan_secrets(repo_root: Path, files: list[Path], cancel: threading.Event) -> list[FamilyResult]:
-    with tempfile.TemporaryDirectory() as tmp_name:
-        tmp = Path(tmp_name)
-        (tmp / "gitleaks.toml").write_text(GITLEAKS_CONFIG, encoding="utf-8")
-        (tmp / "sin-ignore").mkdir()
+    with gitleaks_workdir() as tmp:
         try:
-            leaks = _leaks(repo_root, tmp, "history", [], cancel)
+            leaks = run_gitleaks(repo_root, tmp, "history", [], cancel)
             current = {
-                _key(x, repo_root) for x in _leaks(repo_root, tmp, "tree", ["--no-git"], cancel)
+                _key(x, repo_root)
+                for x in run_gitleaks(repo_root, tmp, "tree", ["--no-git"], cancel)
             }
         except ToolUnavailable:
             return _not_analyzed("Escáner de secretos no disponible")
