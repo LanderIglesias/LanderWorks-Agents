@@ -12,6 +12,7 @@ FULL_ENV = {
     "TECH_DEBT_FIX_ENABLED": "1",
     "GITHUB_FIX_TOKEN": "t",
     "TECH_DEBT_FIX_ALLOWLIST": "Ana/Demo-Py, ana/demo-js ,",
+    "KEYPROXY_ADMIN_TOKEN": "adm",
 }
 
 
@@ -24,6 +25,7 @@ def test_load_config_completa(cfg):
     assert isinstance(cfg, FixConfig)
     assert cfg.allowlist == frozenset({"ana/demo-py", "ana/demo-js"})
     assert cfg.token == "t"
+    assert cfg.keyproxy_token == "adm"
 
 
 def test_db_path_desde_el_entorno(tmp_path):
@@ -38,6 +40,7 @@ def test_db_path_desde_el_entorno(tmp_path):
         {**FULL_ENV, "TECH_DEBT_FIX_ENABLED": "0"},
         {k: v for k, v in FULL_ENV.items() if k != "GITHUB_FIX_TOKEN"},
         {**FULL_ENV, "TECH_DEBT_FIX_ALLOWLIST": ","},
+        {k: v for k, v in FULL_ENV.items() if k != "KEYPROXY_ADMIN_TOKEN"},
     ],
 )
 def test_load_config_desactivada(env):

@@ -25,6 +25,7 @@ class FixConfig:
     token: str
     allowlist: frozenset[str]
     db_path: Path
+    keyproxy_token: str  # X-Admin-Token de /reset y /usage
     image: str = "tech-debt-sandbox:latest"
     keyproxy_admin: str = "http://127.0.0.1:8081"
     daily_limit: int = 5
@@ -42,11 +43,18 @@ def load_config(
     allowlist = frozenset(
         r.strip().lower() for r in env.get("TECH_DEBT_FIX_ALLOWLIST", "").split(",") if r.strip()
     )
-    if in_container or env.get("TECH_DEBT_FIX_ENABLED") != "1" or not token or not allowlist:
+    admin = env.get("KEYPROXY_ADMIN_TOKEN", "")
+    if (
+        in_container
+        or env.get("TECH_DEBT_FIX_ENABLED") != "1"
+        or not token
+        or not allowlist
+        or not admin
+    ):
         return None
     db = env.get("TECH_DEBT_FIX_DB_PATH")
     db_path = Path(db) if db else _REPO_ROOT / "backend" / "data" / "tech_debt_fix.sqlite3"
-    return FixConfig(token=token, allowlist=allowlist, db_path=db_path)
+    return FixConfig(token=token, allowlist=allowlist, db_path=db_path, keyproxy_token=admin)
 
 
 def check_repo(cfg: FixConfig, url: str) -> tuple[str, str]:

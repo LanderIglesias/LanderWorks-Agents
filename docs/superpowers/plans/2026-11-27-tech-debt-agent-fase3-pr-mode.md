@@ -448,6 +448,13 @@ def test_presupuesto_agotado_429(...): ...                                # anal
 - [ ] **Step 4: Run to verify pass** → PASS.
 - [ ] **Step 5: Commit** `feat(tech-debt-fix): orquestador del modo PR`
 
+**Notas de la implementación (2026-11-30):**
+- `FixDeps` lleva dos funciones más: `repo_meta(owner, repo)` (el `head_sha` hace falta antes de reservar, para la idempotencia; el mismo `RepoMeta` sirve después para el clon) y `find_open_pr(owner, repo, sha7, token)`, nueva en `github.py` (PRs abiertos de ese repo, no de forks, desde `senior-cleanup/<sha7>` o `-<fecha>`; solo la primera página de 100). Las funciones reales salen de `real_deps(cfg)`.
+- Cruce de `progress.json` con los commits ya aplicados: commit sin `lote N`, lote con commit que no está `applied`/`kept_red`, o `applied`/`kept_red` sin commit → `FixError(502)` sin push. Se comprueba también cuando no hay parches.
+- Cobro: sin `plan.json`/`progress.json` → `settle(reserve)` (Review Focus 3); en el resto, tras la fase `agent`, `settle(keyproxy_usage())`, o la reserva si keyproxy no responde. Si `keyproxy_reset` falla, no se considera iniciada la fase `agent` y se hace `release`.
+- Estados HTTP: 403 lista, 429 presupuesto, 409 HEAD distinto, 422 parche rechazado o secreto, 502 incoherencia del agente o fallo de GitHub, 504 tiempo agotado, 413 `/work` demasiado grande, 500 cancelación o error interno.
+- Los eventos del análisis no se reenvían: el paso `analyze` es uno solo (suele salir de la caché de la fase 1).
+
 ---
 
 ### Task 10: Router, SSE y registro en la app

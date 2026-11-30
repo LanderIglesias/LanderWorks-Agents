@@ -176,3 +176,33 @@ def test_github_inalcanzable_sale_limpio():
     with pytest.raises(RuntimeError) as e:
         open_or_get_pr(gh_client(handler, []), "ana", "demo", BRANCH, "main", "t", "b", TOKEN)
     assert TOKEN not in str(e.value)
+
+
+def pull(ref: str, full_name: str = "ana/demo", url: str = "u") -> dict:
+    return {"html_url": url, "head": {"ref": ref, "repo": {"full_name": full_name}}}
+
+
+def test_find_open_pr_por_sha7_con_o_sin_sufijo():
+    seen = []
+    pulls = [
+        pull("feature/x", url="otro"),
+        pull("senior-cleanup/abc1234x", url="prefijo-falso"),
+        pull("senior-cleanup/abc1234", "fork/demo", url="de-un-fork"),
+        pull("senior-cleanup/abc1234-20261130-102030", "Ana/Demo", url="bueno"),
+    ]
+    client = gh_client(lambda r: httpx.Response(200, json=pulls), seen)
+    assert github.find_open_pr(client, "ana", "demo", "abc1234", TOKEN) == "bueno"
+    assert seen[0].url.params["state"] == "open"
+    assert seen[0].headers["authorization"] == f"Bearer {TOKEN}"
+
+
+def test_find_open_pr_sin_coincidencias():
+    client = gh_client(lambda r: httpx.Response(200, json=[pull("senior-cleanup/fff0000")]), [])
+    assert github.find_open_pr(client, "ana", "demo", "abc1234", TOKEN) is None
+
+
+def test_find_open_pr_error_sale_limpio():
+    client = gh_client(lambda r: httpx.Response(500, text=TOKEN), [])
+    with pytest.raises(RuntimeError) as e:
+        github.find_open_pr(client, "ana", "demo", "abc1234", TOKEN)
+    assert TOKEN not in str(e.value)

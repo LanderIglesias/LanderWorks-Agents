@@ -87,6 +87,43 @@ def _ok(resp: httpx.Response, token: str) -> httpx.Response:
     return resp
 
 
+def _pulls(owner: str, repo: str, token: str) -> tuple[str, dict[str, str]]:
+    url = f"{_API}/repos/{quote(owner, safe='')}/{quote(repo, safe='')}/pulls"
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+    }
+    return url, headers
+
+
+def find_open_pr(client: httpx.Client, owner: str, repo: str, sha7: str, token: str) -> str | None:
+    """PR abierto en este repo desde senior-cleanup/<sha7>[-<fecha>]: un reintento lo reutiliza."""
+    ref = re.compile(rf"senior-cleanup/{re.escape(sha7)}(-\d{{8}}-\d{{6}})?")
+    url, headers = _pulls(owner, repo, token)
+    try:
+        # ponytail: solo la primera página (100); con más PRs abiertos haría falta paginar.
+        pulls = _ok(
+            client.get(
+                url,
+                params={"state": "open", "per_page": "100"},
+                headers=headers,
+                timeout=_HTTP_TIMEOUT_S,
+            ),
+            token,
+        ).json()
+        for p in pulls:
+            head = p["head"]
+            same_repo = str((head.get("repo") or {}).get("full_name", "")).lower()
+            if ref.fullmatch(head["ref"]) and same_repo == f"{owner}/{repo}".lower():
+                return str(p["html_url"])
+        return None
+    except httpx.HTTPError:
+        raise RuntimeError("No se pudo contactar con GitHub") from None
+    except (ValueError, KeyError, IndexError, TypeError, AttributeError):
+        raise RuntimeError("Respuesta inesperada de GitHub") from None
+
+
 def open_or_get_pr(
     client: httpx.Client,
     owner: str,
@@ -99,12 +136,7 @@ def open_or_get_pr(
 ) -> str:
     """URL del PR abierto desde `head`, o de uno nuevo si no lo hay."""
     _check_branch(head)
-    url = f"{_API}/repos/{quote(owner, safe='')}/{quote(repo, safe='')}/pulls"
-    headers = {
-        "Authorization": f"Bearer {token}",
-        "Accept": "application/vnd.github+json",
-        "X-GitHub-Api-Version": "2022-11-28",
-    }
+    url, headers = _pulls(owner, repo, token)
     try:
         pulls = _ok(
             client.get(
