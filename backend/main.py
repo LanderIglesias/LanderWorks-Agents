@@ -39,6 +39,7 @@ try:
     from .agents.tech_debt_agent.api import (
         setup_rate_limiting as _setup_tech_debt_rate_limiting,
     )
+    from .agents.tech_debt_agent.fix.api import fix_router as tech_debt_fix_router
 
     TECH_DEBT_AGENT_AVAILABLE = True
 except Exception as e:
@@ -119,6 +120,7 @@ if JOB_MATCHER_AVAILABLE:
     app.include_router(job_matcher_router)
 if TECH_DEBT_AGENT_AVAILABLE:
     app.include_router(tech_debt_router)
+    app.include_router(tech_debt_fix_router)  # 404 salvo con TECH_DEBT_FIX_ENABLED=1
     _setup_tech_debt_rate_limiting(app)
 if MEETING_INTEL_AVAILABLE:
     app.include_router(meeting_intel_router)

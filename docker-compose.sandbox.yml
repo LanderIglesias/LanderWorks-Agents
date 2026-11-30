@@ -24,8 +24,10 @@ services:
   keyproxy:
     build: backend/agents/tech_debt_agent/sandbox/keyproxy
     environment:
-      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:?falta ANTHROPIC_API_KEY}
-      KEYPROXY_ADMIN_TOKEN: ${KEYPROXY_ADMIN_TOKEN:?falta KEYPROXY_ADMIN_TOKEN}
+      # Vacías no rompen `down`/`build`; keyproxy se niega a arrancar sin ellas (falla cerrado)
+      # y el host lo ve en /tech-debt/fix/config por /health.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      KEYPROXY_ADMIN_TOKEN: ${KEYPROXY_ADMIN_TOKEN:-}
       # USD por millón de tokens de claude-sonnet-5-5, de
       # https://platform.claude.com/docs/en/about-claude/pricing (consultado el 2026-11-30).
       # Escritura de caché al precio de 1 h (4), no al de 5 min (2.50): keyproxy no distingue

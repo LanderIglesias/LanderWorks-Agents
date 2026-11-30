@@ -468,9 +468,9 @@ def test_presupuesto_agotado_429(...): ...                                # anal
 - Consumes: `run_fix`, `FixDeps`, `load_config`, `check_local_request`, `docker_available`, `image_available`; `limiter` y `_sse` de `tech_debt_agent.api`.
 - Produces:
   - `fix_router = APIRouter(prefix="/tech-debt/fix")`, siempre registrado; cada endpoint devuelve 404 si `load_config()` es `None`.
-  - `GET /tech-debt/fix/config` → `{"enabled": bool, "repos": list[str], "reason": str | None}`. `enabled` exige además Docker, la imagen y `GET {keyproxy_admin}/health` = 200; si falta algo, `reason` dice qué.
+  - `GET /tech-debt/fix/config` → `{"enabled": bool, "repos": list[str], "reason": str | None}`. `enabled` exige además Docker, la imagen, `GET {keyproxy_admin}/health` = 200 (keyproxy vivo) y `GET {keyproxy_admin}/usage` con el `X-Admin-Token` del host = 200 (mismo token que el compose); si falta algo, `reason` dice qué.
   - `POST /tech-debt/fix/stream` con body `{"github_url": str}` (mismo campo que `AnalyzeRequest`):
-    - primero `check_local_request(host, origin, request.url.port)`;
+    - primero `check_local_request(host, origin, port)` con el puerto real del socket (`scope["server"]`), no `request.url.port`, que Starlette saca de la propia cabecera `Host`; la guarda se aplica también a `/config`, que expone la lista de repos;
     - semáforo no bloqueante de 1: ocupado → evento `error` 503 `"Ya hay una ejecución del modo PR en curso"`;
     - SSE con el patrón hilo + cola de `event_stream`, y latido `{"step": "agent", "message": "Claude sigue trabajando…"}` cada 15 s;
     - desconexión → `cancel.set()`;
@@ -525,7 +525,9 @@ def test_error_de_run_fix_sale_como_evento(client): ...     # FixError(429) → 
   - el token fine-grained: solo los repos de la lista, Contents y Pull requests en escritura, sin Workflows;
   - el límite de gasto en la consola de Anthropic;
   - los riesgos restantes de la sección "Red" de la spec;
-  - lo que salió de las comprobaciones de los puntos 3 y 6.
+  - lo que salió de las comprobaciones de los puntos 3 y 6;
+  - límites conocidos del orquestador (Task 9): `find_open_pr` solo mira los 100 primeros PRs abiertos; el análisis sale como un único paso `analyze` en el progreso; `real_deps` y `find_open_pr` contra GitHub real se validaron en la ejecución del Step 3;
+  - el compose acepta `ANTHROPIC_API_KEY`/`KEYPROXY_ADMIN_TOKEN` vacías (así `down` y `build` no piden secretos), pero keyproxy se niega a arrancar sin ellas: con `up -d` sin variables el contenedor entra en bucle de reinicios y `/tech-debt/fix/config` dice que keyproxy no responde. El host necesita el mismo `KEYPROXY_ADMIN_TOKEN` que el compose.
 - [ ] **Step 2: Repos de ejemplo.** El autor ejecuta `python tools/make_demo_repos.py --push` (acción hacia fuera, solo con su confirmación) y añade los dos repos a `TECH_DEBT_FIX_ALLOWLIST`.
 - [ ] **Step 3: Ejecución real de principio a fin** sobre `senior-cleanup-demo-py`. Criterio: PR con un commit por lote automático, el aviso de revisión humana arriba, las propuestas de confirmación en `<details>` y, si el test `test_coupon_vip_member` arreglado se pone en rojo, el bug del cupón listado como posible bug. Se graba para el portfolio.
 - [ ] **Step 4: `security-audit` en modo guía** sobre `fix/`, `sandbox/` y `docker-compose.sandbox.yml`, y `/code-review` nivel medio. Corregir lo que salga.
