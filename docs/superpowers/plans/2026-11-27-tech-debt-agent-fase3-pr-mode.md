@@ -413,6 +413,10 @@ Orden:
 10. `build_pr_body`, `leaks_in_text`.
 11. `push_branch`, `open_or_get_pr`.
 
+**Idempotencia (aprobada en la Task 6):** antes del paso 2 (`reserve`), si ya hay un PR abierto desde una rama `senior-cleanup/<sha7>` o `senior-cleanup/<sha7>-<fecha>` del `head_sha` actual, se devuelve ese PR sin reservar, sin contenedores, sin push y sin crear otra rama con sufijo. Un reintento tras un fallo al crear el PR es seguro. Test: `test_pr_abierto_se_reutiliza_sin_push`.
+
+**Token de admin de keyproxy (Task 7):** `keyproxy_reset` y `keyproxy_usage` envían `X-Admin-Token` con `KEYPROXY_ADMIN_TOKEN`, que el host lee del entorno (nuevo campo en `FixConfig`; sin él, `load_config` devuelve `None`).
+
 En `finally`: `settle(keyproxy_usage())`, o `settle(cfg.reserve_usd)` si no se puede leer; `release` si no se llegó a la fase `agent`; borrar los temporales. Eventos `emit({"step", "message", "progress"})` con los pasos de la spec.
 
 - [ ] **Step 1: Write the failing tests** (todo con dobles; clon desde un repo git local; `run_phase` falso que deja en `out` parches de `git format-patch`):
