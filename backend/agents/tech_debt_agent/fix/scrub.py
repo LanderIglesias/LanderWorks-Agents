@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import re
 
-_HEADER = re.compile(r"(?im)^(\s*(?:authorization|x-api-key)\s*:\s*).*$")
+# En cualquier punto de la línea: git y httpx anteponen prefijos ("fatal: Authorization: …").
+_HEADER = re.compile(r"(?i)\b((?:authorization|x-api-key)\s*:\s*)[^\r\n]*")
 _TOKEN = re.compile(r"ghp_\w+|github_pat_\w+|sk-ant-[\w-]+")
 
 

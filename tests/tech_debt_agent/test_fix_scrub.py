@@ -15,6 +15,12 @@ def test_scrub_cabeceras_sin_distinguir_mayusculas():
     assert "secreto" not in scrub("AUTHORIZATION: Bearer secreto\nX-Api-Key: secreto")
 
 
+def test_scrub_cabecera_a_mitad_de_linea():
+    # git escribe "fatal: ..." delante; antes solo se limpiaba al inicio de línea.
+    out = scrub("fatal: Authorization: Basic abc123\nsiguiente línea")
+    assert "abc123" not in out and "siguiente línea" in out
+
+
 def test_scrub_recorta_por_el_final():
     assert scrub("a" * 3000 + "FIN").endswith("FIN")
     assert len(scrub("a" * 3000)) == 2000
