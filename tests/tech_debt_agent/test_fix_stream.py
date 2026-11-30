@@ -195,3 +195,10 @@ def test_latido_durante_agent(client, monkeypatch):
     beats = [e for e in events if e["message"] == "Claude sigue trabajando…"]
     assert beats and all(e["step"] == "agent" and e["progress"] == 30 for e in beats)
     assert events[-1]["step"] == "done"
+
+
+def test_demo_incluye_boton_pr():
+    app = FastAPI()
+    app.include_router(api.router)
+    html = TestClient(app).get("/tech-debt/demo").text
+    assert "/tech-debt/fix/config" in html and "ABRIR PR" in html

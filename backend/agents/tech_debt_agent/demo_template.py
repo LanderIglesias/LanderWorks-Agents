@@ -122,6 +122,9 @@ def demo_html() -> str:
 
     .download-btn { display: inline-block; margin-bottom: 16px; padding: 8px 16px; background: transparent; border: 1px solid var(--accent); color: var(--accent); font-family: var(--mono); font-size: 11px; cursor: pointer; text-decoration: none; transition: all 0.2s; }
     .download-btn:hover { background: var(--accent); color: var(--bg); }
+    .download-btn:disabled { opacity: 0.4; cursor: default; background: transparent; color: var(--accent); }
+    .fix-row { margin-bottom: 24px; font-size: 12px; color: var(--text2); }
+    .fix-row a { color: var(--accent); }
 
     .error-box { background: rgba(255,68,68,0.08); border: 1px solid var(--red); padding: 16px 20px; color: var(--red); font-size: 12px; margin-bottom: 24px; display: none; }
     .error-box.visible { display: block; }
@@ -160,7 +163,7 @@ def demo_html() -> str:
 
   <div class="progress-section" id="progressSection">
     <div class="progress-header">
-      <span class="progress-label">ANALYSIS PROGRESS</span>
+      <span class="progress-label" id="progressLabel">ANALYSIS PROGRESS</span>
       <span class="progress-pct" id="progressPct">0%</span>
     </div>
     <div class="progress-bar-track">
@@ -189,6 +192,12 @@ def demo_html() -> str:
     </div>
 
     <div class="summary-grid" id="summaryGrid"></div>
+
+    <!-- Modo PR (solo local): aparece si /tech-debt/fix/config lo permite para este repo -->
+    <div class="fix-row" id="fixRow" hidden>
+      <button class="download-btn" id="prBtn" onclick="startFix()">↗ ABRIR PR</button>
+      <div id="fixNote"></div>
+    </div>
 
     <div class="tabs">
       <div class="tab active" onclick="switchTab('issues')">ISSUES</div>
@@ -237,46 +246,107 @@ def demo_html() -> str:
     document.getElementById('progressPct').textContent = pct + '%';
   }
 
+  let analyzedUrl = '';
+
+  function startProgress(label) {
+    document.getElementById('errorBox').classList.remove('visible');
+    document.getElementById('progressLabel').textContent = label;
+    document.getElementById('progressSection').classList.add('visible');
+    document.getElementById('stepsLog').innerHTML = '';
+    setProgress(0);
+  }
+
+  // POST que responde con SSE: cada línea `data: {...}` va a onEvent.
+  async function postSSE(path, url, onEvent) {
+    const response = await fetch(path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ github_url: url })
+    });
+    if (!response.ok) {
+      let msg = 'Error ' + response.status;
+      try { const d = await response.json(); msg = d.detail || d.error || msg; } catch(e) {}
+      showError(typeof msg === 'string' ? msg : 'Error ' + response.status);
+      return;
+    }
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      buffer += decoder.decode(value, { stream: true });
+      const lines = buffer.split('\n');
+      buffer = lines.pop();
+      for (const line of lines) {
+        if (!line.startsWith('data: ')) continue;
+        try { onEvent(JSON.parse(line.slice(6))); } catch(e) {}
+      }
+    }
+  }
+
   async function startAnalysis() {
     const url = document.getElementById('repoInput').value.trim();
     if (!url) return;
-    document.getElementById('errorBox').classList.remove('visible');
+    analyzedUrl = url;
     document.getElementById('reportSection').classList.remove('visible');
-    document.getElementById('progressSection').classList.add('visible');
-    document.getElementById('stepsLog').innerHTML = '';
+    startProgress('ANALYSIS PROGRESS');
     document.getElementById('analyzeBtn').disabled = true;
-    setProgress(0);
-
     try {
-      const response = await fetch('/tech-debt/analyze/stream', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ github_url: url })
-      });
-      if (!response.ok) {
-        let msg = 'Error ' + response.status;
-        try { const d = await response.json(); msg = d.detail || d.error || msg; } catch(e) {}
-        showError(typeof msg === 'string' ? msg : 'Error ' + response.status);
-        return;
-      }
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      let buffer = '';
-      while (true) {
-        const { value, done } = await reader.read();
-        if (done) break;
-        buffer += decoder.decode(value, { stream: true });
-        const lines = buffer.split('\n');
-        buffer = lines.pop();
-        for (const line of lines) {
-          if (!line.startsWith('data: ')) continue;
-          try { handleEvent(JSON.parse(line.slice(6))); } catch(e) {}
-        }
-      }
+      await postSSE('/tech-debt/analyze/stream', url, handleEvent);
     } catch(e) {
       showError('Connection error: ' + e.message);
     } finally {
       document.getElementById('analyzeBtn').disabled = false;
+    }
+  }
+
+  async function checkFix(repo) {
+    const row = document.getElementById('fixRow');
+    row.hidden = true;
+    let cfg;
+    try {
+      const r = await fetch('/tech-debt/fix/config');
+      if (!r.ok) return;  // 404: modo PR apagado
+      cfg = await r.json();
+    } catch(e) { return; }
+    if (!(cfg.repos || []).includes(String(repo || '').toLowerCase())) return;
+    document.getElementById('prBtn').disabled = !cfg.enabled;
+    document.getElementById('fixNote').textContent = cfg.enabled ? '' : (cfg.reason || '');
+    row.hidden = false;
+  }
+
+  async function startFix() {
+    const btn = document.getElementById('prBtn');
+    btn.disabled = true;
+    document.getElementById('analyzeBtn').disabled = true;
+    document.getElementById('fixNote').textContent = '';
+    startProgress('PR MODE PROGRESS');
+    try {
+      await postSSE('/tech-debt/fix/stream', analyzedUrl, handleFixEvent);
+    } catch(e) {
+      showError('Connection error: ' + e.message);
+    } finally {
+      btn.disabled = false;
+      document.getElementById('analyzeBtn').disabled = false;
+    }
+  }
+
+  function handleFixEvent(data) {
+    if (data.step === 'error') { showError(data.message); return; }
+    if (data.progress != null) setProgress(data.progress);
+    if (data.step !== 'done') {
+      const last = document.getElementById('stepsLog').lastElementChild;
+      if (!last || last.textContent !== data.message) addStep(data.message, 'active');  // latido repetido
+      return;
+    }
+    document.getElementById('progressSection').classList.remove('visible');
+    const note = document.getElementById('fixNote');
+    const pr = String(data.pr_url || '');
+    if (pr.startsWith('https://github.com/')) {
+      note.innerHTML = `PR: <a href="${esc(pr)}" target="_blank" rel="noopener">${esc(pr)}</a> · ${esc(data.summary)}`;
+    } else {
+      note.textContent = data.summary || '';
     }
   }
 
@@ -346,6 +416,7 @@ def demo_html() -> str:
     const jsonBtn = document.getElementById('downloadJsonBtn');
     jsonBtn.href = URL.createObjectURL(jsonBlob);
     jsonBtn.download = baseName + '-tech-debt.json';
+    checkFix(report.repo);
   }
 
   function card(label, value, colorClass) {
