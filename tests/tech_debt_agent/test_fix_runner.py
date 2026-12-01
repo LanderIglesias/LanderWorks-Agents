@@ -16,7 +16,7 @@ import pytest
 
 from backend.agents.tech_debt_agent.fix.config import FixConfig, FixError
 from backend.agents.tech_debt_agent.fix.pr_body import REVIEW_NOTICE
-from backend.agents.tech_debt_agent.fix.runner import FixDeps, run_fix
+from backend.agents.tech_debt_agent.fix.runner import SECRET_PROPOSAL, FixDeps, run_fix
 from backend.agents.tech_debt_agent.fix.sandbox import SandboxError
 from backend.agents.tech_debt_agent.repo_fetcher import RepoMeta
 
@@ -236,6 +236,19 @@ def test_secreto_en_parche_bloquea_push(w):
     assert "cfg.py" in e.value.message and "generic-api-key" in e.value.message
     assert FAKE not in e.value.message
     assert not w.pushed()
+
+
+@needs_gitleaks
+def test_secreto_en_propuesta_se_omite_y_abre_pr(w):
+    # Prueba en seco real: el diff de la propuesta copió el secreto entero.
+    w.agent = agent(
+        [(1, "a.py", "x = 2\n"), (2, "b.py", "y = 1\n")],
+        proposals={3: f'-api_key = "{FAKE}"\n+api_key = env()'},
+    )
+    res = w.run()
+    assert res["pr_url"]
+    body = next(c for c in w.calls if c[0] == "pr")[4]
+    assert SECRET_PROPOSAL in body and FAKE not in body
 
 
 def test_parche_prohibido_bloquea(w):

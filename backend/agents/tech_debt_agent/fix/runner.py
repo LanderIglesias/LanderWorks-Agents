@@ -98,6 +98,11 @@ def real_deps(cfg: FixConfig) -> FixDeps:
     )
 
 
+SECRET_PROPOSAL = (
+    "Propuesta omitida: contenía un posible secreto. Revísala en la demo y rota la credencial."
+)
+
+
 def _fail(status: int, message: str) -> FixError:
     return FixError(status, scrub(message))
 
@@ -260,6 +265,11 @@ def run_fix(
 
         step("secrets_scan", "Buscando secretos en los cambios", 92)
         _gate(leaks_in_commits(pristine, base, cancel), "los cambios")
+        # El diff de una propuesta puede copiar el secreto que señala: se omite esa, no el PR.
+        proposals = {
+            n: SECRET_PROPOSAL if leaks_in_text(text, cancel) else text
+            for n, text in proposals.items()
+        }
         body = build_pr_body(report, plan, progress, proposals, commits)
         _gate(leaks_in_text(body, cancel), "la descripción del PR")
 
