@@ -533,3 +533,13 @@ def test_error_de_run_fix_sale_como_evento(client): ...     # FixError(429) → 
 - [ ] **Step 4: `security-audit` en modo guía** sobre `fix/`, `sandbox/` y `docker-compose.sandbox.yml`, y `/code-review` nivel medio. Corregir lo que salga.
 - [ ] **Step 5: Suite completa** (cierre de feature grande): `.venv/Scripts/python -m pytest -q` → PASS.
 - [ ] **Step 6: Commit** `docs(tech-debt): Fase 3 en local, requisitos y riesgos asumidos`, y después `superpowers:finishing-a-development-branch`.
+
+**Resultados de la Fase A (2026-12-01):**
+- Imagen `tech-debt-sandbox:latest` reconstruida (`b461427c5600`, 1,14 GB en disco); su `SKILL.md` coincide por hash con el del repo.
+- README (Step 1) en `6402b5f0`, con Linux como no soportado (Docker Desktop en Windows es el entorno de referencia).
+- `security-audit` (modo guía) y `/code-review` nivel medio (Step 4), corregidos en `b35ace39`:
+  - ALTO: un symlink relativo en `/out` hacía que el host leyera un archivo de fuera y lo pegara en la descripción del PR (reproducido con Docker Desktop). Ahora se rechazan enlaces, junctions, hard links, archivos especiales y archivos de más de 1 MB, y `/out` no se monta en `install`.
+  - ALTO: el tope de keyproxy no frenaba peticiones concurrentes (10 de 10 pasaban con tope de 2 USD) ni fijaba el modelo. Ahora solo admite `KEYPROXY_MODELS`, las peticiones cobradas van de una en una y un stream cortado cuenta como `max_tokens`.
+  - Menores: semáforo sin liberar si fallaba el hilo, modo de los parches buscado como texto, dependencias contadas en el límite de 1 GB, título del PR sin plural.
+  - Descartado: el borrado del directorio temporal no sigue symlinks del contenedor (probado).
+- Suite completa (Step 5): 1309 pasados, 16 saltados (tests contra la API real de `taller_mecanico`), 0 fallados.
