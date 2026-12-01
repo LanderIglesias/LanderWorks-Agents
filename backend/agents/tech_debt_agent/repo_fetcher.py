@@ -150,9 +150,10 @@ def _rmtree(path: Path) -> None:
         shutil.rmtree(path, onerror=force)
 
 
-def _dir_bytes(path: Path) -> int:
+def _dir_bytes(path: Path, skip: frozenset[str] = frozenset()) -> int:
     total = 0
-    for root, _dirs, files in os.walk(path):
+    for root, dirs, files in os.walk(path):
+        dirs[:] = [d for d in dirs if d not in skip]
         for name in files:
             try:
                 total += os.lstat(os.path.join(root, name)).st_size

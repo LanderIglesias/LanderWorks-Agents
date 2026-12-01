@@ -297,3 +297,54 @@ def test_repo_fuera_de_la_lista_403(w):
     with pytest.raises(FixError) as e:
         w.run()
     assert e.value.status == 403 and w.calls == []
+
+
+def _with_extra(extra):
+    """El agente bueno, y después `extra(out, root)` deja algo raro en /out."""
+
+    def run(work: Path, out: Path) -> None:
+        GOOD(work, out)
+        extra(out, out.parent)
+
+    return run
+
+
+def _symlink(out: Path, root: Path) -> None:
+    (root / "secreto.txt").write_text("DUMMY_HOST_SECRET")
+    try:
+        (out / "proposals" / "9.md").symlink_to("../../secreto.txt")
+    except OSError:
+        pytest.skip("este sistema no deja crear symlinks sin privilegios")
+
+
+def _hardlink(out: Path, root: Path) -> None:
+    (root / "secreto.txt").write_text("DUMMY_HOST_SECRET")
+    import os
+
+    os.link(root / "secreto.txt", out / "proposals" / "9.md")
+
+
+def _big(out: Path, root: Path) -> None:
+    (out / "proposals" / "9.md").write_bytes(b"x" * 1_000_001)
+
+
+@pytest.mark.parametrize(
+    "extra, msg",
+    [(_symlink, "enlace"), (_hardlink, "archivo especial"), (_big, "1 MB")],
+    ids=["symlink", "hardlink", "grande"],
+)
+def test_salida_rara_en_out_bloquea_sin_leerla(w, extra, msg):
+    w.agent = _with_extra(extra)
+    with pytest.raises(FixError) as e:
+        w.run()
+    assert e.value.status == 502 and msg in e.value.message
+    assert "DUMMY_HOST_SECRET" not in e.value.message
+    assert not w.pushed()
+    assert w.settled() == [0.42]
+
+
+@needs_gitleaks
+def test_titulo_del_pr_en_plural(w):
+    w.run()
+    title = next(c for c in w.calls if c[0] == "pr")[3]
+    assert title.startswith("senior-cleanup: 2 lotes automáticos · ")

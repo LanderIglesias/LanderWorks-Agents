@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import tempfile
 import threading
 from pathlib import Path
@@ -12,7 +13,9 @@ MAX_PATCH_BYTES = 1_000_000
 MAX_PATCH_FILES = 200
 _GIT_TIMEOUT_S = 120
 _NEVER = threading.Event()
-_BAD_SUMMARY = ("mode change", "120000", "160000", "create mode 100755")
+# Líneas de `git apply --summary`: " create mode 120000 ruta", " mode change 100644 => 100755 ruta".
+_SUMMARY_MODE = re.compile(r"(create|delete) mode (\d{6}) ")
+_BAD_MODES = {"create": {"120000", "160000", "100755"}, "delete": {"120000", "160000"}}
 _COMMITTER = ["-c", "user.name=senior-cleanup", "-c", "user.email=senior-cleanup@localhost"]
 
 
@@ -36,6 +39,18 @@ def _path_problem(path: str) -> str | None:
         or norm[-1] in (".gitmodules", ".gitattributes")
     ):
         return "ruta prohibida"
+    return None
+
+
+def _bad_mode(summary: str) -> str | None:
+    """Solo el campo de modo: un archivo llamado "120000.csv" no es un symlink."""
+    for line in summary.splitlines():
+        line = line.strip()
+        if line.startswith("mode change "):
+            return "mode change"
+        m = _SUMMARY_MODE.match(line)
+        if m and m.group(2) in _BAD_MODES[m.group(1)]:
+            return f"{m.group(1)} mode {m.group(2)}"
     return None
 
 
@@ -75,9 +90,8 @@ def validate_patches(pristine: Path, patches: list[Path]) -> None:
             if problem := _path_problem(path):
                 raise PatchRejected(f"{patch.name}: {path}: {problem}")
             files.add(path)
-        for bad in _BAD_SUMMARY:
-            if bad in summary:
-                raise PatchRejected(f"{patch.name}: symlink, submódulo o cambio de modo ({bad})")
+        if bad := _bad_mode(summary):
+            raise PatchRejected(f"{patch.name}: symlink, submódulo o cambio de modo ({bad})")
     if len(files) > MAX_PATCH_FILES:
         raise PatchRejected(f"Los parches tocan {len(files)} archivos (máximo {MAX_PATCH_FILES})")
 

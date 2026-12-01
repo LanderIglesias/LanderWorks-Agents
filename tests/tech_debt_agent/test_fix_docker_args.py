@@ -118,3 +118,19 @@ def test_docker_no_disponible(monkeypatch):
     monkeypatch.setattr("shutil.which", lambda _: None)
     assert sandbox.docker_available() is False
     assert sandbox.image_available("img") is False
+
+
+def test_install_no_monta_out(tmp_path):
+    a = docker_run_args("install", "fix-1", tmp_path / "w", tmp_path / "o", None, "img")
+    assert not any(x.endswith(":/out") for x in a)
+
+
+def test_tamano_sin_dependencias(tmp_path):
+    from backend.agents.tech_debt_agent.repo_fetcher import _dir_bytes
+
+    (tmp_path / "a.py").write_bytes(b"x" * 10)
+    for deps in ("node_modules/pkg", ".deps/py"):
+        (tmp_path / deps).mkdir(parents=True)
+        (tmp_path / deps / "big.bin").write_bytes(b"x" * 1000)
+    assert _dir_bytes(tmp_path) == 2010
+    assert _dir_bytes(tmp_path, skip=sandbox._DEPS_DIRS) == 10

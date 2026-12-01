@@ -202,3 +202,20 @@ def test_demo_incluye_boton_pr():
     app.include_router(api.router)
     html = TestClient(app).get("/tech-debt/demo").text
     assert "/tech-debt/fix/config" in html and "ABRIR PR" in html
+
+
+def test_fallo_al_crear_el_hilo_libera_el_semaforo(client, monkeypatch):
+    import types
+
+    class NoThread:
+        def __init__(self, *a, **k):
+            pass
+
+        def start(self):
+            raise RuntimeError("sin hilos")
+
+    fake = types.SimpleNamespace(Thread=NoThread, Event=threading.Event)
+    monkeypatch.setattr(fix_api, "threading", fake)
+    client.post("/tech-debt/fix/stream", json={"github_url": URL})
+    assert fix_api._SEM.acquire(blocking=False)
+    fix_api._SEM.release()

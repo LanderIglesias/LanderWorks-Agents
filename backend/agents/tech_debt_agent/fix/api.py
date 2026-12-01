@@ -71,6 +71,7 @@ async def _events(request: Request, cfg: FixConfig, url: str):
     if not _SEM.acquire(blocking=False):
         yield _sse({"step": "error", "status": 503, "message": BUSY_MSG})
         return
+    # Hasta worker.start() nada puede fallar salvo crear el hilo, que sí suelta el semáforo.
     loop = asyncio.get_running_loop()
     queue: asyncio.Queue = asyncio.Queue()
     cancel = threading.Event()
@@ -91,8 +92,12 @@ async def _events(request: Request, cfg: FixConfig, url: str):
             _SEM.release()  # al acabar de verdad, no al desconectarse el cliente
         emit(final)
 
-    worker = threading.Thread(target=work, daemon=True)
-    worker.start()
+    try:
+        worker = threading.Thread(target=work, daemon=True)
+        worker.start()
+    except BaseException:
+        _SEM.release()  # sin hilo nadie lo soltaría: el modo PR quedaría en 503 hasta reiniciar
+        raise
     last: dict = {}
     quiet_since = time.monotonic()
     try:

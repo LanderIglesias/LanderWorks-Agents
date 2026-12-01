@@ -222,3 +222,9 @@ def test_fallo_al_aplicar_deja_el_repo_limpio(pristine, make_patch):
     with pytest.raises(PatchRejected):
         apply_patches(pristine, [p], "b")
     assert not (pristine / ".git" / "rebase-apply").exists()
+
+
+@pytest.mark.parametrize("rel", ["data/120000.csv", "docs/mode change notes.md", "160000.txt"])
+def test_nombre_con_modo_no_se_confunde(pristine, make_patch, rel):
+    # El resumen dice "create mode 100644 data/120000.csv": solo cuenta el campo de modo.
+    validate_patches(pristine, [make_patch(write(rel, "x\n"))])

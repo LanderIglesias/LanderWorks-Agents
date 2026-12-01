@@ -7,7 +7,9 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import shutil
+import stat
 import tempfile
 import threading
 import uuid
@@ -31,6 +33,7 @@ from .secrets_gate import leaks_in_commits, leaks_in_text
 logger = logging.getLogger(__name__)
 
 _WITH_COMMIT = ("applied", "kept_red")
+MAX_OUT_FILE = 1_000_000
 _SANDBOX_ERRORS = {
     "cancelled": (500, "Ejecución cancelada"),
     "timeout": (504, "El agente tardó demasiado y se ha detenido"),
@@ -97,6 +100,25 @@ def real_deps(cfg: FixConfig) -> FixDeps:
 
 def _fail(status: int, message: str) -> FixError:
     return FixError(status, scrub(message))
+
+
+def _check_out(out: Path) -> None:
+    """/out lo escribe el contenedor: un enlace haría que el host leyera (y publicara) otro archivo."""
+    for root, dirs, files in os.walk(out):  # no entra en enlaces a carpetas
+        for name in dirs + files:
+            path = os.path.join(root, name)
+            rel = Path(path).relative_to(out).as_posix()
+            st = os.lstat(path)
+            if os.path.islink(path) or os.path.isjunction(path):
+                raise _fail(502, f"El agente dejó un enlace en /out ({rel}); no se abre PR")
+            if name in dirs:
+                continue
+            if not stat.S_ISREG(st.st_mode) or st.st_nlink != 1:
+                raise _fail(
+                    502, f"El agente dejó un archivo especial en /out ({rel}); no se abre PR"
+                )
+            if st.st_size > MAX_OUT_FILE:
+                raise _fail(502, f"El agente dejó un archivo de más de 1 MB en /out ({rel})")
 
 
 def _read_proposals(folder: Path) -> dict[int, str]:
@@ -209,6 +231,7 @@ def run_fix(
         deps.keyproxy_reset(cfg.reserve_usd)
         agent_started = True
         rc = phase("agent", report_path)
+        _check_out(out)
 
         if not (out / "progress.json").exists() or not (out / "plan.json").exists():
             charge_full = True  # sin rastro de lo que pasó: se cobra la reserva entera
@@ -243,7 +266,8 @@ def run_fix(
         step("push", "Subiendo la rama", 95)
         final = deps.push_branch(pristine, branch, cfg.token, deps.now())
         step("pr", "Abriendo el PR", 98)
-        title = f"senior-cleanup: {_n(len(commits), 'lote')} automático · {sha7}"
+        plural = "" if len(commits) == 1 else "s"
+        title = f"senior-cleanup: {_n(len(commits), 'lote')} automático{plural} · {sha7}"
         pr_url = deps.open_or_get_pr(
             owner, repo, final, meta.default_branch, title, body, cfg.token
         )

@@ -17,6 +17,7 @@ Phase = Literal["install", "agent"]
 NET = {"install": "tech-debt-install", "agent": "tech-debt-agent"}
 TIMEOUT_S = {"install": 300, "agent": 1200}
 MAX_WORK_BYTES = 1 << 30
+_DEPS_DIRS = frozenset({".deps", "node_modules"})  # dependencias instaladas: no son el repo
 _POLL_S = 2.0
 _KILL_TIMEOUT_S = 30
 
@@ -55,10 +56,9 @@ def docker_run_args(
         "--memory", "2g",
         "--cpus", "2",
         "-v", f"{work.resolve()}:/work",
-        "-v", f"{out.resolve()}:/out",
     ]  # fmt: skip
-    if report is not None:
-        args += ["-v", f"{report.resolve()}:/input/report.json:ro"]
+    if report is not None:  # /out solo en agent: en install corre código de las dependencias
+        args += ["-v", f"{out.resolve()}:/out", "-v", f"{report.resolve()}:/input/report.json:ro"]
     for key, value in _PHASE_ENV[phase].items():
         args += ["-e", f"{key}={value}"]
     return [*args, image, phase]
@@ -106,7 +106,7 @@ def run_phase(
                 raise SandboxError("cancelled")
             if time.monotonic() >= deadline:
                 raise SandboxError("timeout")
-            if _dir_bytes(work) > MAX_WORK_BYTES:
+            if _dir_bytes(work, skip=_DEPS_DIRS) > MAX_WORK_BYTES:
                 raise SandboxError("too_big")
     finally:
         if proc.poll() is None:
