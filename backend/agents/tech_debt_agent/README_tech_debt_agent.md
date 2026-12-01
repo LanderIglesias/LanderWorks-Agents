@@ -198,18 +198,126 @@ repository's own tests.
   each version, so pre-releases (`1.0.0rc1` vs `1.0.0`) can be ordered wrongly and the
   suggested version may be off for those packages. Fix: `packaging.version` for PyPI
   and a semver comparator for npm (`_vkey` in `scanners/deps.py`).
-- Running the repo's tests happens only locally, in the `senior-cleanup` skill. The web
-  service never runs them.
+- Running the repo's tests happens only locally: in the `senior-cleanup` skill, or inside
+  the Phase 3 sandbox. The analysis endpoints never run them.
 
-## Pending
+## Phase 3: PR mode (local only)
 
-- **Phase 3: PR mode in the web demo.** Not implemented. Today the web service only
-  reports; fixes are applied locally by the `senior-cleanup` skill. It would be an
-  endpoint that receives the repository URL, runs the skill in an isolated sandbox on
-  the server, and opens a PR on GitHub through its API.
+Phase 3 (creating PRs from the web demo) is designed to run locally with an allowlist of
+repositories. Public deployment is out of scope.
 
-Out of scope for the web service: fixing code or opening PRs (fixing is done locally by
-the `senior-cleanup` skill), private repositories, a visual redesign of the demo.
+After an analysis, the demo shows an **ABRIR PR** button for allowlisted repositories. The
+host re-checks the repository, clones it at the analyzed commit, and runs the
+`senior-cleanup` skill in headless mode inside a Docker sandbox. It then validates the
+patches the agent produced, applies them to a pristine clone, scans them for secrets and
+pushes a new `senior-cleanup/<sha7>` branch. Finally it opens a PR through the GitHub REST
+API. Batches that need a human decision go into the PR description as proposals; they are
+never committed.
+
+### Requirements
+
+- **Docker Desktop on Windows** is the reference environment. Linux hosts are not
+  supported: the sandbox runs as UID 10001 and cannot write to the host-owned `work`/`out`
+  mounts, which Docker Desktop maps for it. A run there would fail and still be charged the
+  full reservation.
+- Docker Desktop running, and the sandbox image and proxies built and started:
+
+  ```bash
+  docker compose -f docker-compose.sandbox.yml --profile build build sandbox   # image tech-debt-sandbox:latest
+  ANTHROPIC_API_KEY=... KEYPROXY_ADMIN_TOKEN=... \
+    docker compose -f docker-compose.sandbox.yml up -d --build                  # egress-proxy + keyproxy
+  ```
+
+- The API running **on the host** (not in a container), bound to loopback:
+  `uvicorn backend.main:app --host 127.0.0.1 --port 8000`.
+- Environment variables for the API:
+
+  | Variable | Purpose |
+  |---|---|
+  | `TECH_DEBT_FIX_ENABLED=1` | Turns the mode on. Without it every `/tech-debt/fix/*` route returns 404. |
+  | `TECH_DEBT_FIX_ALLOWLIST` | Comma-separated `owner/repo` list. Only these can be fixed. |
+  | `GITHUB_FIX_TOKEN` | Fine-grained token: only the allowlisted repos, **Contents** and **Pull requests** read/write, no **Workflows**. |
+  | `KEYPROXY_ADMIN_TOKEN` | Must be the same value given to the compose. |
+  | `TECH_DEBT_FIX_DB_PATH` | Optional. SQLite file for the PR-mode budget (default `backend/data/tech_debt_fix.sqlite3`). |
+
+- Set a spending limit on the Anthropic key in the Anthropic console as an extra safety net.
+
+`GET /tech-debt/fix/config` tells the demo whether the mode is ready. It returns
+`enabled: false` with a `reason` when Docker is down or the image is missing. It does the
+same when keyproxy does not answer `/health`, or rejects the host's `KEYPROXY_ADMIN_TOKEN`
+on `/usage`. In those cases the button is shown disabled, with the reason under it.
+
+### How secrets and the network are handled
+
+- The Anthropic key lives only in `keyproxy`. The agent container talks to `keyproxy`
+  over an internal network. `keyproxy` forwards only `POST /v1/messages` (and
+  `count_tokens`) for the models in `KEYPROXY_MODELS` (Sonnet and Haiku, both priced at
+  Sonnet rates, which overestimates Haiku). It adds the key and drops the agent's own
+  `x-api-key`/`authorization` headers.
+- The host reads only what the agent leaves in `/out`, and only after checking it. A
+  symlink, junction, hard link, special file or file over 1 MB there stops the run with
+  no PR, so the container cannot make the host read, and publish, a file outside `/out`.
+  `/out` is not mounted during `install`.
+- The GitHub token never enters a container. Push and PR creation run on the host. The
+  token travels only in the git process environment (`http.extraHeader`) and in the
+  `Authorization` header of the HTTP client, never in argv, URLs, disk or logs.
+- Two phases, two internal networks. `install` reaches only `egress-proxy` (tinyproxy,
+  CONNECT to `pypi.org`, `files.pythonhosted.org` and `registry.npmjs.org` on 443, default
+  deny). `agent` reaches only `keyproxy`. Neither reaches the host. A network test checks
+  that `host.docker.internal:8000`, `:5432` and `:5434` do not answer from either network.
+- The containers run as a non-root user with `--cap-drop ALL`, 2 GB of memory, 2 CPUs,
+  512 PIDs, a 5 min (`install`) / 20 min (`agent`) timeout, and a 1 GB cap on the working
+  tree (installed dependencies in `.deps/` and `node_modules/` do not count).
+- Patches are checked before they touch a clean clone. Patches that change `.github/`,
+  file modes, symlinks or submodules are rejected, as are patches over 1 MB or 200 files.
+  `git am` runs with an empty hooks folder, so hooks planted by the repo never run.
+- gitleaks scans the new commits and the PR description. A finding stops the run before
+  anything is pushed.
+- The push always goes to a new branch (`senior-cleanup/<sha7>`, with a timestamp suffix
+  if it exists), never with `--force`. Re-running on the same commit while its PR is open
+  returns that PR without spending anything.
+- The `/tech-debt/fix/*` endpoints accept only `Host` and `Origin` values of
+  `localhost`/`127.0.0.1` on the API's real socket port (DNS rebinding and CSRF defence).
+  They allow one run at a time, and the stream is limited to 3 per minute and 10 per day.
+
+### Cost
+
+- A separate `CostGuard` allows 5 runs per day and a monthly budget of 10 €, and reserves
+  2 USD before the agent phase.
+- `keyproxy` enforces that 2 USD as a hard cap within a run. Billed requests go through
+  one at a time and the cap is checked right before each one is forwarded, so only the
+  last request can go over it. A stream cut before its final usage event is charged as if
+  it had produced `max_tokens`.
+- The run is settled with what `keyproxy` counted, or with the full reservation if that
+  cannot be read. The previous analysis is billed by the Phase 1 limits as usual.
+
+### Remaining risks and known limits
+
+- During the `agent` phase, code from the analyzed repo can call `keyproxy` and spend
+  tokens up to the run's cap. It cannot read the key or reach any other domain. During
+  `install`, dependencies run code with access to the package registries, but there is no
+  secret in that container to steal.
+- `docker-compose.sandbox.yml` accepts empty `ANTHROPIC_API_KEY` and `KEYPROXY_ADMIN_TOKEN`
+  (`${VAR:-}`), so `down` and `build` do not ask for secrets. `keyproxy` refuses to start
+  without them: `up -d` without the variables leaves it in a restart loop, and
+  `/tech-debt/fix/config` reports that keyproxy does not answer. The host needs the same
+  `KEYPROXY_ADMIN_TOKEN` as the compose.
+- The host does not trust the agent's `progress.json`. Every commit must belong to a batch
+  marked `applied`/`kept_red`, and every such batch must have a commit, or no PR is
+  opened. This came from a real run where a partly applied batch was marked `skipped`.
+  The headless skill was updated to keep states consistent, but that fix has not been
+  re-checked in a real run yet. If it happens again, the run ends with a clear error and
+  no PR.
+- `find_open_pr` looks only at the first 100 open PRs of the repository; with more, a
+  re-run could open a second PR for the same commit.
+- In the demo progress, the analysis appears as a single `analyze` step. Its inner steps
+  are not streamed.
+- `real_deps` (the production wiring) and `find_open_pr` against the real GitHub API are
+  covered only by the end-to-end run, not by the test suite, which uses fakes for GitHub,
+  Docker and keyproxy.
+
+Out of scope: public deployment of PR mode, private repositories, a visual redesign of the
+demo.
 
 ---
 
@@ -251,6 +359,8 @@ backend/agents/tech_debt_agent/
 ├── scoring.py           # family scores, security gate, global score
 ├── report_generator.py  # report dict and markdown
 ├── demo_template.py     # demo page
+├── fix/                 # Phase 3 PR mode: config, sandbox runner, patches, secrets gate, GitHub, SSE API
+├── sandbox/             # sandbox image, tinyproxy config, keyproxy
 ├── scanners/            # secrets, deps, sast, python_lint, complexity, ghost_tests
 ├── rules/               # vendored semgrep rules
 └── rule_tests/          # semgrep rule test cases
