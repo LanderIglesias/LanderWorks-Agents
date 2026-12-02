@@ -197,10 +197,12 @@ def create_app(
                         meter.feed(chunk)
                     yield chunk
             finally:
-                await resp.aclose()
+                # Antes del await: si el cliente corta, anyio cancela cada await de este finally
+                # y lo que vaya detrás no llegaría a ejecutarse (gasto sin contar, turno cogido).
                 if billed:
                     state["spent_usd"] += cost(meter.finish(max_out))
                 release()
+                await resp.aclose()
 
         out_headers = {k: v for k, v in resp.headers.items() if k.lower() not in _DROP_RESP}
         return StreamingResponse(body(), status_code=resp.status_code, headers=out_headers)

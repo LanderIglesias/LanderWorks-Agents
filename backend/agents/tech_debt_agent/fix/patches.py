@@ -94,6 +94,12 @@ def validate_patches(pristine: Path, patches: list[Path]) -> None:
             raise PatchRejected(f"{patch.name}: symlink, submódulo o cambio de modo ({bad})")
     if len(files) > MAX_PATCH_FILES:
         raise PatchRejected(f"Los parches tocan {len(files)} archivos (máximo {MAX_PATCH_FILES})")
+    # Modificar un symlink o submódulo que ya existe no deja línea de modo en --summary.
+    staged = _git(pristine, "ls-files", "-s", "-z", "--", *sorted(files)) if files else ""
+    for entry in filter(None, staged.split("\0")):
+        mode, _, rest = entry.partition(" ")
+        if mode in ("120000", "160000"):
+            raise PatchRejected(f"{rest.split(chr(9), 1)[-1]}: symlink o submódulo existente")
 
 
 def apply_patches(pristine: Path, patches: list[Path], branch: str) -> list[str]:

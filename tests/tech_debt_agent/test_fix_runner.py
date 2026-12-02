@@ -285,7 +285,8 @@ def test_cancelacion_propaga_y_limpia(w):
     with pytest.raises(FixError):
         w.run()
     assert not w.temp_root().exists()
-    assert w.settled() == [0.42]
+    # Fase del agente cortada: keyproxy puede no haber sumado la petición en vuelo.
+    assert w.settled() == [2.0]
 
 
 def test_usage_ilegible_cobra_reserva(w):
@@ -361,3 +362,30 @@ def test_titulo_del_pr_en_plural(w):
     w.run()
     title = next(c for c in w.calls if c[0] == "pr")[3]
     assert title.startswith("senior-cleanup: 2 lotes automáticos · ")
+
+
+@needs_gitleaks
+def test_salida_del_agente_fuera_del_plan_no_cuenta_ni_rompe(w):
+    # "²".isdigit() es True pero int("²") falla; el lote 99 no está en el plan.
+    NL = chr(10)
+    progress = {**HAPPY, "99": {"status": "applied", "note": ""}}
+    w.agent = agent(
+        [(1, "a.py", "x = 2" + NL), (2, "b.py", "y = 1" + NL)],
+        progress=progress,
+        proposals={3: "Usa ?.", "²": "raro"},
+    )
+    res = w.run()
+    assert res["summary"].startswith("2 lotes aplicados en 2 commits")
+    assert "1 propuesta" in res["summary"]
+
+
+def test_keyproxy_que_rechaza_el_token_da_un_error_claro(w, monkeypatch):
+    from backend.agents.tech_debt_agent.fix import runner
+
+    def rejected(url, **kw):
+        return runner.httpx.Response(403, request=runner.httpx.Request("POST", url))
+
+    monkeypatch.setattr(runner.httpx, "post", rejected)
+    with pytest.raises(FixError) as e:
+        runner.real_deps(w.cfg).keyproxy_reset(2.0)
+    assert e.value.status == 503 and "KEYPROXY_ADMIN_TOKEN" in e.value.message

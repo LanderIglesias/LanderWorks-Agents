@@ -228,3 +228,21 @@ def test_fallo_al_aplicar_deja_el_repo_limpio(pristine, make_patch):
 def test_nombre_con_modo_no_se_confunde(pristine, make_patch, rel):
     # El resumen dice "create mode 100644 data/120000.csv": solo cuenta el campo de modo.
     validate_patches(pristine, [make_patch(write(rel, "x\n"))])
+
+
+@pytest.mark.parametrize("mode", ["120000", "160000"])
+def test_cambio_de_symlink_o_submodulo_existente_rechazado(pristine, make_patch, mode):
+    # Modificar uno que ya existe no deja línea de modo en --summary: se mira el modo en HEAD.
+    index_entry(mode, "link")(pristine)
+    git(pristine, "commit", "-qm", "link")
+
+    def retarget(repo: Path):
+        sha = (
+            git(repo, "hash-object", "-w", "--stdin", stdin="/etc/passwd")
+            if mode == "120000"
+            else git(repo, "rev-parse", "HEAD")
+        )
+        git(repo, "update-index", "--cacheinfo", f"{mode},{sha},link")
+
+    with pytest.raises(PatchRejected, match="symlink o submódulo"):
+        validate_patches(pristine, [make_patch(retarget, add_all=False)])

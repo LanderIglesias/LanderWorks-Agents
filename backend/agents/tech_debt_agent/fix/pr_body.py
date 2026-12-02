@@ -63,7 +63,8 @@ def build_pr_body(
             # ponytail: un hallazgo descartado por cada "test rojo:" de la nota.
             note, sep, red = note.partition("test rojo:")
             note = note.rstrip(" ·")
-            fixed = len(b["findings"]) - (red.count("test rojo:") + 1 if sep else 0)
+            # La nota es texto libre del agente: nunca un recuento negativo.
+            fixed = max(0, len(b["findings"]) - (red.count("test rojo:") + 1 if sep else 0))
             line = f"- Lote {b['id']} · {fam} · {_n(fixed, 'hallazgo')}"
             sha = commits.get(b["id"])
             tail = (f" · {sha}" if sha else "") + (f" · {_code(note)}" if note else "")

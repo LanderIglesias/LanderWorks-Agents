@@ -439,7 +439,7 @@ def test_contenedor_sin_salida_no_abre_pr_y_cobra_reserva(...): ...       # pr_u
 def test_sin_commits_no_abre_pr(...): ...                                 # summary menciona las propuestas
 def test_secreto_en_parche_bloquea_push(...): ...                         # push nunca llamado; mensaje con regla y archivo, sin el secreto
 def test_parche_prohibido_bloquea(...): ...                               # parche a .github → FixError, push nunca llamado
-def test_cancelacion_propaga_y_limpia(...): ...                           # temporales borrados, settle con keyproxy_usage
+def test_cancelacion_propaga_y_limpia(...): ...                           # temporales borrados, settle con la reserva (fase agent cortada)
 def test_presupuesto_agotado_429(...): ...                                # analyze nunca llamado
 ```
 
@@ -451,8 +451,8 @@ def test_presupuesto_agotado_429(...): ...                                # anal
 **Notas de la implementación (2026-11-30):**
 - `FixDeps` lleva dos funciones más: `repo_meta(owner, repo)` (el `head_sha` hace falta antes de reservar, para la idempotencia; el mismo `RepoMeta` sirve después para el clon) y `find_open_pr(owner, repo, sha7, token)`, nueva en `github.py` (PRs abiertos de ese repo, no de forks, desde `senior-cleanup/<sha7>` o `-<fecha>`; solo la primera página de 100). Las funciones reales salen de `real_deps(cfg)`.
 - Cruce de `progress.json` con los commits ya aplicados: commit sin `lote N`, lote con commit que no está `applied`/`kept_red`, o `applied`/`kept_red` sin commit → `FixError(502)` sin push. Se comprueba también cuando no hay parches.
-- Cobro: sin `plan.json`/`progress.json` → `settle(reserve)` (Review Focus 3); en el resto, tras la fase `agent`, `settle(keyproxy_usage())`, o la reserva si keyproxy no responde. Si `keyproxy_reset` falla, no se considera iniciada la fase `agent` y se hace `release`.
-- Estados HTTP: 403 lista, 429 presupuesto, 409 HEAD distinto, 422 parche rechazado o secreto, 502 incoherencia del agente o fallo de GitHub, 504 tiempo agotado, 413 `/work` demasiado grande, 500 cancelación o error interno.
+- Cobro: sin `plan.json`/`progress.json` → `settle(reserve)` (Review Focus 3); si la fase `agent` no termina (timeout o cancelación), también la reserva; en el resto, `settle(keyproxy_usage())`, o la reserva si keyproxy no responde. Si `keyproxy_reset` falla, no se considera iniciada la fase `agent` y se hace `release`.
+- Estados HTTP: 403 lista, 429 presupuesto, 409 HEAD distinto, 422 parche rechazado o secreto, 502 incoherencia del agente o fallo de GitHub, 503 keyproxy no responde o rechaza el token, 504 tiempo agotado, 413 `/work` demasiado grande, 500 cancelación o error interno.
 - Los eventos del análisis no se reenvían: el paso `analyze` es uno solo (suele salir de la caché de la fase 1).
 
 ---
@@ -555,4 +555,14 @@ def test_error_de_run_fix_sale_como_evento(client): ...     # FixError(429) → 
   - `f03d2ee1` (Fase 1): la revisión con IA repetía en la familia 8 hallazgos de las herramientas; penalizaban dos veces la nota y el PR salía con 16 propuestas. Se descarta el hallazgo del LLM que solapa con uno de herramienta; la familia 5 queda fuera (límite en el README).
   - `82710cb3`: `test_fix_network.py` recreaba el keyproxy del usuario con credenciales de prueba en cada commit (403 en `/reset`).
   - Plurales ("1 vulnerabilidades", "1 hallazgos") corregidos en el analizador y la skill; se verán en el próximo PR.
-- Pendiente para la revisión final: si keyproxy rechaza el token, `run_fix` acaba en un 500 genérico. Desde la demo no pasa (`/fix/config` lo comprueba antes), pero el mensaje podría ser claro.
+- Pendiente para la revisión final: si keyproxy rechaza el token, `run_fix` acaba en un 500 genérico. Desde la demo no pasa (`/fix/config` lo comprueba antes), pero el mensaje podría ser claro. Resuelto en la revisión final: 503 con un mensaje que nombra `KEYPROXY_ADMIN_TOKEN`.
+
+### Revisión final (2026-12-02)
+
+`/code-review` medio sobre `4648e39f..ab843b9c`. Seis hallazgos, todos corregidos con su test (en rojo antes del arreglo):
+
+- keyproxy: si el cliente cortaba a mitad de stream, el `await resp.aclose()` del `finally` se cancelaba y se saltaba el cobro y la liberación del turno (las siguientes peticiones daban 429 hasta el `/reset`). Ahora se cobra y se libera antes del `await`.
+- `run_fix`: si la fase `agent` no termina (timeout o cancelación), se cobra la reserva entera; `/usage` podía leerse antes de que keyproxy sumara la petición en vuelo. Cambia la decisión anterior de cobrar `keyproxy_usage()` al cancelar.
+- `keyproxy_reset` fallido → 503 claro en vez del 500 genérico.
+- Propuestas con nombre no ASCII (`².md`) ya no rompen la ejecución; el resumen cuenta los lotes por commits, no por ids de `progress.json` fuera del plan; el recuento de un lote parcial no baja de 0.
+- `validate_patches` rechaza parches que modifican un symlink o submódulo que ya existe (no dejan línea de modo en `--summary`).

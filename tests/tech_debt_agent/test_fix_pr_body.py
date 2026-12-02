@@ -146,6 +146,13 @@ def test_lote_parcial_cuenta_solo_lo_arreglado(fx):
     assert "Lote 3 · Tests fantasma · `test rojo: t::test_vip · aplica 0.9 en vez de 0.8`" in bugs
 
 
+def test_nota_con_mas_tests_rojos_que_hallazgos_no_da_negativos(fx):
+    fx["progress"]["batches"]["3"] = {"status": "applied", "note": "test rojo: a · test rojo: b"}
+    fx["commits"][3] = "8b18239"
+    applied = section(build_pr_body(**fx), "Aplicado")
+    assert "Lote 3 · Tests fantasma · 0 hallazgos" in applied and "-1" not in applied
+
+
 def test_propuestas_con_diff_legible(fx):
     body = build_pr_body(**fx)
     props = section(body, "Propuestas")
