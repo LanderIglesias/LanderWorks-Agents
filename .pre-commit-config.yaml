@@ -26,3 +26,4 @@ repos:
         entry: python scripts/pytest_changed.py
         language: system
         pass_filenames: true
+        require_serial: true  # en paralelo, cada proceso repetía la suite y los tests con Docker chocaban

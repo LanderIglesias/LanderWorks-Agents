@@ -200,6 +200,11 @@ def _parse(repo_root: Path, data: object) -> list[Finding]:
                 fix = f"Actualiza {name} a >= {fixed}."
             else:
                 fix = f"Actualiza {name}; no hay versión corregida publicada para todos sus avisos."
+            one = len(groups) == 1
+            vulns = (
+                "1 vulnerabilidad conocida" if one else f"{len(groups)} vulnerabilidades conocidas"
+            )
+            avisos = "1 aviso" if one else f"{len(groups)} avisos"
             findings.append(
                 Finding(
                     family=Family.CVE,
@@ -207,8 +212,8 @@ def _parse(repo_root: Path, data: object) -> list[Finding]:
                     file=rel,
                     line_start=line,
                     line_end=line,
-                    title=f"{name} {version}: {len(groups)} vulnerabilidades conocidas",
-                    why=f"{name} {version} tiene {len(groups)} avisos (CVSS máx. {score}): {shown}.",
+                    title=f"{name} {version}: {vulns}",
+                    why=f"{name} {version} tiene {avisos} (CVSS máx. {score}): {shown}.",
                     fix=fix,
                     source="osv-scanner",
                     rule=",".join(sorted(i for g in groups for i in g.get("ids", []))),

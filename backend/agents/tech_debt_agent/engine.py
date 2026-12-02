@@ -141,6 +141,24 @@ def attach_design(
     return out
 
 
+def _overlaps(a: Finding, b: Finding) -> bool:
+    if a.file != b.file or a.line_start is None or b.line_start is None:
+        return False
+    return a.line_start <= (b.line_end or b.line_start) and b.line_start <= (
+        a.line_end or a.line_start
+    )
+
+
+def drop_llm_duplicates(llm: FamilyResult | None, tools: list[FamilyResult]) -> FamilyResult | None:
+    """El LLM repite a veces lo que ya halló una herramienta: gana la herramienta (determinista).
+    Sin esto, el mismo problema penaliza dos veces la nota y sale dos veces en el PR."""
+    if llm is None:
+        return None
+    found = [t for r in tools for t in r.findings]
+    kept = [f for f in llm.findings if not any(_overlaps(f, t) for t in found)]
+    return FamilyResult(llm.family, llm.status, llm.reason, kept)
+
+
 def combine_ai_tells(static: FamilyResult | None, llm: FamilyResult | None) -> FamilyResult:
     """Estado del LLM; hallazgos de reglas automáticas + LLM. Semgrep solo nunca da un ok."""
     found = (static.findings if static else []) + (llm.findings if llm else [])
@@ -262,6 +280,9 @@ def _node_report(state: State, config) -> dict:
     meta = state["meta"]
     static = next((r for r in state["merged"] if r.family == Family.AI_TELLS), None)
     llm = next((r for r in state["llm_results"] if r.family == Family.AI_TELLS), None)
+    # Solo la familia 8: un hallazgo de diseño (familia 5) abarca funciones enteras y
+    # solaparía con cualquier print suyo sin ser el mismo problema.
+    llm = drop_llm_duplicates(llm, state["merged"])
     rest = [r for r in state["merged"] if r.family != Family.AI_TELLS]
     report = build_report(
         meta.owner,

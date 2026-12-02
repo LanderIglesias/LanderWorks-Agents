@@ -10,7 +10,8 @@ Arreglas los hallazgos de un `report.json` del tech debt agent sobre el repo abi
 lotes, en una rama nueva, con un commit por lote que no rompe tests. Habla con el usuario
 en español.
 
-Informe: `$ARGUMENTS`. Si viene vacío, pide la ruta y no sigas sin ella.
+Informe: `$ARGUMENTS`. Si viene vacío, pide la ruta y no sigas sin ella. Si termina en
+`--headless`, sigue además el apartado "Modo headless" del final.
 
 ## Scripts
 
@@ -121,13 +122,13 @@ hallazgo más grave de cada lote):
 Plan para owner/repo @ a1b2c3d — rama senior-cleanup/a1b2c3d
   Automático (4 lotes, 31 hallazgos)
     1. Basura de depuración — 18 en 6 archivos
-    2. Errores tragados/expuestos — 9 en 4 archivos
+    2. Manejo de errores — 9 en 4 archivos
     3. Tests fantasma — 4 en 2 archivos
   Con tu confirmación (7 lotes)
     critical  Secreto · config/settings.py:12
     high      SQL por string · app/db.py:40
     …
-  No analizado en el informe: Dependencias (osv-scanner agotó el tiempo)
+  No analizado en el informe: Dependencias con CVEs (osv-scanner agotó el tiempo)
   Descartados: 2 hallazgos con ruta inválida
   Solo en el historial: 1 secreto (instrucciones al final)
   Tests: pytest
@@ -185,7 +186,7 @@ Sin preguntar. Arreglos mínimos, según el `fix` y tu criterio:
 Después, `run_tests.py verify`:
 
 - **OK:** `git add -- <archivos del lote>` y commit
-  `fix(senior-cleanup): lote N · <familia> · <k> hallazgos`. `mark N applied` y una línea:
+  `fix(senior-cleanup): lote N · <familia> · <k> hallazgos` (familia tal cual en `families[].name`; con k = 1, `1 hallazgo`). `mark N applied` y una línea:
   `✓ Lote 1 · Basura de depuración · 18 arreglos · tests OK · commit 4c5d6e7`.
 - **No OK, familias 6 o 4:** `plan.py revert`, `mark N reverted --note "<tests rotos>"` y
   `✗ Lote 2 revertido: rompió test_x, test_y`. Sigue con el siguiente lote.
@@ -217,7 +218,7 @@ No toques ningún archivo antes del "Sí, aplicar". Por cada lote, muestra prime
   Qué pasa: hay una API key de Stripe escrita en el código; cualquiera
   con acceso al repo (o a su historial) puede usarla.
   Lo que propongo:
-    - config/settings.py: STRIPE_KEY = "sk_live_…"  →  os.environ["STRIPE_KEY"]
+    - config/settings.py: STRIPE_KEY = "<REDACTED>"  →  os.environ["STRIPE_KEY"]
     - .env.example: añadir STRIPE_KEY=
   Lo que tendrás que hacer tú: rotar la clave en Stripe (la actual ya está
   en el historial de git; este cambio no la borra de ahí).
@@ -231,11 +232,11 @@ unificado y con todos los archivos del lote en el mismo bloque:
 +++ b/config/settings.py
 @@ -10,3 +10,3 @@
  import os
--STRIPE_KEY = "sk_live_…"
+-STRIPE_KEY = "<REDACTED>"
 +STRIPE_KEY = os.environ["STRIPE_KEY"]
 ```
 
-Nunca copies un secreto completo en el diff ni en el texto: córtalo con `…`. Luego pregunta
+Nunca copies un secreto completo en el diff ni en el texto: sustitúyelo entero por `<REDACTED>`. Luego pregunta
 `Lote N/M` (N = posición entre los lotes de confirmación, M = cuántos hay).
 
 - *Sí, aplicar*: aplica exactamente ese diff y muestra `git diff --shortstat` (una línea).
@@ -293,3 +294,25 @@ Después:
 - **No analizado en el informe** (`not_analyzed`) y **descartados** (`rejected`, con su
   motivo): una línea cada uno.
 - Comprueba con `git status --porcelain` que el árbol quedó limpio.
+
+## Modo headless
+
+Se activa si `$ARGUMENTS` termina en `--headless`. Lo usa el modo PR del tech debt agent,
+dentro de un contenedor sin nadie al otro lado. La ruta del informe es lo que va antes de
+`--headless`: úsala en lugar de `$ARGUMENTS` en `plan.py check` y `plan.py plan`. No uses
+`AskUserQuestion`; cada momento se resuelve así:
+
+| Momento | Regla headless |
+|---|---|
+| `Empezar` | "Sí, todo", pero sin editar nada en los lotes con confirmación: los automáticos se aplican y después cada lote con confirmación sigue la regla de `Lote N/M`. Ningún lote queda `pending`. |
+| `Tests` (sin comando detectado, o la línea base da `collect_error` o `timed_out`) | "No hay tests": todos los lotes pasan a confirmación, así que no hay commits ni PR. El `tail` de la línea base se guarda en la `note` para el resumen. |
+| Línea base con `opaque_red` | Igual que en local: todos los lotes pasan a confirmación. |
+| `Lote N/M` (confirmación) | No se aplica y no se edita ningún archivo. Lee los archivos de los hallazgos del lote (no te quedes en el `why` y el `fix` del informe) y escribe en `/out/proposals/<N>.md` lo mismo que el paso 4 enseñaría: el texto (qué pasa, lo que propones, lo que tendrá que hacer el usuario) y el cambio exacto en un bloque con la etiqueta `diff`, en formato unificado, con cabeceras `--- a/` y `+++ b/`, hunks `@@` y líneas de contexto, `-` y `+`, todos los archivos del lote en el mismo bloque. Los secretos se sustituyen enteros por `<REDACTED>`, ni completos ni cortados. Después, `mark N skipped --note "<propuesta en una línea>"`. |
+| `Test rojo` | "Descartar el cambio": `plan.py revert`, `mark N skipped --note "test rojo: <id> · <motivo>"`. El host lo lista en el PR como posible bug. Si otros arreglos del mismo lote pasan los tests, commitea solo esos y usa `mark N applied --note "parcial: … · test rojo: <id> · <motivo>"`: `skipped` solo cuando el lote no deja commit. |
+| `Retomar` | No aplica: el contenedor siempre empieza de cero. Si `check` devuelve `resume_available`, es un error. |
+| `Confirmar` (borrar rama) | No aplica. |
+| Errores de `check` | Se imprime el mensaje y se termina con código distinto de 0. |
+
+Lo que no cambia: lotes automáticos, verificación con tests, un commit por lote, la regla
+de confianza y la lista de prohibidos (sin push ni PR: eso lo hace el host). Al terminar,
+imprime el resumen final del paso 5 igual que en local.

@@ -58,6 +58,9 @@ La skill:
 
 Si la sesión se corta, al volver a invocarla te ofrece retomar donde lo dejó.
 
+Con `--headless` al final (`/senior-cleanup ruta/al/report.json --headless`) no pregunta nada y
+aplica solo los lotes automáticos y deja por escrito la propuesta de cada lote con confirmación; lo usa el modo PR de la fase 3, dentro de un contenedor.
+
 El estado se guarda en `.git/senior-cleanup/`, nunca en el árbol de trabajo.
 
 ## Límites
