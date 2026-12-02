@@ -280,3 +280,66 @@ def test_peticiones_concurrentes_no_pasan_el_tope():
     assert codes.count(200) == 1 and codes.count(429) == 9
     assert len(forwarded) == 1
     assert usage["spent_usd"] == pytest.approx(1.5)
+
+
+def test_cliente_que_corta_cobra_y_libera_el_turno(monkeypatch):
+    """El cliente corta a mitad de stream: Starlette cancela el generador y anyio vuelve a
+    cancelar cada await del finally. El gasto se suma igual y el turno queda libre."""
+    import asyncio
+
+    from backend.agents.tech_debt_agent.sandbox.keyproxy import app as kp
+
+    monkeypatch.setattr(kp, "_TURN_WAIT_S", 0.5)
+    head = STREAM.split(b"event: content_block_delta")[0]  # message_start: 1M de entrada
+
+    class Hanging(httpx.AsyncByteStream):
+        async def __aiter__(self):
+            yield head
+            await asyncio.Event().wait()  # el resto no llega nunca
+
+        async def aclose(self):
+            await asyncio.sleep(0)  # punto de cancelación, como el de un socket real
+
+    async def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, stream=Hanging(), headers={"content-type": "text/event-stream"})
+
+    async def call(app, disconnect_after_body: bool):
+        sent, got_body = [], asyncio.Event()
+        first = True
+
+        async def receive():
+            nonlocal first
+            if first:
+                first = False
+                return {"type": "http.request", "body": BODY, "more_body": False}
+            if disconnect_after_body:
+                await got_body.wait()
+            else:
+                await asyncio.Event().wait()
+            return {"type": "http.disconnect"}
+
+        async def send(msg):
+            sent.append(msg)
+            if msg["type"] == "http.response.body":
+                got_body.set()
+
+        scope = {"type": "http", "method": "POST", "path": "/v1/messages", "raw_path": b"/v1/messages",
+                 "query_string": b"", "headers": [(b"content-type", b"application/json")],
+                 "http_version": "1.1", "scheme": "http", "server": ("k", 80), "client": ("c", 1),
+                 "root_path": ""}  # fmt: skip
+        await asyncio.wait_for(app(scope, receive, send), 5)
+        return next(m["status"] for m in sent if m["type"] == "http.response.start")
+
+    async def run():
+        proxy, admin = create_app(ENV, transport=httpx.MockTransport(handler))
+        a = httpx.AsyncClient(transport=httpx.ASGITransport(app=admin), base_url="http://k")
+        await a.post("/reset", json={"cap_usd": 100}, headers={"X-Admin-Token": ADMIN})
+        first = await call(proxy, disconnect_after_body=True)
+        second = await call(proxy, disconnect_after_body=True)
+        usage = (await a.get("/usage", headers={"X-Admin-Token": ADMIN})).json()
+        return first, second, usage["spent_usd"]
+
+    first, second, spent_usd = asyncio.run(run())
+    assert (first, second) == (200, 200)  # el turno no se quedó cogido (sería 429)
+    # Cada una: 1M entrada x 3 + 1M lectura de caché x 0.3 + max_tokens (1000) x 15 / 1M
+    assert spent_usd == pytest.approx(2 * (3.3 + 1000 * 15 / 1e6))

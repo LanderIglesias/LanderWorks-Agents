@@ -289,7 +289,8 @@ on `/usage`. In those cases the button is shown disabled, with the reason under 
   last request can go over it. A stream cut before its final usage event is charged as if
   it had produced `max_tokens`.
 - The run is settled with what `keyproxy` counted, or with the full reservation if that
-  cannot be read. The previous analysis is billed by the Phase 1 limits as usual.
+  cannot be read or the agent phase was cut short (timeout or cancellation), since the
+  request in flight may not be counted yet. The previous analysis is billed by the Phase 1 limits as usual.
 
 ### Remaining risks and known limits
 

@@ -68,9 +68,14 @@ def real_deps(cfg: FixConfig) -> FixDeps:
             raise FixError(e.status, e.message) from None
 
     def keyproxy_reset(cap: float) -> None:
-        httpx.post(
-            f"{cfg.keyproxy_admin}/reset", json={"cap_usd": cap}, headers=admin, timeout=10
-        ).raise_for_status()
+        try:
+            httpx.post(
+                f"{cfg.keyproxy_admin}/reset", json={"cap_usd": cap}, headers=admin, timeout=10
+            ).raise_for_status()
+        except httpx.HTTPError:
+            raise FixError(
+                503, "keyproxy no responde o no acepta KEYPROXY_ADMIN_TOKEN; recrea el contenedor"
+            ) from None
 
     def keyproxy_usage() -> float:
         resp = httpx.get(f"{cfg.keyproxy_admin}/usage", headers=admin, timeout=10)
@@ -132,7 +137,7 @@ def _read_proposals(folder: Path) -> dict[int, str]:
     return {
         int(p.stem): p.read_text(encoding="utf-8", errors="replace")
         for p in folder.glob("*.md")
-        if p.stem.isdigit()
+        if p.stem.isascii() and p.stem.isdigit()  # "²".isdigit() es True e int("²") falla
     }
 
 
@@ -158,12 +163,11 @@ def _check_progress(plan: dict, progress: dict, log: list[tuple[str, str]]) -> d
     return commits
 
 
-def _summary(progress: dict, proposals: dict[int, str], commits: int) -> str:
-    applied = sum(
-        1 for st in progress.get("batches", {}).values() if st.get("status") in _WITH_COMMIT
-    )
+def _summary(proposals: dict[int, str], commits: int) -> str:
+    # Tras _check_progress, los lotes aplicados del plan son justo los que tienen commit; contar
+    # progress.json incluiría ids que el agente añadió fuera del plan.
     head = (
-        f"{_n(applied, 'lote')} aplicado{'' if applied == 1 else 's'} en {_n(commits, 'commit')}"
+        f"{_n(commits, 'lote')} aplicado{'' if commits == 1 else 's'} en {_n(commits, 'commit')}"
         if commits
         else "Sin cambios automáticos que subir; no se abre PR"
     )
@@ -235,7 +239,11 @@ def run_fix(
         step("agent", "Claude está arreglando los lotes", 30)
         deps.keyproxy_reset(cfg.reserve_usd)
         agent_started = True
+        # Si la fase no termina (timeout, cancelación), keyproxy puede no haber sumado aún la
+        # petición en vuelo cuando se lee /usage: se cobra la reserva entera.
+        charge_full = True
         rc = phase("agent", report_path)
+        charge_full = False
         _check_out(out)
 
         if not (out / "progress.json").exists() or not (out / "plan.json").exists():
@@ -251,7 +259,7 @@ def run_fix(
         patches = sorted((out / "patches").glob("*.patch"))
         if not patches:
             _check_progress(plan, progress, [])
-            return {"pr_url": None, "branch": None, "summary": _summary(progress, proposals, 0)}
+            return {"pr_url": None, "branch": None, "summary": _summary(proposals, 0)}
 
         step("validate", "Validando los parches", 85)
         branch = f"senior-cleanup/{sha7}"
@@ -284,7 +292,7 @@ def run_fix(
         return {
             "pr_url": pr_url,
             "branch": final,
-            "summary": _summary(progress, proposals, len(commits)),
+            "summary": _summary(proposals, len(commits)),
         }
     except FixError:
         raise
