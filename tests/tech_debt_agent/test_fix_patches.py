@@ -153,7 +153,12 @@ def test_binario_rechazado(pristine, make_patch):
 
 
 def test_cambio_de_modo_rechazado(pristine, make_patch):
-    p = make_patch(lambda r: git(r, "update-index", "--chmod=+x", "a.py"))
+    def change(r):
+        # También en disco: en Linux (core.fileMode=true) `add -A` releería el modo 644.
+        (r / "a.py").chmod(0o755)
+        git(r, "update-index", "--chmod=+x", "a.py")
+
+    p = make_patch(change)
     with pytest.raises(PatchRejected):
         validate_patches(pristine, [p])
 
@@ -161,6 +166,7 @@ def test_cambio_de_modo_rechazado(pristine, make_patch):
 def test_ejecutable_nuevo_rechazado(pristine, make_patch):
     def change(r):
         write("run.sh", "echo hi\n")(r)
+        (r / "run.sh").chmod(0o755)  # en disco, por lo mismo que el test anterior
         git(r, "add", "run.sh")
         git(r, "update-index", "--chmod=+x", "run.sh")
 

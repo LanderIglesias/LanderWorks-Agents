@@ -17,6 +17,15 @@ from tools import make_demo_repos as demo
 
 TOOLS = ("gitleaks", "semgrep", "ruff", "lizard")
 
+
+@pytest.fixture(autouse=True)
+def git_identity(monkeypatch):
+    """El script usa la identidad git del usuario; el runner de la CI no tiene ninguna."""
+    for who in ("AUTHOR", "COMMITTER"):
+        monkeypatch.setenv(f"GIT_{who}_NAME", "t")
+        monkeypatch.setenv(f"GIT_{who}_EMAIL", "t@t")
+
+
 # (regla, archivo) que cada repo de ejemplo tiene que disparar
 EXPECTED = {
     demo.PY_REPO: {
