@@ -27,7 +27,12 @@ def stack():
             [*COMPOSE, "ps", "-q"], capture_output=True, text=True, env=env
         ).stdout.strip()
     )
-    subprocess.run([*COMPOSE, "up", "-d", "--build", "--wait"], check=True, env=env, timeout=600)
+    # Con el stack ya levantado no se toca: `up` recrearía el keyproxy real del usuario con
+    # la clave y el token de prueba (pasó en la Fase B: 403 en /reset tras cada commit).
+    if not was_up:
+        subprocess.run(
+            [*COMPOSE, "up", "-d", "--build", "--wait"], check=True, env=env, timeout=600
+        )
     yield
     if not was_up:  # no tirar un stack que el usuario ya tenía levantado
         subprocess.run([*COMPOSE, "down"], check=False, env=env, timeout=120)
