@@ -59,10 +59,17 @@ def build_pr_body(
         fam = _safe(names.get(b["family"], f"familia {b['family']}"))
         line = f"- Lote {b['id']} · {fam} · {_n(len(b['findings']), 'hallazgo')}"
         if status in ("applied", "kept_red"):
+            # Parcial: "parcial: … · test rojo: <id> · <motivo>"; lo descartado es un posible bug.
+            # ponytail: un hallazgo descartado por cada "test rojo:" de la nota.
+            note, sep, red = note.partition("test rojo:")
+            note = note.rstrip(" ·")
+            fixed = len(b["findings"]) - (red.count("test rojo:") + 1 if sep else 0)
+            line = f"- Lote {b['id']} · {fam} · {_n(fixed, 'hallazgo')}"
             sha = commits.get(b["id"])
-            applied.append(
-                (b, line + (f" · {sha}" if sha else "") + (f" · {_code(note)}" if note else ""))
-            )
+            tail = (f" · {sha}" if sha else "") + (f" · {_code(note)}" if note else "")
+            applied.append((fixed, b, line + tail))
+            if sep:
+                bugs.append(f"- Lote {b['id']} · {fam} · {_code(sep + red)}")
         elif status == "reverted":
             reverted.append(line + (f" · {_code(note)}" if note else ""))
         elif status == "skipped" and note.startswith("test rojo"):
@@ -72,8 +79,8 @@ def build_pr_body(
         else:
             other.append(f"{line} · {_safe(status)}")
 
-    found = sum(len(b["findings"]) for b, _ in applied)
-    k = sum(1 for b, _ in applied if b["id"] in commits)
+    found = sum(fixed for fixed, _, _ in applied)
+    k = sum(1 for _, b, _ in applied if b["id"] in commits)
     head = [
         f"## senior-cleanup · {_safe(report.get('repo', ''))} @ {str(report.get('head_sha', ''))[:7]}",
         "",
@@ -101,7 +108,7 @@ def build_pr_body(
 
     # "Fuera de este PR" va antes de las propuestas: el aviso de rotar no se trunca.
     sections = [
-        ("Aplicado (lotes automáticos, tests verdes)", [line for _, line in applied]),
+        ("Aplicado (lotes automáticos, tests verdes)", [line for _, _, line in applied]),
         ("Revertidos (rompían tests)", reverted),
         ("Posibles bugs destapados (test rojo descartado)", bugs),
         ("Fuera de este PR", outside),

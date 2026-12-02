@@ -129,6 +129,23 @@ def test_test_rojo_va_a_posibles_bugs(fx):
     assert "test_coupon_vip_member" not in section(body, "Propuestas")
 
 
+def test_lote_parcial_cuenta_solo_lo_arreglado(fx):
+    # Ejecución real en demo-py: lote de 2 hallazgos, 1 arreglado y 1 descartado con test rojo.
+    fx["plan"]["batches"][2]["findings"] *= 2
+    fx["progress"]["batches"]["3"] = {
+        "status": "applied",
+        "note": "parcial: test_books · test rojo: t::test_vip · aplica 0.9 en vez de 0.8",
+    }
+    fx["commits"][3] = "8b18239"
+    body = build_pr_body(**fx)
+    assert "4 hallazgos arreglados en 2 commits" in body
+    applied = section(body, "Aplicado")
+    assert "Lote 3 · Tests fantasma · 1 hallazgo · 8b18239 · `parcial: test_books`" in applied
+    assert "test_vip" not in applied
+    bugs = section(body, "Posibles bugs")
+    assert "Lote 3 · Tests fantasma · `test rojo: t::test_vip · aplica 0.9 en vez de 0.8`" in bugs
+
+
 def test_propuestas_con_diff_legible(fx):
     body = build_pr_body(**fx)
     props = section(body, "Propuestas")

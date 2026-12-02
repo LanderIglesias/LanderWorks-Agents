@@ -122,13 +122,13 @@ hallazgo más grave de cada lote):
 Plan para owner/repo @ a1b2c3d — rama senior-cleanup/a1b2c3d
   Automático (4 lotes, 31 hallazgos)
     1. Basura de depuración — 18 en 6 archivos
-    2. Errores tragados/expuestos — 9 en 4 archivos
+    2. Manejo de errores — 9 en 4 archivos
     3. Tests fantasma — 4 en 2 archivos
   Con tu confirmación (7 lotes)
     critical  Secreto · config/settings.py:12
     high      SQL por string · app/db.py:40
     …
-  No analizado en el informe: Dependencias (osv-scanner agotó el tiempo)
+  No analizado en el informe: Dependencias con CVEs (osv-scanner agotó el tiempo)
   Descartados: 2 hallazgos con ruta inválida
   Solo en el historial: 1 secreto (instrucciones al final)
   Tests: pytest
@@ -186,7 +186,7 @@ Sin preguntar. Arreglos mínimos, según el `fix` y tu criterio:
 Después, `run_tests.py verify`:
 
 - **OK:** `git add -- <archivos del lote>` y commit
-  `fix(senior-cleanup): lote N · <familia> · <k> hallazgos`. `mark N applied` y una línea:
+  `fix(senior-cleanup): lote N · <familia> · <k> hallazgos` (familia tal cual en `families[].name`). `mark N applied` y una línea:
   `✓ Lote 1 · Basura de depuración · 18 arreglos · tests OK · commit 4c5d6e7`.
 - **No OK, familias 6 o 4:** `plan.py revert`, `mark N reverted --note "<tests rotos>"` y
   `✗ Lote 2 revertido: rompió test_x, test_y`. Sigue con el siguiente lote.
