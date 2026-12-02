@@ -120,7 +120,8 @@ def apply_patches(pristine: Path, patches: list[Path], branch: str) -> list[str]
             )
         except Exception:
             try:
-                _git(pristine, *safe, "am", "--abort")
+                # Con identidad: sin ella (host sin user.email) el abort falla y deja rebase-apply.
+                _git(pristine, *safe, *_COMMITTER, "am", "--abort")
             except Exception:
                 pass
             raise PatchRejected("Los parches no se pudieron aplicar sobre el clon limpio") from None
