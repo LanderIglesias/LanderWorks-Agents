@@ -186,7 +186,7 @@ Sin preguntar. Arreglos mínimos, según el `fix` y tu criterio:
 Después, `run_tests.py verify`:
 
 - **OK:** `git add -- <archivos del lote>` y commit
-  `fix(senior-cleanup): lote N · <familia> · <k> hallazgos` (familia tal cual en `families[].name`). `mark N applied` y una línea:
+  `fix(senior-cleanup): lote N · <familia> · <k> hallazgos` (familia tal cual en `families[].name`; con k = 1, `1 hallazgo`). `mark N applied` y una línea:
   `✓ Lote 1 · Basura de depuración · 18 arreglos · tests OK · commit 4c5d6e7`.
 - **No OK, familias 6 o 4:** `plan.py revert`, `mark N reverted --note "<tests rotos>"` y
   `✗ Lote 2 revertido: rompió test_x, test_y`. Sigue con el siguiente lote.

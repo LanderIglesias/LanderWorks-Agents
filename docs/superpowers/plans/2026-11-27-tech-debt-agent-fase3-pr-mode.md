@@ -543,3 +543,16 @@ def test_error_de_run_fix_sale_como_evento(client): ...     # FixError(429) → 
   - Menores: semáforo sin liberar si fallaba el hilo, modo de los parches buscado como texto, dependencias contadas en el límite de 1 GB, título del PR sin plural.
   - Descartado: el borrado del directorio temporal no sigue symlinks del contenedor (probado).
 - Suite completa (Step 5): 1309 pasados, 16 saltados (tests contra la API real de `taller_mecanico`), 0 fallados.
+
+**Resultados de la Fase B (2026-12-01 y 2026-12-02):**
+- Repos de ejemplo (Step 2): sin re-push; el generador no cambiaba desde el 27-11 y los repos se subieron el 30-11.
+- Ejecución real (Step 3) sobre `LanderIglesias/senior-cleanup-demo-py` @ `73ed74d`, lanzada a mano con `run_fix` y las dependencias reales (dos veces en seco, sin push ni PR, y el resto con PR). PR definitivo: **#3**, rama `senior-cleanup/73ed74d`, 3 lotes automáticos en 3 commits (+14/−7), 7 hallazgos arreglados, 8 propuestas en `<details>`, y el bug del cupón VIP20 en "Posibles bugs destapados". Los PR #1 y #2 se cerraron con un comentario y sin fusionar.
+- Gasto del agente según keyproxy: 0,28 + 0,29 + 0,25 + 0,33 + 0,28 = 1,43 USD, más los análisis. En la consola de Anthropic solo aparece Sonnet: Haiku sale de `KEYPROXY_MODELS`.
+- El bug 4 no volvió en ninguna de las cinco ejecuciones que llegaron al agente: el cruce de parches con `progress.json` pasó siempre.
+- Lo que salió y se corrigió:
+  - `279e907f`: el agente copió el secreto sembrado entero en el diff de una propuesta y gitleaks bloqueó el PR completo (falló cerrado). Ahora cada propuesta pasa por gitleaks y la que da positivo se sustituye por una frase fija; la skill pide `<REDACTED>`. En las ejecuciones siguientes el modelo ya escribió `<REDACTED>`.
+  - `b1071daf`: un lote parcial contaba como arreglados los hallazgos descartados con test rojo (8 en vez de 7) y el posible bug solo salía en la nota del lote. Los ejemplos de la skill usan ya los nombres de familia del informe.
+  - `f03d2ee1` (Fase 1): la revisión con IA repetía en la familia 8 hallazgos de las herramientas; penalizaban dos veces la nota y el PR salía con 16 propuestas. Se descarta el hallazgo del LLM que solapa con uno de herramienta; la familia 5 queda fuera (límite en el README).
+  - `82710cb3`: `test_fix_network.py` recreaba el keyproxy del usuario con credenciales de prueba en cada commit (403 en `/reset`).
+  - Plurales ("1 vulnerabilidades", "1 hallazgos") corregidos en el analizador y la skill; se verán en el próximo PR.
+- Pendiente para la revisión final: si keyproxy rechaza el token, `run_fix` acaba en un 500 genérico. Desde la demo no pasa (`/fix/config` lo comprueba antes), pero el mensaje podría ser claro.

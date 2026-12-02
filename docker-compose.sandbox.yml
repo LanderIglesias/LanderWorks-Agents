@@ -32,8 +32,8 @@ services:
       # https://platform.claude.com/docs/en/about-claude/pricing (consultado el 2026-11-30).
       # Escritura de caché al precio de 1 h (4), no al de 5 min (2.50): keyproxy no distingue
       # el TTL y el tope debe sobreestimar, nunca quedarse corto.
-      # Haiku se cobra a precio de Sonnet (sobreestima): Claude Code puede usarlo para tareas internas.
-      KEYPROXY_MODELS: "claude-sonnet-5-5,claude-haiku-5-5"
+      # Solo Sonnet: en las ejecuciones reales de la Fase B la consola no registró Haiku.
+      KEYPROXY_MODELS: "claude-sonnet-5-5"
       KEYPROXY_PRICE_INPUT: "2"
       KEYPROXY_PRICE_OUTPUT: "10"
       KEYPROXY_PRICE_CACHE_WRITE: "4"

@@ -251,8 +251,8 @@ on `/usage`. In those cases the button is shown disabled, with the reason under 
 
 - The Anthropic key lives only in `keyproxy`. The agent container talks to `keyproxy`
   over an internal network. `keyproxy` forwards only `POST /v1/messages` (and
-  `count_tokens`) for the models in `KEYPROXY_MODELS` (Sonnet and Haiku, both priced at
-  Sonnet rates, which overestimates Haiku). It adds the key and drops the agent's own
+  `count_tokens`) for the models in `KEYPROXY_MODELS` (only Sonnet; the real runs never
+  asked for Haiku). It adds the key and drops the agent's own
   `x-api-key`/`authorization` headers.
 - The host reads only what the agent leaves in `/out`, and only after checking it. A
   symlink, junction, hard link, special file or file over 1 MB there stops the run with
@@ -305,16 +305,24 @@ on `/usage`. In those cases the button is shown disabled, with the reason under 
 - The host does not trust the agent's `progress.json`. Every commit must belong to a batch
   marked `applied`/`kept_red`, and every such batch must have a commit, or no PR is
   opened. This came from a real run where a partly applied batch was marked `skipped`.
-  The headless skill was updated to keep states consistent, but that fix has not been
-  re-checked in a real run yet. If it happens again, the run ends with a clear error and
-  no PR.
+  The headless skill was updated to keep states consistent, and the problem did not come
+  back in the five real runs of Phase B. If it happens again, the run ends with a clear
+  error and no PR.
+- The analyzer drops an AI-review finding when a tool already reported the same file and
+  an overlapping line range (the tool wins). Design findings (family 5) are left out of
+  that filter, because they cover whole functions and would hide real problems. The cost:
+  a near-duplicate can slip through, such as a design note about a debug `print` that an
+  automatic batch already removed. The agent marks it as already solved in the proposal.
+- Cached analyses (24 h per commit) are not invalidated when the analyzer changes. After
+  an analyzer fix, delete the row from the `cache` table or wait a day.
 - `find_open_pr` looks only at the first 100 open PRs of the repository; with more, a
   re-run could open a second PR for the same commit.
 - In the demo progress, the analysis appears as a single `analyze` step. Its inner steps
   are not streamed.
 - `real_deps` (the production wiring) and `find_open_pr` against the real GitHub API are
-  covered only by the end-to-end run, not by the test suite, which uses fakes for GitHub,
-  Docker and keyproxy.
+  covered only by the end-to-end runs, not by the test suite, which uses fakes for GitHub,
+  Docker and keyproxy. Those runs passed: see the example PR on
+  `LanderIglesias/senior-cleanup-demo-py` (#3).
 
 Out of scope: public deployment of PR mode, private repositories, a visual redesign of the
 demo.

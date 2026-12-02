@@ -73,6 +73,9 @@ def test_parse_escribe_version_y_rule(tmp_path):
     [f] = deps._parse(tmp_path, data)
     assert f.fix == "Actualiza requests a >= 2.20.0."
     assert f.rule == "GHSA-x,PYSEC-y"
+    # PR real en demo-py: "pytest 8.3.3: 1 vulnerabilidades conocidas".
+    assert f.title == "requests 2.19.0: 1 vulnerabilidad conocida"
+    assert f.why.startswith("requests 2.19.0 tiene 1 aviso (")
 
 
 def test_parse_sin_version_corregida(tmp_path):
