@@ -238,6 +238,52 @@ def test_hallazgo_de_diseno_del_llm_va_a_familia_5(tmp_path, monkeypatch, tmp_di
     assert fam5["status"] == "ok" and [x["line_start"] for x in fam5["findings"]] == [1]
 
 
+def test_llm_que_repite_una_herramienta_se_descarta():
+    # PR real en demo-py: el LLM repitió la inyección SQL de semgrep en la misma línea.
+    sast = FamilyResult(
+        Family.SAST, "ok", None, [_finding(Family.SAST, Severity.CRITICAL, "db.py", 12)]
+    )
+    same = _finding(Family.AI_TELLS, Severity.CRITICAL, "db.py", 12)
+    wide = Finding(Family.AI_TELLS, Severity.HIGH, "db.py", 10, 14, "t", "w", "f", "llm")
+    other_line = _finding(Family.AI_TELLS, Severity.LOW, "db.py", 30)
+    other_file = _finding(Family.AI_TELLS, Severity.LOW, "api.py", 12)
+    llm = FamilyResult(Family.AI_TELLS, "ok", None, [same, wide, other_line, other_file])
+    out = engine.drop_llm_duplicates(llm, [sast])
+    assert out.status == "ok" and out.findings == [other_line, other_file]
+    assert engine.drop_llm_duplicates(None, [sast]) is None
+
+
+def test_duplicados_del_llm_no_cambian_la_nota(tmp_path, monkeypatch, tmp_dirs):
+    monkeypatch.setattr(engine, "clone_repo", _clone_from(_py_repo(tmp_path)))
+    # Sin familias de seguridad: el tope de 40 igualaría las notas.
+    tool = _finding(Family.DEBUG, Severity.LOW, "a.py", 1)
+    name, (_fn, fams) = next((n, s) for n, s in engine.SCANNERS.items() if Family.DEBUG in s[1])
+    _fast_scanners(
+        monkeypatch,
+        **{
+            name: lambda *_a: [
+                FamilyResult(f, "ok", None, [tool] if f == Family.DEBUG else []) for f in fams
+            ]
+        },
+    )
+    extra = _finding(Family.AI_TELLS, Severity.LOW, "a.py", 40)
+    dup = _finding(Family.AI_TELLS, Severity.HIGH, "a.py", 1)
+
+    def score(llm_findings):
+        def fake_review(*_a, **_kw):
+            fr = [FamilyResult(Family.AI_TELLS, "ok", None, llm_findings)]
+            return SimpleNamespace(family_results=fr, executive_summary=None, cost_usd=0.01)
+
+        monkeypatch.setattr(engine, "review", fake_review)
+        report, _ = engine.run_analysis(META, threading.Event(), lambda _e: None, FakeClient())
+        fam8 = next(f for f in report["families"] if f["id"] == 8)
+        return report["score"], len(fam8["findings"])
+
+    clean = score([extra])
+    assert clean[1] == 1
+    assert score([extra, dup]) == clean
+
+
 def test_diseno_no_convierte_familia_5_en_ok():
     llm = [FamilyResult(Family.MONOLITH, "ok", None, [_finding(Family.MONOLITH, Severity.LOW)])]
     out = engine.attach_design([FamilyResult(Family.MONOLITH, "not_analyzed", "sin lizard")], llm)
