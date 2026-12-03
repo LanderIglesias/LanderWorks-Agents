@@ -64,7 +64,8 @@ with `status: "error"` and the loop continues.
 
 - **Decoy `py-01-d2` was replaced before the freeze.** A hygiene pass of gitleaks over the
   templates showed the original decoy tripped gitleaks. Its result was therefore known in
-  advance, and it was replaced by a new one before the freeze commit.
+  advance, and it was replaced by a new one before the freeze commit. The replacement was not run through gitleaks, or any scanner, before
+  the freeze.
 - **Broad `try/except` blocks that are not keyed under family 4** count as "wrong family" or
   unplanned. This is the author's decision, not an oversight in the key.
 - **Real debt in the seeds with no key entry** is labelled "unplanned" by a human in the grades

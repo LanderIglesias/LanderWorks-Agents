@@ -109,7 +109,15 @@ def test_meta_runs_repos_analyses():
         "failed_runs": [],
         "freeze_commit": "frz",
         "analyzer_commit": "ana",
+        "stopped": None,
+        "interrupted": False,
     }
+
+
+def test_meta_expone_stopped_e_interrupted():
+    stopped = {"reason": "cost", "not_run": ["seed-ts-r5"]}
+    s = summarize(two_repos(rep()), KEY, {}, {**META, "stopped": stopped, "interrupted": True})
+    assert s["meta"]["stopped"] == stopped and s["meta"]["interrupted"] is True
 
 
 def test_run_con_error_va_a_failed_runs_y_no_cuenta_en_ninguna_cifra():

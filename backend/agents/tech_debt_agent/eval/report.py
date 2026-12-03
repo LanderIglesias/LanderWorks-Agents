@@ -162,6 +162,8 @@ def summarize(runs: list[dict], key: list[dict], grades: dict, meta: dict) -> di
             ],
             "freeze_commit": meta["freeze_commit"],
             "analyzer_commit": meta["analyzer_commit"],
+            "stopped": meta.get("stopped"),
+            "interrupted": meta.get("interrupted", False),
         },
         "repos": summary_repos,
         "scores": [
