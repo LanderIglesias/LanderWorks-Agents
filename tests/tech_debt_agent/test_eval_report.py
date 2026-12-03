@@ -160,6 +160,32 @@ def test_familia_de_herramienta_inestable():
     assert [r["detected"] for r in f["per_run"]] == [2, 2, 1, 2, 2]
 
 
+def test_mismo_numero_pero_distintos_ids_es_inestable():
+    def py(n):
+        return rep([finding(2, "a.py", *((10, 12) if n % 2 else (20, 22)), "r")])
+
+    f = fam(summarize(two_repos(py), KEY, {}, META), "seed-py", "2")
+    assert f["unstable"] is True
+    assert f["detected"] is None
+    assert "detected" in f["varied"]
+
+
+def test_no_planificados_distintos_entre_runs_es_inestable():
+    def py(n):
+        return rep([finding(2, "a.py", 10, 12, "r"), finding(2, "z.py", n, n, "r")])
+
+    f = fam(summarize(two_repos(py), KEY, {}, META), "seed-py", "2")
+    assert f["unstable"] is True
+    assert "unplanned" in f["varied"]
+
+
+def test_ids_y_no_planificados_identicos_es_estable():
+    rp = rep([finding(2, "a.py", 10, 12, "r"), finding(2, "z.py", 1, 1, "r")])
+    f = fam(summarize(two_repos(rp), KEY, {}, META), "seed-py", "2")
+    assert f["unstable"] is False
+    assert f["varied"] == []
+
+
 def test_llm_found_in_k_de_5():
     def py(n):
         fs = [finding(4, "b.py", 5, 6)]  # py-04-01 en las 5

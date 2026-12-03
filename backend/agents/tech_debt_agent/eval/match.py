@@ -32,7 +32,7 @@ def entry_keys(entry: dict) -> list[str]:
 
 
 def norm_path(path: str | None) -> str:
-    p = (path or "").replace("\\", "/")
+    p = (path or "").replace("\\", "/").lower()  # semillas en minusculas; checkout de Windows
     return p[2:] if p.startswith("./") else p
 
 

@@ -33,6 +33,10 @@ def _common(values: list[int]) -> int | None:
     return values[0] if values and len(set(values)) == 1 else None
 
 
+def _differs(per_run: list[list]) -> bool:
+    return any(x != per_run[0] for x in per_run[1:])
+
+
 def _in(ids_per_run: list[list[str]], n: int) -> dict[str, str]:
     counts: dict[str, int] = {}
     for ids in ids_per_run:
@@ -50,7 +54,7 @@ def _repo_summary(repo: str, runs: list[dict], key: list[dict], grades: dict, us
         mine = [e for e in entries if k in entry_keys(e)]
         planted_ids = [e["id"] for e in mine if e["kind"] == "planted"]
         ok, skipped, rows = [], [], []
-        det_ids, wrong_ids, fp_ids = [], [], []
+        det_ids, wrong_ids, fp_ids, unpl_refs = [], [], [], []
         for r in runs:
             fam = next((f for f in r["report"]["families"] if f["id"] == fam_id), None)
             if fam is None or fam["status"] != "ok":
@@ -62,7 +66,19 @@ def _repo_summary(repo: str, runs: list[dict], key: list[dict], grades: dict, us
             wrong = [p["id"] for p in c["wrong_family"] if p["family"] == k]
             fp = [p["id"] for p in c["decoy_fp"] if p["family"] == k]
             real = bad = unl = 0
-            for ref in (u for u in c["unplanned"] if u["family"] == k):
+            mine_unpl = [u for u in c["unplanned"] if u["family"] == k]
+            unpl_refs.append(
+                sorted(
+                    (
+                        norm_path(u["file"]),
+                        u["line_start"] or 0,
+                        u["line_end"] or 0,
+                        u["rule"] or "",
+                    )
+                    for u in mine_unpl
+                )
+            )
+            for ref in mine_unpl:
                 g = next((grades[x] for x in _grade_key(repo, r["run"], ref) if x in grades), None)
                 if g is None:
                     unl += 1
@@ -106,7 +122,13 @@ def _repo_summary(repo: str, runs: list[dict], key: list[dict], grades: dict, us
             vals = {
                 m: _common([x[m] for x in rows]) for m in ("detected", "wrong_family", "decoy_fp")
             }
-            s.update(vals, unstable=bool(rows) and None in vals.values())
+            # Estable = mismos ids (y mismos no planificados) en cada run, no solo mismas cuentas.
+            ids = {"detected": det_ids, "wrong_family": wrong_ids, "decoy_fp": fp_ids}
+            varied = [m for m, v in ids.items() if vals[m] is None or _differs(v)]
+            if _differs(unpl_refs):
+                varied.append("unplanned")
+            s.update({m: (None if m in varied else v) for m, v in vals.items()})
+            s.update(unstable=bool(varied), varied=varied)
         out[k] = s
     return out
 

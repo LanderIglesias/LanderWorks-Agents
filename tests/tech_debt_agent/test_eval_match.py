@@ -153,6 +153,17 @@ def test_rutas_windows():
     assert out["detected"] == ["p1"]
 
 
+def test_rutas_con_prefijo_y_mayusculas():
+    for got, want in [
+        ("./app/db.py", "app/db.py"),
+        ("app/db.py", "./app/db.py"),
+        ("App/DB.py", "app/db.py"),
+        ("app/db.py", "App/DB.py"),
+    ]:
+        out = classify(report(finding(2, got, 41, 43, "r")), [planted("p1", 2, want, [41, 43])])
+        assert out["detected"] == ["p1"], (got, want)
+
+
 def test_sin_coincidencia_es_no_planificado_con_su_referencia():
     out = classify(
         report(finding(4, "z.py", 3, 4, None, "Bare except")), [planted("p1", 4, "a.py", [3, 4])]
