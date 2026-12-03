@@ -1,0 +1,12 @@
+[
+  {
+    "id": "py-01-01",
+    "repo": "seed-py",
+    "kind": "planted",
+    "family": 1,
+    "file": "app/legacy.cfg",
+    "lines": [2, 2],
+    "detector": "tool",
+    "what": "Placeholder: token committed and removed in a later commit (history only)"
+  }
+]

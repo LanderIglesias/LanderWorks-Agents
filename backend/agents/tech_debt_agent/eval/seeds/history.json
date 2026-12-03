@@ -1,0 +1,24 @@
+{
+  "seed-py": [
+    {
+      "message": "Servicio inicial",
+      "date": "2025-01-10T10:00:00+0000",
+      "files": {
+        "app/main.py": "app/main.py.tmpl",
+        "app/legacy.cfg": "app/legacy.cfg.tmpl"
+      }
+    },
+    {
+      "message": "Quita la configuracion heredada",
+      "date": "2025-01-11T10:00:00+0000",
+      "files": {"app/legacy.cfg": null}
+    }
+  ],
+  "seed-ts": [
+    {
+      "message": "Servicio inicial",
+      "date": "2025-01-10T10:00:00+0000",
+      "files": {"src/index.ts": "src/index.ts.tmpl"}
+    }
+  ]
+}
