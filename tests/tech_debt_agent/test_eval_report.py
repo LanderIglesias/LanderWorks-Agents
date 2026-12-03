@@ -360,3 +360,18 @@ def test_cli_usa_el_archivo_de_etiquetas_si_existe(tmp_path):
     data = json.loads(report_mod.main([str(res)], key=KEY).read_text())
     assert data["repos"]["seed-py"]["6"]["unplanned_real"] == 1
     assert data["meta"]["freeze_commit"] == "frz"
+
+
+def test_5_llm_excluye_runs_donde_fallo_la_familia_8_pero_5_tool_los_cuenta():
+    def py(n):
+        fs = [finding(5, "c.py", 1, 50, "CCN")]
+        if n == 1:
+            fs.append(finding(5, "d.py", 1, 80, None))
+        return rep(fs, not_analyzed=(8,) if n == 2 else ())
+
+    s = summarize(two_repos(py, runs_per_repo=2), KEY, {}, META)
+    llm, tool = fam(s, "seed-py", "5-llm"), fam(s, "seed-py", "5-tool")
+    assert llm["ok_runs"] == 1 and llm["not_analyzed_runs"] == [2]
+    assert llm["found_in"] == {"py-05-04": "1 of 1"}
+    assert [r["run"] for r in llm["per_run"]] == [1]
+    assert tool["ok_runs"] == 2 and tool["not_analyzed_runs"] == []

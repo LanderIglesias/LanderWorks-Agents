@@ -8,7 +8,7 @@ Decisiones que fijan las cifras (cubiertas por tests):
   clave usa su `detector`; los senuelos de la 5 no tienen detector y cuentan en las dos.
 - Un hallazgo cuenta para la clave de SU familia (detected por la de la entrada).
 - Una familia `not_analyzed` (o ausente) en un run excluye ese run de las cifras de esa
-  familia; los runs `error` quedan fuera de todo y van a meta.failed_runs.
+  familia (la mitad "5-llm" tambien si la familia 8, la del LLM, no se analizo); los runs `error` quedan fuera de todo y van a meta.failed_runs.
 - found_in "k of N": N = runs ok de esa familia en ese repo (no el 5 fijo).
 """
 
@@ -57,7 +57,10 @@ def _repo_summary(repo: str, runs: list[dict], key: list[dict], grades: dict, us
         det_ids, wrong_ids, fp_ids, unpl_refs = [], [], [], []
         for r in runs:
             fam = next((f for f in r["report"]["families"] if f["id"] == fam_id), None)
-            if fam is None or fam["status"] != "ok":
+            llm_fam = next((f for f in r["report"]["families"] if f["id"] == 8), None)
+            # Familia 8 = LLM: si fallo, la mitad LLM de la 5 tampoco se hizo (la 5 sigue "ok").
+            no_llm = k == "5-llm" and (llm_fam is None or llm_fam["status"] != "ok")
+            if fam is None or fam["status"] != "ok" or no_llm:
                 skipped.append(r["run"])
                 continue
             ok.append(r["run"])
