@@ -63,7 +63,7 @@ def build_seed(name: str, dest: Path) -> str:
     dest = Path(dest)
     dest.mkdir(parents=True, exist_ok=True)
     base = {
-        **os.environ,
+        **{k: v for k, v in os.environ.items() if not k.upper().startswith("GIT_")},
         "GIT_CONFIG_GLOBAL": os.devnull,
         "GIT_CONFIG_NOSYSTEM": "1",
         "GIT_AUTHOR_NAME": AUTHOR[0],
