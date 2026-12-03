@@ -1,0 +1,84 @@
+import logging
+import smtplib
+from email.message import EmailMessage
+
+logger = logging.getLogger(__name__)
+
+SMTP_HOST = "smtp.orderdesk.example"
+SENDER = "orders@orderdesk.example"
+
+STATUS_LABELS = {
+    "new": "Received",
+    "paid": "Payment confirmed",
+    "shipped": "On its way",
+    "cancelled": "Cancelled",
+}
+
+
+def send_order_confirmation(order: dict, customer: dict) -> None:
+    message = EmailMessage()
+    message["From"] = SENDER
+    message["To"] = customer["email"]
+    message["Subject"] = f"Order {order['id']}: {STATUS_LABELS.get(order['status'], order['status'])}"
+    message.set_content(f"Hello {customer['name']},\n\nYour order {order['id']} is now {order['status']}.")
+    try:
+        with smtplib.SMTP(SMTP_HOST, timeout=10) as smtp:
+            smtp.send_message(message)
+    except Exception:
+        pass
+
+
+def build_packing_slip(order: dict, customer: dict, address: dict) -> str:
+    out = []
+    out.append("PACKING SLIP")
+    out.append("============")
+    out.append(f"Order:      {order['id']}")
+    out.append(f"Customer:   {customer['name']}")
+    out.append(f"Email:      {customer['email']}")
+    out.append(f"Status:     {STATUS_LABELS.get(order['status'], order['status'])}")
+    out.append("")
+    out.append("Ship to")
+    out.append("-------")
+    for line in address["lines"]:
+        out.append(line)
+    out.append("")
+    out.append("Items")
+    out.append("-----")
+    for line in order["lines"]:
+        out.append(f"{line['sku']:<14}{line['quantity']:>5}")
+    out.append("")
+    out.append(f"Total items: {sum(line['quantity'] for line in order['lines'])}")
+    out.append(f"Order total: {order['total']:.2f}")
+    out.append("")
+    out.append("Handle with care.")
+    out.append("Return address: OrderDesk, Calle Mayor 12, 28013 Madrid")
+    out.append("Questions: orders@orderdesk.example")
+    out.append("")
+    out.append("Thank you for your order.")
+    return "\n".join(out)
+
+
+def _on_paid(order: dict, customer: dict) -> str:
+    return f"payment received for {order['id']}"
+
+
+def _on_shipped(order: dict, customer: dict) -> str:
+    return f"{order['id']} shipped to {customer['country']}"
+
+
+def _on_cancelled(order: dict, customer: dict) -> str:
+    return f"{order['id']} cancelled"
+
+
+EVENT_HANDLERS = {
+    "paid": _on_paid,
+    "shipped": _on_shipped,
+    "cancelled": _on_cancelled,
+}
+
+
+def describe_event(event: str, order: dict, customer: dict) -> str:
+    handler = EVENT_HANDLERS.get(event)
+    if handler is None:
+        return f"{event}: {order['id']}"
+    return handler(order, customer)

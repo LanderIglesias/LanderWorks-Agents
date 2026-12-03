@@ -1,0 +1,21 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { invoiceNumber, normalizeAddress, renderInvoice } from "../src/services/invoice";
+
+test("invoice numbers are zero padded", () => {
+  assert.equal(invoiceNumber(42, new Date("2025-03-01T00:00:00Z")), "2025-000042");
+});
+
+test("renders an invoice", () => {
+  const order = { id: 7, lines: [{ sku: "A-1", quantity: 2, unitPrice: 10 }] };
+  renderInvoice(order, { name: "Acme SL", country: "ES" }, new Date("2025-03-01T00:00:00Z"));
+});
+
+test("an address needs a street", () => {
+  assert.throws(() => normalizeAddress({ city: "Madrid", postalCode: "28013" }), /street/);
+});
+
+test("addresses are normalized", () => {
+  const address = normalizeAddress({ street: " Calle Mayor ", number: "12", city: "madrid", postalCode: "28013" });
+  assert.equal(address.singleLine, "Calle Mayor 12, 28013 Madrid, ES");
+});

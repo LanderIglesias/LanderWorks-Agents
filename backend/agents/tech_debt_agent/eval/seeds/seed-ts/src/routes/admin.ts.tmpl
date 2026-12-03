@@ -1,0 +1,75 @@
+import { execFile, exec } from "node:child_process";
+import { promisify } from "node:util";
+import { Router } from "express";
+import { requireRole } from "../auth";
+import { importOrders } from "../services/importer";
+import { evaluateRule } from "../services/pricing";
+
+export const admin = Router();
+
+const run = promisify(exec);
+const runFile = promisify(execFile);
+
+admin.use(requireRole("admin", process.env.JWT_SECRET ?? ""));
+
+/**
+ * Builds a standard response for the admin endpoints.
+ *
+ * @param data - The data to include in the response.
+ * @param message - An optional message.
+ * @returns The response object.
+ */
+function buildResponse<T>(data: T, message?: string) {
+  const response: { status: string; data: T; message?: string } = { status: "success", data };
+  if (message !== undefined) {
+    response.message = message;
+  }
+  return response;
+}
+
+function validateItems(items: unknown): Record<string, number>[] {
+  if (!Array.isArray(items)) {
+    return [];
+  }
+  return items.filter((item) => item !== null && typeof item === "object");
+}
+
+admin.post("/rescale", (req, res) => {
+  const factor = req.body.double ? 2 : 1;
+  const rescaled = validateItems(req.body.items).map((item) => ({ ...item, value: item.value * factor }));
+  res.json(buildResponse({ items: rescaled, count: rescaled.length }));
+});
+
+admin.post("/thumbnails", async (req, res) => {
+  const file = String(req.body.file ?? "");
+  try {
+    await run(`convert uploads/${file} -resize 200x200 thumbs/${file}`);
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ error: (err as Error).message, stack: (err as Error).stack });
+  }
+});
+
+admin.post("/export", async (req, res) => {
+  try {
+    await runFile("tar", ["-czf", "exports/latest.tgz", "-C", "exports", "current"]);
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("export failed", err);
+    res.status(500).json({ error: "Export failed" });
+  }
+});
+
+admin.post("/rules/preview", (req, res) => {
+  const result = evaluateRule(String(req.body.rule ?? ""), Number(req.body.subtotal) || 0);
+  res.json({ result });
+});
+
+admin.post("/import", async (req, res) => {
+  try {
+    const created = await importOrders(String(req.body.path ?? ""));
+    res.json({ created });
+  } catch {
+    res.status(422).json({ error: "The file could not be imported" });
+  }
+});

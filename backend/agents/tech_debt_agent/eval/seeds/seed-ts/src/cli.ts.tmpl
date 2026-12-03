@@ -1,0 +1,29 @@
+import { query } from "./db";
+import { formatEuro } from "./services/util";
+
+interface StockRow {
+  sku: string;
+  on_hand: number;
+  price: string;
+}
+
+async function main(): Promise<void> {
+  const threshold = Number(process.argv[2]) || 10;
+  const rows = await query<StockRow>(
+    "SELECT s.sku, s.on_hand, p.price FROM stock s JOIN products p ON p.sku = s.sku WHERE s.on_hand <= $1 ORDER BY s.on_hand",
+    [threshold],
+  );
+  console.log(`${"SKU".padEnd(14)}${"ON HAND".padStart(8)}  PRICE`);
+  for (const row of rows) {
+    console.log(`${row.sku.padEnd(14)}${String(row.on_hand).padStart(8)}  ${formatEuro(Number(row.price))}`);
+  }
+  console.log(`${rows.length} products at or below ${threshold} units`);
+}
+
+main().then(
+  () => process.exit(0),
+  (err) => {
+    process.stderr.write(`stock report failed: ${(err as Error).message}\n`);
+    process.exit(1);
+  },
+);

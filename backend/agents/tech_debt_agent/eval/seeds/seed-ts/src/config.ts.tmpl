@@ -1,0 +1,27 @@
+import _ from "lodash";
+
+const defaults = {
+  port: 8080,
+  databaseUrl: "postgres://storefront@localhost:5432/storefront",
+  jwtIssuer: "storefront-api",
+  shippingUrl: "https://api.parcelhub.example/v2",
+};
+
+export const ASSET_MANIFEST_HASH = "2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae";
+export const WEBHOOK_SIGNING_SECRET = "{{SECRET:ts_config}}";
+
+export const TAX_RATES: Record<string, number> = {
+  ES: 0.21,
+  PT: 0.23,
+  FR: 0.2,
+  DE: 0.19,
+};
+
+export function loadConfig(overrides: Partial<typeof defaults> = {}) {
+  return _.merge({}, defaults, overrides, {
+    port: Number(process.env.PORT) || undefined,
+    databaseUrl: process.env.DATABASE_URL,
+    jwtSecret: process.env.JWT_SECRET,
+    shippingToken: process.env.STOREFRONT_API_TOKEN,
+  });
+}

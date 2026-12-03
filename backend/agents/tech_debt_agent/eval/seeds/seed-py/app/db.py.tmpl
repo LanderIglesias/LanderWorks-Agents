@@ -1,0 +1,119 @@
+import logging
+import sqlite3
+from contextlib import contextmanager
+
+from app.config import DB_PATH
+
+logger = logging.getLogger(__name__)
+
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS customers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    email TEXT NOT NULL UNIQUE,
+    country TEXT NOT NULL DEFAULT 'ES',
+    tier TEXT NOT NULL DEFAULT 'standard',
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS orders (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    customer_id INTEGER NOT NULL REFERENCES customers(id),
+    status TEXT NOT NULL DEFAULT 'new',
+    total REAL NOT NULL DEFAULT 0,
+    promo_code TEXT,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS order_lines (
+    order_id INTEGER NOT NULL REFERENCES orders(id),
+    sku TEXT NOT NULL,
+    quantity INTEGER NOT NULL,
+    unit_price REAL NOT NULL
+);
+CREATE TABLE IF NOT EXISTS stock (
+    sku TEXT PRIMARY KEY,
+    on_hand INTEGER NOT NULL DEFAULT 0
+);
+"""
+
+
+@contextmanager
+def connect():
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    try:
+        yield conn
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def init_schema() -> None:
+    with connect() as conn:
+        conn.executescript(SCHEMA)
+
+
+def find_customers(term: str) -> list[dict]:
+    with connect() as conn:
+        query = f"SELECT id, name, email, country FROM customers WHERE name LIKE '%{term}%' ORDER BY name"
+        return [dict(row) for row in conn.execute(query)]
+
+
+def find_orders_by_status(status: str, limit: int = 50) -> list[dict]:
+    with connect() as conn:
+        rows = conn.execute(
+            "SELECT id, customer_id, status, total FROM orders WHERE status = ? ORDER BY id DESC LIMIT ?",
+            (status, limit),
+        )
+        return [dict(row) for row in rows]
+
+
+def insert_order(customer_id: int, lines: list[dict], total: float, promo_code: str | None) -> int:
+    with connect() as conn:
+        try:
+            cursor = conn.execute(
+                "INSERT INTO orders (customer_id, total, promo_code) VALUES (?, ?, ?)",
+                (customer_id, total, promo_code),
+            )
+            order_id = cursor.lastrowid
+            conn.executemany(
+                "INSERT INTO order_lines (order_id, sku, quantity, unit_price) VALUES (?, ?, ?, ?)",
+                [(order_id, l["sku"], l["quantity"], l["unit_price"]) for l in lines],
+            )
+        except sqlite3.Error:
+            logger.exception("could not insert order for customer %s", customer_id)
+            raise
+        return order_id
+
+
+def get_order(order_id: int) -> dict | None:
+    with connect() as conn:
+        order = conn.execute("SELECT * FROM orders WHERE id = ?", (order_id,)).fetchone()
+        if order is None:
+            return None
+        lines = conn.execute(
+            "SELECT sku, quantity, unit_price FROM order_lines WHERE order_id = ?", (order_id,)
+        ).fetchall()
+        return {**dict(order), "lines": [dict(line) for line in lines]}
+
+
+def set_status(order_id: int, status: str) -> None:
+    with connect() as conn:
+        conn.execute("UPDATE orders SET status = ? WHERE id = ?", (status, order_id))
+
+
+def stock_for(skus: list[str]) -> dict[str, int]:
+    if not skus:
+        return {}
+    marks = ",".join("?" for _ in skus)
+    with connect() as conn:
+        rows = conn.execute(f"SELECT sku, on_hand FROM stock WHERE sku IN ({marks})", skus)
+        return {row["sku"]: row["on_hand"] for row in rows}
+
+
+# def legacy_customer_rows():
+#     conn = sqlite3.connect(DB_PATH)
+#     cur = conn.cursor()
+#     cur.execute("SELECT id, name, email FROM customers")
+#     rows = cur.fetchall()
+#     conn.close()
+#     return rows

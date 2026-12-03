@@ -1,0 +1,29 @@
+import { createHmac, timingSafeEqual } from "node:crypto";
+import { Router } from "express";
+import { WEBHOOK_SIGNING_SECRET } from "../config";
+import { query } from "../db";
+
+export const webhooks = Router();
+
+function validSignature(body: string, signature: string): boolean {
+  const expected = createHmac("sha256", WEBHOOK_SIGNING_SECRET).update(body).digest("hex");
+  const a = Buffer.from(expected);
+  const b = Buffer.from(signature);
+  return a.length === b.length && timingSafeEqual(a, b);
+}
+
+webhooks.post("/payments", async (req, res) => {
+  const raw = JSON.stringify(req.body ?? {});
+  if (!validSignature(raw, String(req.header("x-signature") ?? ""))) {
+    res.status(401).json({ error: "Bad signature" });
+    return;
+  }
+  const { orderId, status } = req.body;
+  try {
+    await query("UPDATE orders SET status = $1 WHERE id = $2", [status, orderId]);
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("payment webhook failed", err);
+    res.status(500).json({ error: "Could not update the order" });
+  }
+});

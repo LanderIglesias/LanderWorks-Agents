@@ -4,21 +4,93 @@
       "message": "Servicio inicial",
       "date": "2025-01-10T10:00:00+0000",
       "files": {
+        "README.md": "README.md.tmpl",
+        "app/__init__.py": "app/__init__.py.tmpl",
+        "app/cache.py": "app/cache.py.tmpl",
+        "app/cli.py": "app/cli.py.tmpl",
+        "app/config.py": "app/config.py.tmpl",
+        "app/db.py": "app/db.py.tmpl",
+        "app/legacy.cfg": "app/legacy.cfg.tmpl",
         "app/main.py": "app/main.py.tmpl",
-        "app/legacy.cfg": "app/legacy.cfg.tmpl"
+        "app/models.py": "app/models.py.tmpl",
+        "app/orders_api.py": "app/orders_api.py.tmpl",
+        "app/routes/__init__.py": "app/routes/__init__.py.tmpl",
+        "app/routes/admin.py": "app/routes/admin.py.tmpl",
+        "app/routes/customers.py": "app/routes/customers.py.tmpl",
+        "app/routes/reports.py": "app/routes/reports.py.tmpl",
+        "app/services/__init__.py": "app/services/__init__.py.tmpl",
+        "app/services/importer.py": "app/services/importer.py.tmpl",
+        "app/services/invoice.py": "app/services/invoice.py.tmpl",
+        "app/services/notifier.py": "app/services/notifier.py.tmpl",
+        "app/services/pricing.py": "app/services/pricing.py.tmpl",
+        "app/services/shipping.py": "app/services/shipping.py.tmpl",
+        "app/services/utils.py": "app/services/utils.py.tmpl",
+        "app/tasks.py": "app/tasks.py.tmpl",
+        "requirements.txt": "requirements.txt.tmpl"
+      }
+    },
+    {
+      "message": "Pruebas del servicio",
+      "date": "2025-01-14T10:00:00+0000",
+      "files": {
+        "tests/test_importer.py": "tests/test_importer.py.tmpl",
+        "tests/test_invoice.py": "tests/test_invoice.py.tmpl",
+        "tests/test_orders_api.py": "tests/test_orders_api.py.tmpl",
+        "tests/test_pricing.py": "tests/test_pricing.py.tmpl"
       }
     },
     {
       "message": "Quita la configuracion heredada",
-      "date": "2025-01-11T10:00:00+0000",
-      "files": {"app/legacy.cfg": null}
+      "date": "2025-01-20T10:00:00+0000",
+      "files": {
+        "app/legacy.cfg": null
+      }
     }
   ],
   "seed-ts": [
     {
       "message": "Servicio inicial",
       "date": "2025-01-10T10:00:00+0000",
-      "files": {"src/index.ts": "src/index.ts.tmpl"}
+      "files": {
+        "README.md": "README.md.tmpl",
+        "config/production.env": "config/production.env.tmpl",
+        "package-lock.json": "package-lock.json.tmpl",
+        "package.json": "package.json.tmpl",
+        "src/auth.ts": "src/auth.ts.tmpl",
+        "src/cli.ts": "src/cli.ts.tmpl",
+        "src/config.ts": "src/config.ts.tmpl",
+        "src/db.ts": "src/db.ts.tmpl",
+        "src/index.ts": "src/index.ts.tmpl",
+        "src/routes/admin.ts": "src/routes/admin.ts.tmpl",
+        "src/routes/customers.ts": "src/routes/customers.ts.tmpl",
+        "src/routes/orders.ts": "src/routes/orders.ts.tmpl",
+        "src/routes/products.ts": "src/routes/products.ts.tmpl",
+        "src/routes/webhooks.ts": "src/routes/webhooks.ts.tmpl",
+        "src/services/importer.ts": "src/services/importer.ts.tmpl",
+        "src/services/invoice.ts": "src/services/invoice.ts.tmpl",
+        "src/services/notify.ts": "src/services/notify.ts.tmpl",
+        "src/services/pricing.ts": "src/services/pricing.ts.tmpl",
+        "src/services/shipping.ts": "src/services/shipping.ts.tmpl",
+        "src/services/util.ts": "src/services/util.ts.tmpl",
+        "tsconfig.json": "tsconfig.json.tmpl"
+      }
+    },
+    {
+      "message": "Pruebas del servicio",
+      "date": "2025-01-14T10:00:00+0000",
+      "files": {
+        "tests/importer.test.ts": "tests/importer.test.ts.tmpl",
+        "tests/invoice.test.ts": "tests/invoice.test.ts.tmpl",
+        "tests/notify.test.ts": "tests/notify.test.ts.tmpl",
+        "tests/pricing.test.ts": "tests/pricing.test.ts.tmpl"
+      }
+    },
+    {
+      "message": "Quita el entorno de produccion",
+      "date": "2025-01-20T10:00:00+0000",
+      "files": {
+        "config/production.env": null
+      }
     }
   ]
 }

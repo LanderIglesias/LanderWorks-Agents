@@ -1,6 +1,5 @@
-"""Generador de repos sembrados y formato de la clave de la evaluación.
-Con la semilla provisional solo se comprueba la maquinaria; los mínimos por
-familia (xfail) pasan a exigirse con el contenido real."""
+"""Generador de repos sembrados y formato de la clave de la evaluación,
+con los mínimos por familia exigidos sobre el contenido real."""
 
 import json
 import re
@@ -63,7 +62,6 @@ def test_entradas_apuntan_a_lineas_reales(built):
             assert any(1 <= start <= end <= len(t.splitlines()) for t in texts), e["id"]
 
 
-@pytest.mark.xfail(strict=True, reason="contenido real en la Task 4")
 def test_minimos_por_familia():
     k = key()
 
@@ -84,25 +82,23 @@ def test_minimos_por_familia():
 
 def test_secreto_solo_en_historial(built):
     joined = ["".join(v) for v in _SECRETS.values()]
-    hits = 0
+    hits = dict.fromkeys(SEEDS, 0)
     for e in key():
         if e["kind"] == "planted" and e["family"] == 1:
             repo = built[e["repo"]][0]
             if (repo / e["file"]).exists():
                 continue
             log = git(repo, "log", "--all", "-p", "--", e["file"])
-            in_log = any(j in log for j in joined)
-            in_head = any(
-                subprocess.run(
+            hits[e["repo"]] += any(
+                j in log
+                and subprocess.run(
                     ["git", "-C", str(repo), "grep", "-q", "-F", "-e", j, "HEAD"],
                     capture_output=True,
                 ).returncode
-                == 0
+                != 0
                 for j in joined
             )
-            if in_log and not in_head:
-                hits += 1
-    assert hits >= 1
+    assert hits == dict.fromkeys(SEEDS, 1), hits
 
 
 def test_build_ignora_variables_git_del_entorno(built, tmp_path, monkeypatch):

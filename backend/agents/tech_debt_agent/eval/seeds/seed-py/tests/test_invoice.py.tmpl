@@ -1,0 +1,27 @@
+from datetime import date
+
+import pytest
+
+from app.services.invoice import invoice_number, normalize_address, render_invoice
+
+
+def test_invoice_number_is_zero_padded():
+    assert invoice_number(42, date(2025, 3, 1)) == "2025-000042"
+
+
+def test_render_invoice_runs():
+    order = {"id": 7, "lines": [{"sku": "A-1", "quantity": 2, "unit_price": 10.0}]}
+    customer = {"name": "Acme SL", "country": "ES"}
+    render_invoice(order, customer, date(2025, 3, 1))
+
+
+def test_address_requires_a_street():
+    with pytest.raises(ValueError):
+        normalize_address({"city": "Madrid", "postal_code": "28013"})
+
+
+def test_address_is_normalized():
+    address = normalize_address(
+        {"street": " Calle Mayor ", "number": "12", "city": "madrid", "postal_code": "28013"}
+    )
+    assert address["single_line"] == "Calle Mayor 12, 28013 Madrid, ES"

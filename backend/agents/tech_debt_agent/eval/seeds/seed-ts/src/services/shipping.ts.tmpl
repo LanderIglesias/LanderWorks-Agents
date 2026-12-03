@@ -1,0 +1,90 @@
+import fetch from "node-fetch";
+import { loadConfig } from "../config";
+
+const config = loadConfig();
+
+const CARRIER_ZONES: Record<string, string> = {
+  ES: "domestic",
+  PT: "iberia",
+  FR: "eu-west",
+  DE: "eu-central",
+};
+
+const PARCEL_WEIGHT_LIMIT_KG = 30;
+
+export interface Address {
+  street?: string;
+  number?: string;
+  floor?: string;
+  city?: string;
+  postalCode?: string;
+  country?: string;
+}
+
+export function normalizeAddress(raw: Address) {
+  const street = (raw.street ?? "").trim();
+  const number = (raw.number ?? "").trim();
+  const city = (raw.city ?? "").trim().toLowerCase().replace(/(^|\s)\S/g, (c) => c.toUpperCase());
+  const postal = (raw.postalCode ?? "").replace(/\s/g, "").toUpperCase();
+  const country = (raw.country ?? "ES").trim().toUpperCase();
+  if (!street || !city) {
+    throw new Error("address needs a street and a city");
+  }
+  if (country === "ES" && postal.length !== 5) {
+    throw new Error("Spanish postal codes have five digits");
+  }
+  const cutStreet = street.length > 80 ? street.slice(0, 80) : street;
+  const cutCity = city.length > 50 ? city.slice(0, 50) : city;
+  const lines = [`${cutStreet} ${number}`.trim()];
+  if (raw.floor) {
+    lines.push(`Floor ${raw.floor}`);
+  }
+  lines.push(`${postal} ${cutCity}`);
+  lines.push(country);
+  return {
+    lines,
+    city: cutCity,
+    postalCode: postal,
+    country,
+    singleLine: lines.join(", "),
+  };
+}
+
+export function zoneFor(country: string): string {
+  const zone = CARRIER_ZONES[country];
+  if (!zone) {
+    console.warn(`no carrier zone for ${country}, using international`);
+    return "international";
+  }
+  return zone;
+}
+
+export async function fetchRates(address: Address, weightKg: number) {
+  const zone = zoneFor(address.country ?? "ES");
+  const response = await fetch(`${config.shippingUrl}/rates?zone=${zone}&weight=${weightKg}`, {
+    headers: { Authorization: `Bearer ${config.shippingToken}` },
+  });
+  if (!response.ok) {
+    throw new Error(`carrier answered ${response.status}`);
+  }
+  const body = (await response.json()) as { rates: { carrier: string; price: number }[] };
+  console.log("DEBUG rates", body.rates);
+  return [...body.rates].sort((a, b) => a.price - b.price);
+}
+
+export function splitParcels(weights: number[]): number[][] {
+  const parcels: number[][] = [];
+  let current: number[] = [];
+  for (const weight of [...weights].sort((a, b) => b - a)) {
+    const used = current.reduce((sum, w) => sum + w, 0);
+    if (used + weight > PARCEL_WEIGHT_LIMIT_KG && current.length > 0) {
+      parcels.push(current);
+      current = [];
+    }
+    current.push(weight);
+  }
+  if (current.length > 0) {
+    parcels.push(current);
+  }
+  return parcels;
+}

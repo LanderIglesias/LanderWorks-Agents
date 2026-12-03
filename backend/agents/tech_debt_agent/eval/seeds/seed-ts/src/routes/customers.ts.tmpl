@@ -1,0 +1,44 @@
+import { Router } from "express";
+import { query } from "../db";
+
+export const customers = Router();
+
+async function loyaltyPoints(customerId: number): Promise<number | null> {
+  try {
+    const rows = await query<{ spent: string }>(
+      "SELECT COALESCE(SUM(total), 0) AS spent FROM orders WHERE customer_id = $1 AND status <> 'cancelled'",
+      [customerId],
+    );
+    return Math.floor(Number(rows[0].spent) / 10);
+  } catch (e) {
+    return null;
+  }
+}
+
+customers.get("/:id", async (req, res) => {
+  const id = Number(req.params.id);
+  const rows = await query("SELECT id, name, email, country FROM customers WHERE id = $1", [id]);
+  if (rows.length === 0) {
+    res.status(404).json({ error: "Customer not found" });
+    return;
+  }
+  res.json({ ...rows[0], loyaltyPoints: await loyaltyPoints(id) });
+});
+
+customers.post("/", async (req, res) => {
+  const { name, email, country = "ES" } = req.body ?? {};
+  if (typeof name !== "string" || typeof email !== "string") {
+    res.status(400).json({ error: "name and email are required" });
+    return;
+  }
+  const existing = await query("SELECT 1 FROM customers WHERE email = $1", [email]);
+  if (existing.length > 0) {
+    res.status(409).json({ error: "Email already registered" });
+    return;
+  }
+  const rows = await query<{ id: number }>(
+    "INSERT INTO customers (name, email, country) VALUES ($1, $2, $3) RETURNING id",
+    [name, email, country],
+  );
+  res.status(201).json({ id: rows[0].id });
+});

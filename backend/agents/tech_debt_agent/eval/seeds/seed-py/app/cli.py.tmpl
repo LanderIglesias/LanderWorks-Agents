@@ -1,0 +1,26 @@
+import argparse
+import logging
+
+from app import db
+
+logger = logging.getLogger(__name__)
+
+
+def open_orders(limit: int) -> list[dict]:
+    logger.debug("fetching up to %s open orders", limit)
+    return db.find_orders_by_status("new", limit) + db.find_orders_by_status("paid", limit)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Summary of open orders")
+    parser.add_argument("--limit", type=int, default=20)
+    args = parser.parse_args()
+    orders = open_orders(args.limit)
+    print(f"{'ID':>6}  {'CUSTOMER':>8}  {'STATUS':<8}  TOTAL")
+    for order in orders:
+        print(f"{order['id']:>6}  {order['customer_id']:>8}  {order['status']:<8}  {order['total']:.2f}")
+    print(f"{len(orders)} open orders")
+
+
+if __name__ == "__main__":
+    main()

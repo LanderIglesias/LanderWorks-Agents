@@ -17,8 +17,14 @@ SEEDS = ("seed-py", "seed-ts")
 AUTHOR = ("Seed Builder", "seed@example.invalid")
 
 # Fake values: shaped to trip a gitleaks rule, not tied to any real provider.
+# `py_site_key` is not a secret but a public site key used as a decoy; it is kept
+# here as fragments so no whole credential-like literal is committed.
 _SECRETS: dict[str, tuple[str, ...]] = {
-    "placeholder_token": ("PLACEHOLDER-", "FAKE-", "TOKEN-0000"),
+    "py_legacy": ("4ic5ltrtfI5xi2", "fOIB6CSVRjVBt", "lJrJCHiPzczWH"),
+    "py_config": ("DcCa64KCktsYKq", "r3v6qAeh2BlhV", "tWfMu5ksVsXMD"),
+    "py_site_key": ("GHLH50cyMgm1t", "raOj9UfE2Aggrg", "hDLI04YxWWlI0"),
+    "ts_config": ("N5ceK0bFAhfPao", "LzFZioAyNM6k9", "FSUtHnekcJikR"),
+    "ts_history": ("vU8nt0SmnWULgl", "bL8iu1nvqMI34", "zS2G5BFulWwwp"),
 }
 
 _PLACEHOLDER = re.compile(r"\{\{SECRET:([A-Za-z0-9_]+)\}\}")
