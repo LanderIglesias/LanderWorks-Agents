@@ -80,9 +80,10 @@ matching rule, the key and the seeds are as frozen.
 
 - **The Claude review failed in 3 of 10 runs** (seed-py run 5, seed-ts runs 3 and 4) with
   "respuesta LLM inválida: salida truncada". Those runs were still billed. The analyzer reports
-  family 8 as `not_analyzed` but keeps family 5 as `ok` although its Claude half is missing, and
-  the score of those runs is computed on the incomplete analysis without telling the user. This
-  is a product finding. The summary excludes those runs from `5-llm` and `8` (`found_in` counts
+  family 8 as `not_analyzed` but keeps family 5 as `ok` although its Claude half is missing. The report does warn that family 8
+  was not analyzed, but says nothing about family 5, which scores higher for it (88 in seed-py
+  run 5 against 61-67 in the other runs; 75 in seed-ts runs 3 and 4 against 0-42). This is a
+  product finding. The summary excludes those runs from `5-llm` and `8` (`found_in` counts
   over the runs where the review ran).
 - **Family 3, seed-py: 4 of 4 decoys hit.** All four come from a single osv-scanner finding:
   `anyio 4.9.0` (GHSA-5p39-cfhj-2xmp, GHSA-82r6-8w77-94w6), a real vulnerable transitive
