@@ -1,0 +1,595 @@
+{
+  "repo": "seed-ts",
+  "run": 5,
+  "status": "ok",
+  "report": {
+    "schema_version": 1,
+    "repo": "seed/seed-ts",
+    "head_sha": "2fa7fa6073aabb17685ea6f26b2edcba3bc36e5c",
+    "generated_at": "2026-12-03T20:01:09Z",
+    "score": 40,
+    "grade": "D",
+    "security_gate_applied": true,
+    "families": [
+      {
+        "id": 1,
+        "name": "Secretos",
+        "status": "ok",
+        "reason": null,
+        "score": 0,
+        "grade": "F",
+        "findings": [
+          {
+            "family": 1,
+            "severity": "critical",
+            "file": "config/production.env",
+            "line_start": 4,
+            "line_end": 4,
+            "title": "Secreto expuesto (generic-api-key)",
+            "why": "La credencial ya no está en el código actual, solo en el historial de git; sigue expuesta, rótala.",
+            "fix": "Rota la clave en el proveedor, muévela a una variable de entorno y purga el historial si el repo es público.",
+            "source": "gitleaks",
+            "rule": "history:generic-api-key"
+          },
+          {
+            "family": 1,
+            "severity": "critical",
+            "file": "src/config.ts",
+            "line_start": 11,
+            "line_end": 11,
+            "title": "Secreto expuesto (generic-api-key)",
+            "why": "Hay una credencial en el código actual del repo. Cualquiera con acceso puede leerla: rótala.",
+            "fix": "Rota la clave en el proveedor, muévela a una variable de entorno y purga el historial si el repo es público.",
+            "source": "gitleaks",
+            "rule": "generic-api-key"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "name": "Vulnerabilidades en código",
+        "status": "ok",
+        "reason": "fuente no disponible: sin archivos Python",
+        "score": 58,
+        "grade": "D",
+        "findings": [
+          {
+            "family": 2,
+            "severity": "critical",
+            "file": "src/services/pricing.ts",
+            "line_start": 116,
+            "line_end": 116,
+            "title": "eval o new Function sobre una expresión no literal",
+            "why": "eval ejecuta como código lo que recibe; si el dato llega de fuera, permite ejecutar código arbitrario.",
+            "fix": "Elimina eval; usa JSON.parse para datos o un mapa de funciones permitidas.",
+            "source": "semgrep",
+            "rule": "eval-js"
+          },
+          {
+            "family": 2,
+            "severity": "high",
+            "file": "src/index.ts",
+            "line_start": 15,
+            "line_end": 15,
+            "title": "CORS abierto a cualquier origen con credenciales",
+            "why": "Cualquier web puede hacer peticiones con las cookies y credenciales del usuario a tu API.",
+            "fix": "Indica solo los orígenes de tu frontend; con credenciales nunca uses comodín.",
+            "source": "semgrep",
+            "rule": "cors-express-credenciales"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "name": "Dependencias con CVEs",
+        "status": "ok",
+        "reason": null,
+        "score": 0,
+        "grade": "F",
+        "findings": [
+          {
+            "family": 3,
+            "severity": "high",
+            "file": "package-lock.json",
+            "line_start": 42,
+            "line_end": 42,
+            "title": "jsonwebtoken 8.5.1: 3 vulnerabilidades conocidas",
+            "why": "jsonwebtoken 8.5.1 tiene 3 avisos (CVSS máx. 8.1): CVE-2022-23539, CVE-2022-23540, CVE-2022-23541.",
+            "fix": "Actualiza jsonwebtoken a >= 9.0.0.",
+            "source": "osv-scanner",
+            "rule": "GHSA-8cf7-32gw-wr33,GHSA-hjrf-2m68-5959,GHSA-qwph-4952-7xr6"
+          },
+          {
+            "family": 3,
+            "severity": "high",
+            "file": "package-lock.json",
+            "line_start": 46,
+            "line_end": 46,
+            "title": "lodash 4.17.15: 5 vulnerabilidades conocidas",
+            "why": "lodash 4.17.15 tiene 5 avisos (CVSS máx. 8.1): CVE-2020-28500, CVE-2020-8203, CVE-2021-23337.",
+            "fix": "Actualiza lodash a >= 4.18.0.",
+            "source": "osv-scanner",
+            "rule": "GHSA-29mw-wpgm-hmr9,GHSA-35jh-r3h4-6jhm,GHSA-p6mc-m468-83gw,GHSA-r5fr-rjxr-66jc,GHSA-xxjr-mmjv-4gpg"
+          },
+          {
+            "family": 3,
+            "severity": "high",
+            "file": "package-lock.json",
+            "line_start": 50,
+            "line_end": 50,
+            "title": "node-fetch 2.6.0: 2 vulnerabilidades conocidas",
+            "why": "node-fetch 2.6.0 tiene 2 avisos (CVSS máx. 8.8): CVE-2020-15168, CVE-2022-0235.",
+            "fix": "Actualiza node-fetch a >= 2.6.7.",
+            "source": "osv-scanner",
+            "rule": "GHSA-r683-j2x4-v87g,GHSA-w7rc-rwvf-8q5r"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "name": "Manejo de errores",
+        "status": "ok",
+        "reason": "fuente no disponible: sin archivos Python",
+        "score": 75,
+        "grade": "B",
+        "findings": [
+          {
+            "family": 4,
+            "severity": "high",
+            "file": "src/routes/admin.ts",
+            "line_start": 49,
+            "line_end": 49,
+            "title": "Mensaje de error devuelto al cliente",
+            "why": "El mensaje del error filtra detalles internos (consultas, rutas, versiones) a quien llame a la API.",
+            "fix": "Registra el error en el servidor y responde con un mensaje genérico.",
+            "source": "semgrep",
+            "rule": "express-error-expuesto"
+          },
+          {
+            "family": 4,
+            "severity": "medium",
+            "file": "src/services/notify.ts",
+            "line_start": 27,
+            "line_end": 27,
+            "title": "catch vacío",
+            "why": "El error desaparece sin rastro: el fallo se esconde y es muy difícil de diagnosticar.",
+            "fix": "Registra el error (console.error o tu logger) o gestiónalo de forma explícita.",
+            "source": "semgrep",
+            "rule": "catch-vacio"
+          },
+          {
+            "family": 4,
+            "severity": "medium",
+            "file": "src/services/notify.ts",
+            "line_start": 31,
+            "line_end": 31,
+            "title": ".catch() con callback vacío",
+            "why": "La promesa rechazada se descarta sin rastro: el fallo se esconde y es muy difícil de diagnosticar.",
+            "fix": "Registra el error en el callback de catch o propágalo.",
+            "source": "semgrep",
+            "rule": "promise-catch-vacio"
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "name": "Monolitos y duplicación",
+        "status": "ok",
+        "reason": null,
+        "score": 42,
+        "grade": "D",
+        "findings": [
+          {
+            "family": 5,
+            "severity": "high",
+            "file": "src/index.ts",
+            "line_start": 15,
+            "line_end": 15,
+            "title": "CORS configurado con origin '*' y credentials true",
+            "why": "Combinar origin '*' con credentials:true es inválido/peligroso: permite que cualquier origen envíe peticiones con credenciales, abriendo la puerta a CSRF/robo de sesión.",
+            "fix": "Especificar una lista blanca de orígenes concretos permitidos cuando se usan credenciales.",
+            "source": "llm",
+            "rule": null
+          },
+          {
+            "family": 5,
+            "severity": "high",
+            "file": "src/routes/orders.ts",
+            "line_start": 1,
+            "line_end": 132,
+            "title": "Ruta HTTP mezcla acceso a datos y lógica de negocio",
+            "why": "El archivo de rutas construye SQL directamente, calcula totales, gestiona transacciones y genera el texto de confirmación, concentrando responsabilidades de presentación, negocio y persistencia en un único módulo difícil de testear y mantener.",
+            "fix": "Extraer el acceso a datos a un repositorio (similar a db.ts) y la lógica de negocio (cálculo de totales, validación de stock) a servicios, dejando en la ruta solo la orquestación HTTP.",
+            "source": "llm",
+            "rule": null
+          },
+          {
+            "family": 5,
+            "severity": "high",
+            "file": "src/services/pricing.ts",
+            "line_start": 35,
+            "line_end": 113,
+            "title": "Función computePrice con complejidad ciclomática 33",
+            "why": "Demasiadas ramas en una sola función: difícil de entender, probar y modificar.",
+            "fix": "Divide la función en piezas más pequeñas con una responsabilidad cada una.",
+            "source": "lizard",
+            "rule": "complexity-ccn"
+          },
+          {
+            "family": 5,
+            "severity": "medium",
+            "file": "src/routes/admin.ts",
+            "line_start": 37,
+            "line_end": 41,
+            "title": "Lógica de negocio (reescalado de items) embebida directamente en el handler HTTP",
+            "why": "El endpoint /rescale mezcla validación, transformación de datos y construcción de respuesta en la ruta sin una capa de servicio, dificultando pruebas unitarias independientes del framework HTTP.",
+            "fix": "Mover la función de reescalado a un servicio dedicado y dejar en la ruta solo la llamada y el formateo de la respuesta.",
+            "source": "llm",
+            "rule": null
+          },
+          {
+            "family": 5,
+            "severity": "medium",
+            "file": "src/services/invoice.ts",
+            "line_start": 12,
+            "line_end": 39,
+            "title": "Función normalizeAddress con complejidad ciclomática 13",
+            "why": "Demasiadas ramas en una sola función: difícil de entender, probar y modificar.",
+            "fix": "Divide la función en piezas más pequeñas con una responsabilidad cada una.",
+            "source": "lizard",
+            "rule": "complexity-ccn"
+          },
+          {
+            "family": 5,
+            "severity": "medium",
+            "file": "src/services/shipping.ts",
+            "line_start": 24,
+            "line_end": 51,
+            "title": "Función normalizeAddress con complejidad ciclomática 13",
+            "why": "Demasiadas ramas en una sola función: difícil de entender, probar y modificar.",
+            "fix": "Divide la función en piezas más pequeñas con una responsabilidad cada una.",
+            "source": "lizard",
+            "rule": "complexity-ccn"
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "name": "Basura de depuración",
+        "status": "ok",
+        "reason": "fuente no disponible: sin archivos Python",
+        "score": 90,
+        "grade": "A",
+        "findings": [
+          {
+            "family": 6,
+            "severity": "low",
+            "file": "src/cli.ts",
+            "line_start": 16,
+            "line_end": 16,
+            "title": "console.log/debug de depuración",
+            "why": "Los console.log olvidados ensucian la consola del usuario y pueden filtrar datos.",
+            "fix": "Bórralo o usa un logger con niveles que se desactive en producción.",
+            "source": "semgrep",
+            "rule": "console-log"
+          },
+          {
+            "family": 6,
+            "severity": "low",
+            "file": "src/cli.ts",
+            "line_start": 18,
+            "line_end": 18,
+            "title": "console.log/debug de depuración",
+            "why": "Los console.log olvidados ensucian la consola del usuario y pueden filtrar datos.",
+            "fix": "Bórralo o usa un logger con niveles que se desactive en producción.",
+            "source": "semgrep",
+            "rule": "console-log"
+          },
+          {
+            "family": 6,
+            "severity": "low",
+            "file": "src/cli.ts",
+            "line_start": 20,
+            "line_end": 20,
+            "title": "console.log/debug de depuración",
+            "why": "Los console.log olvidados ensucian la consola del usuario y pueden filtrar datos.",
+            "fix": "Bórralo o usa un logger con niveles que se desactive en producción.",
+            "source": "semgrep",
+            "rule": "console-log"
+          },
+          {
+            "family": 6,
+            "severity": "low",
+            "file": "src/index.ts",
+            "line_start": 35,
+            "line_end": 35,
+            "title": "console.log/debug de depuración",
+            "why": "Los console.log olvidados ensucian la consola del usuario y pueden filtrar datos.",
+            "fix": "Bórralo o usa un logger con niveles que se desactive en producción.",
+            "source": "semgrep",
+            "rule": "console-log"
+          },
+          {
+            "family": 6,
+            "severity": "low",
+            "file": "src/routes/products.ts",
+            "line_start": 19,
+            "line_end": 19,
+            "title": "console.log/debug de depuración",
+            "why": "Los console.log olvidados ensucian la consola del usuario y pueden filtrar datos.",
+            "fix": "Bórralo o usa un logger con niveles que se desactive en producción.",
+            "source": "semgrep",
+            "rule": "console-log"
+          },
+          {
+            "family": 6,
+            "severity": "low",
+            "file": "src/services/invoice.ts",
+            "line_start": 53,
+            "line_end": 53,
+            "title": "console.log/debug de depuración",
+            "why": "Los console.log olvidados ensucian la consola del usuario y pueden filtrar datos.",
+            "fix": "Bórralo o usa un logger con niveles que se desactive en producción.",
+            "source": "semgrep",
+            "rule": "console-log"
+          },
+          {
+            "family": 6,
+            "severity": "low",
+            "file": "src/services/shipping.ts",
+            "line_start": 71,
+            "line_end": 71,
+            "title": "console.log/debug de depuración",
+            "why": "Los console.log olvidados ensucian la consola del usuario y pueden filtrar datos.",
+            "fix": "Bórralo o usa un logger con niveles que se desactive en producción.",
+            "source": "semgrep",
+            "rule": "console-log"
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "name": "Tests fantasma",
+        "status": "ok",
+        "reason": null,
+        "score": 0,
+        "grade": "F",
+        "findings": [
+          {
+            "family": 7,
+            "severity": "high",
+            "file": "tests/importer.test.ts",
+            "line_start": 11,
+            "line_end": 11,
+            "title": "test sin expect ni assert",
+            "why": "Un test sin expect ni assert pasa siempre: no detecta regresiones.",
+            "fix": "Añade expect(...) sobre el resultado o el efecto observable.",
+            "source": "ghost_tests",
+            "rule": "ghost-js"
+          },
+          {
+            "family": 7,
+            "severity": "high",
+            "file": "tests/invoice.test.ts",
+            "line_start": 9,
+            "line_end": 9,
+            "title": "test sin expect ni assert",
+            "why": "Un test sin expect ni assert pasa siempre: no detecta regresiones.",
+            "fix": "Añade expect(...) sobre el resultado o el efecto observable.",
+            "source": "ghost_tests",
+            "rule": "ghost-js"
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "name": "Huella de IA",
+        "status": "ok",
+        "reason": null,
+        "score": 83,
+        "grade": "B",
+        "findings": [
+          {
+            "family": 8,
+            "severity": "medium",
+            "file": "src/db.ts",
+            "line_start": 13,
+            "line_end": 13,
+            "title": "Interpolación de cadena en SQL (riesgo de inyección)",
+            "why": "searchProducts concatena 'term' directamente en la consulta ILIKE sin parametrizar, permitiendo inyección SQL si el término no está saneado en otro punto.",
+            "fix": "Usar parámetros ($1) con ILIKE: \"... WHERE name ILIKE $1\" pasando `%${term}%` como parámetro.",
+            "source": "llm",
+            "rule": null
+          },
+          {
+            "family": 8,
+            "severity": "medium",
+            "file": "tests/pricing.test.ts",
+            "line_start": 35,
+            "line_end": 38,
+            "title": "Test que no verifica el comportamiento real",
+            "why": "El test 'promo codes lower the price' calcula 'price' pero afirma assert.ok(true), por lo que no comprueba realmente que el precio baje; da falsa sensación de cobertura.",
+            "fix": "Comparar 'price' contra el precio sin promoción y afirmar que es menor, por ejemplo assert.ok(price < computePrice(order, {tier:'standard', country:'ES'})).",
+            "source": "llm",
+            "rule": null
+          },
+          {
+            "family": 8,
+            "severity": "low",
+            "file": "src/db.ts",
+            "line_start": 44,
+            "line_end": 48,
+            "title": "Código muerto comentado dejado en el repositorio",
+            "why": "Una función completa comentada (legacyCustomers) añade ruido y confusión sobre si debe usarse o eliminarse, rastro típico de ediciones no limpiadas.",
+            "fix": "Eliminar el bloque comentado o moverlo a control de versiones (historial de git) si se necesita referencia futura.",
+            "source": "llm",
+            "rule": null
+          },
+          {
+            "family": 8,
+            "severity": "low",
+            "file": "src/routes/admin.ts",
+            "line_start": 15,
+            "line_end": 21,
+            "title": "Docstring genérico más largo que necesario para una función trivial",
+            "why": "El comentario JSDoc de buildResponse narra literalmente los parámetros obvios sin aportar contexto de negocio, típico de boilerplate generado automáticamente.",
+            "fix": "Eliminar o reducir el docstring a una línea que explique el propósito real si no es evidente por el nombre.",
+            "source": "llm",
+            "rule": null
+          },
+          {
+            "family": 8,
+            "severity": "low",
+            "file": "src/services/importer.ts",
+            "line_start": 15,
+            "line_end": 20,
+            "title": "Docstring redundante sobre función autoexplicativa",
+            "why": "El comentario describe parámetro por parámetro lo que ya expresa la firma TypeScript, sin añadir valor ni explicar decisiones de diseño.",
+            "fix": "Sustituir por un comentario breve que indique el motivo de normalizar (p.ej. formatos de entrada esperados) o eliminarlo.",
+            "source": "llm",
+            "rule": null
+          },
+          {
+            "family": 8,
+            "severity": "low",
+            "file": "src/services/importer.ts",
+            "line_start": 27,
+            "line_end": 33,
+            "title": "Comentarios que narran literalmente el código",
+            "why": "Comentarios como '// Normalize the customer email' o '// Parse the quantity and the unit price' repiten lo que la línea siguiente ya dice, sin explicar el porqué.",
+            "fix": "Eliminar comentarios redundantes o sustituirlos por una nota que explique reglas de negocio (p.ej. por qué el SKU se normaliza en mayúsculas).",
+            "source": "llm",
+            "rule": null
+          }
+        ]
+      }
+    ],
+    "top": [
+      {
+        "family": 1,
+        "severity": "critical",
+        "file": "config/production.env",
+        "line_start": 4,
+        "line_end": 4,
+        "title": "Secreto expuesto (generic-api-key)",
+        "why": "La credencial ya no está en el código actual, solo en el historial de git; sigue expuesta, rótala.",
+        "fix": "Rota la clave en el proveedor, muévela a una variable de entorno y purga el historial si el repo es público.",
+        "source": "gitleaks",
+        "rule": "history:generic-api-key"
+      },
+      {
+        "family": 1,
+        "severity": "critical",
+        "file": "src/config.ts",
+        "line_start": 11,
+        "line_end": 11,
+        "title": "Secreto expuesto (generic-api-key)",
+        "why": "Hay una credencial en el código actual del repo. Cualquiera con acceso puede leerla: rótala.",
+        "fix": "Rota la clave en el proveedor, muévela a una variable de entorno y purga el historial si el repo es público.",
+        "source": "gitleaks",
+        "rule": "generic-api-key"
+      },
+      {
+        "family": 2,
+        "severity": "critical",
+        "file": "src/services/pricing.ts",
+        "line_start": 116,
+        "line_end": 116,
+        "title": "eval o new Function sobre una expresión no literal",
+        "why": "eval ejecuta como código lo que recibe; si el dato llega de fuera, permite ejecutar código arbitrario.",
+        "fix": "Elimina eval; usa JSON.parse para datos o un mapa de funciones permitidas.",
+        "source": "semgrep",
+        "rule": "eval-js"
+      },
+      {
+        "family": 2,
+        "severity": "high",
+        "file": "src/index.ts",
+        "line_start": 15,
+        "line_end": 15,
+        "title": "CORS abierto a cualquier origen con credenciales",
+        "why": "Cualquier web puede hacer peticiones con las cookies y credenciales del usuario a tu API.",
+        "fix": "Indica solo los orígenes de tu frontend; con credenciales nunca uses comodín.",
+        "source": "semgrep",
+        "rule": "cors-express-credenciales"
+      },
+      {
+        "family": 3,
+        "severity": "high",
+        "file": "package-lock.json",
+        "line_start": 42,
+        "line_end": 42,
+        "title": "jsonwebtoken 8.5.1: 3 vulnerabilidades conocidas",
+        "why": "jsonwebtoken 8.5.1 tiene 3 avisos (CVSS máx. 8.1): CVE-2022-23539, CVE-2022-23540, CVE-2022-23541.",
+        "fix": "Actualiza jsonwebtoken a >= 9.0.0.",
+        "source": "osv-scanner",
+        "rule": "GHSA-8cf7-32gw-wr33,GHSA-hjrf-2m68-5959,GHSA-qwph-4952-7xr6"
+      },
+      {
+        "family": 3,
+        "severity": "high",
+        "file": "package-lock.json",
+        "line_start": 46,
+        "line_end": 46,
+        "title": "lodash 4.17.15: 5 vulnerabilidades conocidas",
+        "why": "lodash 4.17.15 tiene 5 avisos (CVSS máx. 8.1): CVE-2020-28500, CVE-2020-8203, CVE-2021-23337.",
+        "fix": "Actualiza lodash a >= 4.18.0.",
+        "source": "osv-scanner",
+        "rule": "GHSA-29mw-wpgm-hmr9,GHSA-35jh-r3h4-6jhm,GHSA-p6mc-m468-83gw,GHSA-r5fr-rjxr-66jc,GHSA-xxjr-mmjv-4gpg"
+      },
+      {
+        "family": 3,
+        "severity": "high",
+        "file": "package-lock.json",
+        "line_start": 50,
+        "line_end": 50,
+        "title": "node-fetch 2.6.0: 2 vulnerabilidades conocidas",
+        "why": "node-fetch 2.6.0 tiene 2 avisos (CVSS máx. 8.8): CVE-2020-15168, CVE-2022-0235.",
+        "fix": "Actualiza node-fetch a >= 2.6.7.",
+        "source": "osv-scanner",
+        "rule": "GHSA-r683-j2x4-v87g,GHSA-w7rc-rwvf-8q5r"
+      },
+      {
+        "family": 4,
+        "severity": "high",
+        "file": "src/routes/admin.ts",
+        "line_start": 49,
+        "line_end": 49,
+        "title": "Mensaje de error devuelto al cliente",
+        "why": "El mensaje del error filtra detalles internos (consultas, rutas, versiones) a quien llame a la API.",
+        "fix": "Registra el error en el servidor y responde con un mensaje genérico.",
+        "source": "semgrep",
+        "rule": "express-error-expuesto"
+      },
+      {
+        "family": 5,
+        "severity": "high",
+        "file": "src/index.ts",
+        "line_start": 15,
+        "line_end": 15,
+        "title": "CORS configurado con origin '*' y credentials true",
+        "why": "Combinar origin '*' con credentials:true es inválido/peligroso: permite que cualquier origen envíe peticiones con credenciales, abriendo la puerta a CSRF/robo de sesión.",
+        "fix": "Especificar una lista blanca de orígenes concretos permitidos cuando se usan credenciales.",
+        "source": "llm",
+        "rule": null
+      },
+      {
+        "family": 5,
+        "severity": "high",
+        "file": "src/routes/orders.ts",
+        "line_start": 1,
+        "line_end": 132,
+        "title": "Ruta HTTP mezcla acceso a datos y lógica de negocio",
+        "why": "El archivo de rutas construye SQL directamente, calcula totales, gestiona transacciones y genera el texto de confirmación, concentrando responsabilidades de presentación, negocio y persistencia en un único módulo difícil de testear y mantener.",
+        "fix": "Extraer el acceso a datos a un repositorio (similar a db.ts) y la lógica de negocio (cálculo de totales, validación de stock) a servicios, dejando en la ruta solo la orquestación HTTP.",
+        "source": "llm",
+        "rule": null
+      }
+    ],
+    "not_analyzed": [],
+    "executive_summary": "El repositorio implementa una API de backoffice para una tienda con rutas, servicios de precios/envío/facturación y un importador CSV. Se detectan varios problemas graves de seguridad: uso de eval() sobre entrada de usuario, inyección de comandos de shell con datos no saneados, un secreto de firma de webhooks hardcodeado en el código, CORS mal configurado (origin * con credenciales) y una posible inyección SQL por interpolación de cadenas. A nivel de diseño, varias rutas (especialmente orders.ts y admin.ts) mezclan acceso a datos, lógica de negocio y manejo HTTP en el mismo archivo, lo que dificulta el testeo y mantenimiento; además hay duplicación de código entre servicios (normalizeAddress) y rastros típicos de código generado o poco revisado (console.log de depuración, comentarios redundantes, docstrings inflados, un test que no verifica nada y código comentado sin eliminar). Se recomienda priorizar la corrección de los hallazgos críticos de seguridad antes de abordar la refactorización estructural y la limpieza de estilo.",
+    "markdown": "# Informe de deuda técnica: seed/seed-ts\n\n**Score: 40/100 (D)**\n\n_20 archivos analizados, 1.1 KLOC._\n\n> **Puerta de seguridad aplicada:** hay hallazgos críticos en secretos, vulnerabilidades o dependencias, así que el score queda limitado a 40.\n\n## Resumen ejecutivo\n\n**Resumen:** El repositorio implementa una API de backoffice para una tienda con rutas, servicios de precios/envío/facturación y un importador CSV. Se detectan varios problemas graves de seguridad: uso de eval\\(\\) sobre entrada de usuario, inyección de comandos de shell con datos no saneados, un secreto de firma de webhooks hardcodeado en el código, CORS mal configurado \\(origin \\* con credenciales\\) y una posible inyección SQL por interpolación de cadenas. A nivel de diseño, varias rutas \\(especialmente orders.ts y admin.ts\\) mezclan acceso a datos, lógica de negocio y manejo HTTP en el mismo archivo, lo que dificulta el testeo y mantenimiento; además hay duplicación de código entre servicios \\(normalizeAddress\\) y rastros típicos de código generado o poco revisado \\(console.log de depuración, comentarios redundantes, docstrings inflados, un test que no verifica nada y código comentado sin eliminar\\). Se recomienda priorizar la corrección de los hallazgos críticos de seguridad antes de abordar la refactorización estructural y la limpieza de estilo.\n\n## Qué tocar primero\n\n- **CRITICAL** [Secretos] `config/production.env:4` — Secreto expuesto \\(generic-api-key\\)\n  - Por qué: La credencial ya no está en el código actual, solo en el historial de git; sigue expuesta, rótala.\n  - Cómo arreglarlo: Rota la clave en el proveedor, muévela a una variable de entorno y purga el historial si el repo es público.\n- **CRITICAL** [Secretos] `src/config.ts:11` — Secreto expuesto \\(generic-api-key\\)\n  - Por qué: Hay una credencial en el código actual del repo. Cualquiera con acceso puede leerla: rótala.\n  - Cómo arreglarlo: Rota la clave en el proveedor, muévela a una variable de entorno y purga el historial si el repo es público.\n- **CRITICAL** [Vulnerabilidades en código] `src/services/pricing.ts:116` — eval o new Function sobre una expresión no literal\n  - Por qué: eval ejecuta como código lo que recibe; si el dato llega de fuera, permite ejecutar código arbitrario.\n  - Cómo arreglarlo: Elimina eval; usa JSON.parse para datos o un mapa de funciones permitidas.\n- **HIGH** [Vulnerabilidades en código] `src/index.ts:15` — CORS abierto a cualquier origen con credenciales\n  - Por qué: Cualquier web puede hacer peticiones con las cookies y credenciales del usuario a tu API.\n  - Cómo arreglarlo: Indica solo los orígenes de tu frontend; con credenciales nunca uses comodín.\n- **HIGH** [Dependencias con CVEs] `package-lock.json:42` — jsonwebtoken 8.5.1: 3 vulnerabilidades conocidas\n  - Por qué: jsonwebtoken 8.5.1 tiene 3 avisos \\(CVSS máx. 8.1\\): CVE-2022-23539, CVE-2022-23540, CVE-2022-23541.\n  - Cómo arreglarlo: Actualiza jsonwebtoken a &gt;= 9.0.0.\n- **HIGH** [Dependencias con CVEs] `package-lock.json:46` — lodash 4.17.15: 5 vulnerabilidades conocidas\n  - Por qué: lodash 4.17.15 tiene 5 avisos \\(CVSS máx. 8.1\\): CVE-2020-28500, CVE-2020-8203, CVE-2021-23337.\n  - Cómo arreglarlo: Actualiza lodash a &gt;= 4.18.0.\n- **HIGH** [Dependencias con CVEs] `package-lock.json:50` — node-fetch 2.6.0: 2 vulnerabilidades conocidas\n  - Por qué: node-fetch 2.6.0 tiene 2 avisos \\(CVSS máx. 8.8\\): CVE-2020-15168, CVE-2022-0235.\n  - Cómo arreglarlo: Actualiza node-fetch a &gt;= 2.6.7.\n- **HIGH** [Manejo de errores] `src/routes/admin.ts:49` — Mensaje de error devuelto al cliente\n  - Por qué: El mensaje del error filtra detalles internos \\(consultas, rutas, versiones\\) a quien llame a la API.\n  - Cómo arreglarlo: Registra el error en el servidor y responde con un mensaje genérico.\n- **HIGH** [Monolitos y duplicación] `src/index.ts:15` — CORS configurado con origin '\\*' y credentials true\n  - Por qué: Combinar origin '\\*' con credentials:true es inválido/peligroso: permite que cualquier origen envíe peticiones con credenciales, abriendo la puerta a CSRF/robo de sesión.\n  - Cómo arreglarlo: Especificar una lista blanca de orígenes concretos permitidos cuando se usan credenciales.\n- **HIGH** [Monolitos y duplicación] `src/routes/orders.ts:1` — Ruta HTTP mezcla acceso a datos y lógica de negocio\n  - Por qué: El archivo de rutas construye SQL directamente, calcula totales, gestiona transacciones y genera el texto de confirmación, concentrando responsabilidades de presentación, negocio y persistencia en un único módulo difícil de testear y mantener.\n  - Cómo arreglarlo: Extraer el acceso a datos a un repositorio \\(similar a db.ts\\) y la lógica de negocio \\(cálculo de totales, validación de stock\\) a servicios, dejando en la ruta solo la orquestación HTTP.\n\n## 1. Secretos — 0/100 (F)\n\n- **CRITICAL** `config/production.env:4` — Secreto expuesto \\(generic-api-key\\)\n  - Por qué: La credencial ya no está en el código actual, solo en el historial de git; sigue expuesta, rótala.\n  - Cómo arreglarlo: Rota la clave en el proveedor, muévela a una variable de entorno y purga el historial si el repo es público.\n- **CRITICAL** `src/config.ts:11` — Secreto expuesto \\(generic-api-key\\)\n  - Por qué: Hay una credencial en el código actual del repo. Cualquiera con acceso puede leerla: rótala.\n  - Cómo arreglarlo: Rota la clave en el proveedor, muévela a una variable de entorno y purga el historial si el repo es público.\n\n## 2. Vulnerabilidades en código — 58/100 (D)\n\n_Nota: fuente no disponible: sin archivos Python_\n\n- **CRITICAL** `src/services/pricing.ts:116` — eval o new Function sobre una expresión no literal\n  - Por qué: eval ejecuta como código lo que recibe; si el dato llega de fuera, permite ejecutar código arbitrario.\n  - Cómo arreglarlo: Elimina eval; usa JSON.parse para datos o un mapa de funciones permitidas.\n- **HIGH** `src/index.ts:15` — CORS abierto a cualquier origen con credenciales\n  - Por qué: Cualquier web puede hacer peticiones con las cookies y credenciales del usuario a tu API.\n  - Cómo arreglarlo: Indica solo los orígenes de tu frontend; con credenciales nunca uses comodín.\n\n## 3. Dependencias con CVEs — 0/100 (F)\n\n- **HIGH** `package-lock.json:42` — jsonwebtoken 8.5.1: 3 vulnerabilidades conocidas\n  - Por qué: jsonwebtoken 8.5.1 tiene 3 avisos \\(CVSS máx. 8.1\\): CVE-2022-23539, CVE-2022-23540, CVE-2022-23541.\n  - Cómo arreglarlo: Actualiza jsonwebtoken a &gt;= 9.0.0.\n- **HIGH** `package-lock.json:46` — lodash 4.17.15: 5 vulnerabilidades conocidas\n  - Por qué: lodash 4.17.15 tiene 5 avisos \\(CVSS máx. 8.1\\): CVE-2020-28500, CVE-2020-8203, CVE-2021-23337.\n  - Cómo arreglarlo: Actualiza lodash a &gt;= 4.18.0.\n- **HIGH** `package-lock.json:50` — node-fetch 2.6.0: 2 vulnerabilidades conocidas\n  - Por qué: node-fetch 2.6.0 tiene 2 avisos \\(CVSS máx. 8.8\\): CVE-2020-15168, CVE-2022-0235.\n  - Cómo arreglarlo: Actualiza node-fetch a &gt;= 2.6.7.\n\n## 4. Manejo de errores — 75/100 (B)\n\n_Nota: fuente no disponible: sin archivos Python_\n\n- **HIGH** `src/routes/admin.ts:49` — Mensaje de error devuelto al cliente\n  - Por qué: El mensaje del error filtra detalles internos \\(consultas, rutas, versiones\\) a quien llame a la API.\n  - Cómo arreglarlo: Registra el error en el servidor y responde con un mensaje genérico.\n- **MEDIUM** `src/services/notify.ts:27` — catch vacío\n  - Por qué: El error desaparece sin rastro: el fallo se esconde y es muy difícil de diagnosticar.\n  - Cómo arreglarlo: Registra el error \\(console.error o tu logger\\) o gestiónalo de forma explícita.\n- **MEDIUM** `src/services/notify.ts:31` — .catch\\(\\) con callback vacío\n  - Por qué: La promesa rechazada se descarta sin rastro: el fallo se esconde y es muy difícil de diagnosticar.\n  - Cómo arreglarlo: Registra el error en el callback de catch o propágalo.\n\n## 5. Monolitos y duplicación — 42/100 (D)\n\n- **HIGH** `src/index.ts:15` — CORS configurado con origin '\\*' y credentials true\n  - Por qué: Combinar origin '\\*' con credentials:true es inválido/peligroso: permite que cualquier origen envíe peticiones con credenciales, abriendo la puerta a CSRF/robo de sesión.\n  - Cómo arreglarlo: Especificar una lista blanca de orígenes concretos permitidos cuando se usan credenciales.\n- **HIGH** `src/routes/orders.ts:1` — Ruta HTTP mezcla acceso a datos y lógica de negocio\n  - Por qué: El archivo de rutas construye SQL directamente, calcula totales, gestiona transacciones y genera el texto de confirmación, concentrando responsabilidades de presentación, negocio y persistencia en un único módulo difícil de testear y mantener.\n  - Cómo arreglarlo: Extraer el acceso a datos a un repositorio \\(similar a db.ts\\) y la lógica de negocio \\(cálculo de totales, validación de stock\\) a servicios, dejando en la ruta solo la orquestación HTTP.\n- **HIGH** `src/services/pricing.ts:35` — Función computePrice con complejidad ciclomática 33\n  - Por qué: Demasiadas ramas en una sola función: difícil de entender, probar y modificar.\n  - Cómo arreglarlo: Divide la función en piezas más pequeñas con una responsabilidad cada una.\n- **MEDIUM** `src/routes/admin.ts:37` — Lógica de negocio \\(reescalado de items\\) embebida directamente en el handler HTTP\n  - Por qué: El endpoint /rescale mezcla validación, transformación de datos y construcción de respuesta en la ruta sin una capa de servicio, dificultando pruebas unitarias independientes del framework HTTP.\n  - Cómo arreglarlo: Mover la función de reescalado a un servicio dedicado y dejar en la ruta solo la llamada y el formateo de la respuesta.\n- **MEDIUM** `src/services/invoice.ts:12` — Función normalizeAddress con complejidad ciclomática 13\n  - Por qué: Demasiadas ramas en una sola función: difícil de entender, probar y modificar.\n  - Cómo arreglarlo: Divide la función en piezas más pequeñas con una responsabilidad cada una.\n- **MEDIUM** `src/services/shipping.ts:24` — Función normalizeAddress con complejidad ciclomática 13\n  - Por qué: Demasiadas ramas en una sola función: difícil de entender, probar y modificar.\n  - Cómo arreglarlo: Divide la función en piezas más pequeñas con una responsabilidad cada una.\n\n## 6. Basura de depuración — 90/100 (A)\n\n_Nota: fuente no disponible: sin archivos Python_\n\n- **LOW** `src/cli.ts:16` — console.log/debug de depuración\n  - Por qué: Los console.log olvidados ensucian la consola del usuario y pueden filtrar datos.\n  - Cómo arreglarlo: Bórralo o usa un logger con niveles que se desactive en producción.\n- **LOW** `src/cli.ts:18` — console.log/debug de depuración\n  - Por qué: Los console.log olvidados ensucian la consola del usuario y pueden filtrar datos.\n  - Cómo arreglarlo: Bórralo o usa un logger con niveles que se desactive en producción.\n- **LOW** `src/cli.ts:20` — console.log/debug de depuración\n  - Por qué: Los console.log olvidados ensucian la consola del usuario y pueden filtrar datos.\n  - Cómo arreglarlo: Bórralo o usa un logger con niveles que se desactive en producción.\n- **LOW** `src/index.ts:35` — console.log/debug de depuración\n  - Por qué: Los console.log olvidados ensucian la consola del usuario y pueden filtrar datos.\n  - Cómo arreglarlo: Bórralo o usa un logger con niveles que se desactive en producción.\n- **LOW** `src/routes/products.ts:19` — console.log/debug de depuración\n  - Por qué: Los console.log olvidados ensucian la consola del usuario y pueden filtrar datos.\n  - Cómo arreglarlo: Bórralo o usa un logger con niveles que se desactive en producción.\n- **LOW** `src/services/invoice.ts:53` — console.log/debug de depuración\n  - Por qué: Los console.log olvidados ensucian la consola del usuario y pueden filtrar datos.\n  - Cómo arreglarlo: Bórralo o usa un logger con niveles que se desactive en producción.\n- **LOW** `src/services/shipping.ts:71` — console.log/debug de depuración\n  - Por qué: Los console.log olvidados ensucian la consola del usuario y pueden filtrar datos.\n  - Cómo arreglarlo: Bórralo o usa un logger con niveles que se desactive en producción.\n\n## 7. Tests fantasma — 0/100 (F)\n\n- **HIGH** `tests/importer.test.ts:11` — test sin expect ni assert\n  - Por qué: Un test sin expect ni assert pasa siempre: no detecta regresiones.\n  - Cómo arreglarlo: Añade expect\\(...\\) sobre el resultado o el efecto observable.\n- **HIGH** `tests/invoice.test.ts:9` — test sin expect ni assert\n  - Por qué: Un test sin expect ni assert pasa siempre: no detecta regresiones.\n  - Cómo arreglarlo: Añade expect\\(...\\) sobre el resultado o el efecto observable.\n\n## 8. Huella de IA — 83/100 (B)\n\n- **MEDIUM** `src/db.ts:13` — Interpolación de cadena en SQL \\(riesgo de inyección\\)\n  - Por qué: searchProducts concatena 'term' directamente en la consulta ILIKE sin parametrizar, permitiendo inyección SQL si el término no está saneado en otro punto.\n  - Cómo arreglarlo: Usar parámetros \\($1\\) con ILIKE: \"... WHERE name ILIKE $1\" pasando \\`%${term}%\\` como parámetro.\n- **MEDIUM** `tests/pricing.test.ts:35` — Test que no verifica el comportamiento real\n  - Por qué: El test 'promo codes lower the price' calcula 'price' pero afirma assert.ok\\(true\\), por lo que no comprueba realmente que el precio baje; da falsa sensación de cobertura.\n  - Cómo arreglarlo: Comparar 'price' contra el precio sin promoción y afirmar que es menor, por ejemplo assert.ok\\(price &lt; computePrice\\(order, {tier:'standard', country:'ES'}\\)\\).\n- **LOW** `src/db.ts:44` — Código muerto comentado dejado en el repositorio\n  - Por qué: Una función completa comentada \\(legacyCustomers\\) añade ruido y confusión sobre si debe usarse o eliminarse, rastro típico de ediciones no limpiadas.\n  - Cómo arreglarlo: Eliminar el bloque comentado o moverlo a control de versiones \\(historial de git\\) si se necesita referencia futura.\n- **LOW** `src/routes/admin.ts:15` — Docstring genérico más largo que necesario para una función trivial\n  - Por qué: El comentario JSDoc de buildResponse narra literalmente los parámetros obvios sin aportar contexto de negocio, típico de boilerplate generado automáticamente.\n  - Cómo arreglarlo: Eliminar o reducir el docstring a una línea que explique el propósito real si no es evidente por el nombre.\n- **LOW** `src/services/importer.ts:15` — Docstring redundante sobre función autoexplicativa\n  - Por qué: El comentario describe parámetro por parámetro lo que ya expresa la firma TypeScript, sin añadir valor ni explicar decisiones de diseño.\n  - Cómo arreglarlo: Sustituir por un comentario breve que indique el motivo de normalizar \\(p.ej. formatos de entrada esperados\\) o eliminarlo.\n- **LOW** `src/services/importer.ts:27` — Comentarios que narran literalmente el código\n  - Por qué: Comentarios como '// Normalize the customer email' o '// Parse the quantity and the unit price' repiten lo que la línea siguiente ya dice, sin explicar el porqué.\n  - Cómo arreglarlo: Eliminar comentarios redundantes o sustituirlos por una nota que explique reglas de negocio \\(p.ej. por qué el SKU se normaliza en mayúsculas\\).\n"
+  },
+  "cost_usd": 0.075138,
+  "error": null
+}

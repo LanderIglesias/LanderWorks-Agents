@@ -73,4 +73,26 @@ with `status: "error"` and the loop continues.
 - The seeds were written by the author, who also built the analyzer. This is not an
   independent benchmark.
 
+## Notes on the run `results/2026-12-03-2053`
+
+Read these next to `2026-12-03-2053.summary.json`. Nothing below changed a figure: the
+matching rule, the key and the seeds are as frozen.
+
+- **The Claude review failed in 3 of 10 runs** (seed-py run 5, seed-ts runs 3 and 4) with
+  "respuesta LLM inválida: salida truncada". Those runs were still billed. The analyzer reports
+  family 8 as `not_analyzed` but keeps family 5 as `ok` although its Claude half is missing, and
+  the score of those runs is computed on the incomplete analysis without telling the user. This
+  is a product finding. The summary excludes those runs from `5-llm` and `8` (`found_in` counts
+  over the runs where the review ran).
+- **Family 3, seed-py: 4 of 4 decoys hit.** All four come from a single osv-scanner finding:
+  `anyio 4.9.0` (GHSA-5p39-cfhj-2xmp, GHSA-82r6-8w77-94w6), a real vulnerable transitive
+  dependency that is not in `requirements.txt` and that the key did not list. osv reports it
+  without a line, so under the written rule ("no lines: the file decides") it matches every
+  decoy in the file. The figure is kept as the rule gives it; it is neither a planted-wrong
+  entry nor a false positive on the decoy versions themselves.
+- **No planted entry was found to be planted wrong.**
+- **Labels** (`2026-12-03-2053.grades.json`, by the author): business logic in route handlers
+  (seed-py `admin.py`, `reports.py`; seed-ts `admin.ts`) is real unplanned debt; a minimal README
+  flagged as family 8 and a server startup `console.log` flagged as family 6 are false positives.
+
 PR-mode evidence, which is a demonstration and not a measure, is in `pr_mode_evidence.md`.

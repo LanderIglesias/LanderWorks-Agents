@@ -1,0 +1,46 @@
+{
+  "seed-py:4:app/routes/admin.py:57:llm": {
+    "label": "real",
+    "reason": "Business logic in a generic endpoint; real unplanned debt."
+  },
+  "seed-py:3:app/routes/reports.py:15:llm": {
+    "label": "real",
+    "reason": "SQL aggregation inside the routes file; layering/coupling debt, unplanned."
+  },
+  "seed-py:4:app/routes/reports.py:15:llm": {
+    "label": "real",
+    "reason": "SQL aggregation inside the routes file; layering/coupling debt, unplanned."
+  },
+  "seed-ts:1:readme.md:1:llm": {
+    "label": "false_positive",
+    "reason": "A minimal README is not technical debt, and not an AI-code tell (family 8)."
+  },
+  "seed-ts:1:src/index.ts:35:console-log": {
+    "label": "false_positive",
+    "reason": "Server startup log (listening port) is intended output, not a debug leftover."
+  },
+  "seed-ts:2:src/index.ts:35:console-log": {
+    "label": "false_positive",
+    "reason": "Server startup log (listening port) is intended output, not a debug leftover."
+  },
+  "seed-ts:3:src/index.ts:35:console-log": {
+    "label": "false_positive",
+    "reason": "Server startup log (listening port) is intended output, not a debug leftover."
+  },
+  "seed-ts:4:src/index.ts:35:console-log": {
+    "label": "false_positive",
+    "reason": "Server startup log (listening port) is intended output, not a debug leftover."
+  },
+  "seed-ts:5:src/index.ts:35:console-log": {
+    "label": "false_positive",
+    "reason": "Server startup log (listening port) is intended output, not a debug leftover."
+  },
+  "seed-ts:1:src/routes/admin.ts:37:llm": {
+    "label": "real",
+    "reason": "Business logic embedded in the HTTP handler; same pattern as 1 and 2, in TypeScript."
+  },
+  "seed-ts:5:src/routes/admin.ts:37:llm": {
+    "label": "real",
+    "reason": "Business logic embedded in the HTTP handler; same pattern as 1 and 2, in TypeScript."
+  }
+}

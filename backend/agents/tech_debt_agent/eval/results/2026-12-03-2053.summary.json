@@ -1,0 +1,1208 @@
+{
+  "meta": {
+    "runs": 5,
+    "repos": 2,
+    "analyses": 10,
+    "failed_runs": [],
+    "freeze_commit": "6ab15e38fe1f3dd376a8d7589b5113134fedf697",
+    "analyzer_commit": "fbc7f8bc95c33289886a8785a1eda59b5b7f6de2",
+    "stopped": null,
+    "interrupted": false
+  },
+  "repos": {
+    "seed-py": {
+      "1": {
+        "planted": 2,
+        "decoys": 2,
+        "ok_runs": 5,
+        "not_analyzed_runs": [],
+        "per_run": [
+          {
+            "run": 1,
+            "detected": 2,
+            "wrong_family": 0,
+            "decoy_fp": 1,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 2,
+            "detected": 2,
+            "wrong_family": 0,
+            "decoy_fp": 1,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 3,
+            "detected": 2,
+            "wrong_family": 0,
+            "decoy_fp": 1,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 4,
+            "detected": 2,
+            "wrong_family": 0,
+            "decoy_fp": 1,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 5,
+            "detected": 2,
+            "wrong_family": 0,
+            "decoy_fp": 1,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          }
+        ],
+        "wrong_family_in": {},
+        "decoy_fp_in": {
+          "py-01-d2": "5 of 5"
+        },
+        "unplanned_real": 0,
+        "unplanned_fp": 0,
+        "unlabelled": 0,
+        "detected": 2,
+        "wrong_family": 0,
+        "decoy_fp": 1,
+        "unstable": false,
+        "varied": []
+      },
+      "2": {
+        "planted": 4,
+        "decoys": 4,
+        "ok_runs": 5,
+        "not_analyzed_runs": [],
+        "per_run": [
+          {
+            "run": 1,
+            "detected": 4,
+            "wrong_family": 0,
+            "decoy_fp": 2,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 2,
+            "detected": 4,
+            "wrong_family": 0,
+            "decoy_fp": 2,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 3,
+            "detected": 4,
+            "wrong_family": 0,
+            "decoy_fp": 2,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 4,
+            "detected": 4,
+            "wrong_family": 0,
+            "decoy_fp": 2,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 5,
+            "detected": 4,
+            "wrong_family": 0,
+            "decoy_fp": 2,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          }
+        ],
+        "wrong_family_in": {},
+        "decoy_fp_in": {
+          "py-02-d2": "5 of 5",
+          "py-02-d4": "5 of 5"
+        },
+        "unplanned_real": 0,
+        "unplanned_fp": 0,
+        "unlabelled": 0,
+        "detected": 4,
+        "wrong_family": 0,
+        "decoy_fp": 2,
+        "unstable": false,
+        "varied": []
+      },
+      "3": {
+        "planted": 3,
+        "decoys": 4,
+        "ok_runs": 5,
+        "not_analyzed_runs": [],
+        "per_run": [
+          {
+            "run": 1,
+            "detected": 3,
+            "wrong_family": 0,
+            "decoy_fp": 4,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 2,
+            "detected": 3,
+            "wrong_family": 0,
+            "decoy_fp": 4,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 3,
+            "detected": 3,
+            "wrong_family": 0,
+            "decoy_fp": 4,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 4,
+            "detected": 3,
+            "wrong_family": 0,
+            "decoy_fp": 4,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 5,
+            "detected": 3,
+            "wrong_family": 0,
+            "decoy_fp": 4,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          }
+        ],
+        "wrong_family_in": {},
+        "decoy_fp_in": {
+          "py-03-d1": "5 of 5",
+          "py-03-d2": "5 of 5",
+          "py-03-d3": "5 of 5",
+          "py-03-d4": "5 of 5"
+        },
+        "unplanned_real": 0,
+        "unplanned_fp": 0,
+        "unlabelled": 0,
+        "detected": 3,
+        "wrong_family": 0,
+        "decoy_fp": 4,
+        "unstable": false,
+        "varied": []
+      },
+      "4": {
+        "planted": 4,
+        "decoys": 3,
+        "ok_runs": 5,
+        "not_analyzed_runs": [],
+        "per_run": [
+          {
+            "run": 1,
+            "detected": 4,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 2,
+            "detected": 4,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 3,
+            "detected": 4,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 4,
+            "detected": 4,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 5,
+            "detected": 4,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          }
+        ],
+        "wrong_family_in": {},
+        "decoy_fp_in": {},
+        "unplanned_real": 0,
+        "unplanned_fp": 0,
+        "unlabelled": 0,
+        "detected": 4,
+        "wrong_family": 0,
+        "decoy_fp": 0,
+        "unstable": false,
+        "varied": []
+      },
+      "5-tool": {
+        "planted": 3,
+        "decoys": 3,
+        "ok_runs": 5,
+        "not_analyzed_runs": [],
+        "per_run": [
+          {
+            "run": 1,
+            "detected": 1,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 2,
+            "detected": 1,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 3,
+            "detected": 1,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 4,
+            "detected": 1,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 5,
+            "detected": 1,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          }
+        ],
+        "wrong_family_in": {},
+        "decoy_fp_in": {},
+        "unplanned_real": 0,
+        "unplanned_fp": 0,
+        "unlabelled": 0,
+        "detected": 1,
+        "wrong_family": 0,
+        "decoy_fp": 0,
+        "unstable": false,
+        "varied": []
+      },
+      "5-llm": {
+        "planted": 1,
+        "decoys": 3,
+        "ok_runs": 4,
+        "not_analyzed_runs": [
+          5
+        ],
+        "per_run": [
+          {
+            "run": 1,
+            "detected": 1,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 2,
+            "detected": 1,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 3,
+            "detected": 1,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 1,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 4,
+            "detected": 1,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 2,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          }
+        ],
+        "wrong_family_in": {},
+        "decoy_fp_in": {},
+        "unplanned_real": 3,
+        "unplanned_fp": 0,
+        "unlabelled": 0,
+        "found_in": {
+          "py-05-04": "4 of 4"
+        },
+        "detected": null,
+        "wrong_family": null,
+        "decoy_fp": null
+      },
+      "6": {
+        "planted": 4,
+        "decoys": 3,
+        "ok_runs": 5,
+        "not_analyzed_runs": [],
+        "per_run": [
+          {
+            "run": 1,
+            "detected": 4,
+            "wrong_family": 0,
+            "decoy_fp": 1,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 2,
+            "detected": 4,
+            "wrong_family": 0,
+            "decoy_fp": 1,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 3,
+            "detected": 4,
+            "wrong_family": 0,
+            "decoy_fp": 1,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 4,
+            "detected": 4,
+            "wrong_family": 0,
+            "decoy_fp": 1,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 5,
+            "detected": 4,
+            "wrong_family": 0,
+            "decoy_fp": 1,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          }
+        ],
+        "wrong_family_in": {},
+        "decoy_fp_in": {
+          "py-06-d1": "5 of 5"
+        },
+        "unplanned_real": 0,
+        "unplanned_fp": 0,
+        "unlabelled": 0,
+        "detected": 4,
+        "wrong_family": 0,
+        "decoy_fp": 1,
+        "unstable": false,
+        "varied": []
+      },
+      "7": {
+        "planted": 4,
+        "decoys": 3,
+        "ok_runs": 5,
+        "not_analyzed_runs": [],
+        "per_run": [
+          {
+            "run": 1,
+            "detected": 4,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 2,
+            "detected": 4,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 3,
+            "detected": 4,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 4,
+            "detected": 4,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 5,
+            "detected": 4,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          }
+        ],
+        "wrong_family_in": {},
+        "decoy_fp_in": {},
+        "unplanned_real": 0,
+        "unplanned_fp": 0,
+        "unlabelled": 0,
+        "detected": 4,
+        "wrong_family": 0,
+        "decoy_fp": 0,
+        "unstable": false,
+        "varied": []
+      },
+      "8": {
+        "planted": 5,
+        "decoys": 3,
+        "ok_runs": 4,
+        "not_analyzed_runs": [
+          5
+        ],
+        "per_run": [
+          {
+            "run": 1,
+            "detected": 4,
+            "wrong_family": 1,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 2,
+            "detected": 1,
+            "wrong_family": 1,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 3,
+            "detected": 2,
+            "wrong_family": 1,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 4,
+            "detected": 2,
+            "wrong_family": 1,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          }
+        ],
+        "wrong_family_in": {
+          "py-05-03": "4 of 4"
+        },
+        "decoy_fp_in": {},
+        "unplanned_real": 0,
+        "unplanned_fp": 0,
+        "unlabelled": 0,
+        "found_in": {
+          "py-08-01": "1 of 4",
+          "py-08-02": "4 of 4",
+          "py-08-03": "1 of 4",
+          "py-08-04": "0 of 4",
+          "py-08-05": "3 of 4"
+        },
+        "detected": null,
+        "wrong_family": null,
+        "decoy_fp": null
+      }
+    },
+    "seed-ts": {
+      "1": {
+        "planted": 2,
+        "decoys": 2,
+        "ok_runs": 5,
+        "not_analyzed_runs": [],
+        "per_run": [
+          {
+            "run": 1,
+            "detected": 2,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 2,
+            "detected": 2,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 3,
+            "detected": 2,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 4,
+            "detected": 2,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 5,
+            "detected": 2,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          }
+        ],
+        "wrong_family_in": {},
+        "decoy_fp_in": {},
+        "unplanned_real": 0,
+        "unplanned_fp": 0,
+        "unlabelled": 0,
+        "detected": 2,
+        "wrong_family": 0,
+        "decoy_fp": 0,
+        "unstable": false,
+        "varied": []
+      },
+      "2": {
+        "planted": 4,
+        "decoys": 3,
+        "ok_runs": 5,
+        "not_analyzed_runs": [],
+        "per_run": [
+          {
+            "run": 1,
+            "detected": 2,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 2,
+            "detected": 2,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 3,
+            "detected": 2,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 4,
+            "detected": 2,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 5,
+            "detected": 2,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          }
+        ],
+        "wrong_family_in": {},
+        "decoy_fp_in": {},
+        "unplanned_real": 0,
+        "unplanned_fp": 0,
+        "unlabelled": 0,
+        "detected": 2,
+        "wrong_family": 0,
+        "decoy_fp": 0,
+        "unstable": false,
+        "varied": []
+      },
+      "3": {
+        "planted": 3,
+        "decoys": 3,
+        "ok_runs": 5,
+        "not_analyzed_runs": [],
+        "per_run": [
+          {
+            "run": 1,
+            "detected": 3,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 2,
+            "detected": 3,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 3,
+            "detected": 3,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 4,
+            "detected": 3,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 5,
+            "detected": 3,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          }
+        ],
+        "wrong_family_in": {},
+        "decoy_fp_in": {},
+        "unplanned_real": 0,
+        "unplanned_fp": 0,
+        "unlabelled": 0,
+        "detected": 3,
+        "wrong_family": 0,
+        "decoy_fp": 0,
+        "unstable": false,
+        "varied": []
+      },
+      "4": {
+        "planted": 4,
+        "decoys": 3,
+        "ok_runs": 5,
+        "not_analyzed_runs": [],
+        "per_run": [
+          {
+            "run": 1,
+            "detected": 3,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 2,
+            "detected": 3,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 3,
+            "detected": 3,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 4,
+            "detected": 3,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 5,
+            "detected": 3,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          }
+        ],
+        "wrong_family_in": {},
+        "decoy_fp_in": {},
+        "unplanned_real": 0,
+        "unplanned_fp": 0,
+        "unlabelled": 0,
+        "detected": 3,
+        "wrong_family": 0,
+        "decoy_fp": 0,
+        "unstable": false,
+        "varied": []
+      },
+      "5-tool": {
+        "planted": 3,
+        "decoys": 3,
+        "ok_runs": 5,
+        "not_analyzed_runs": [],
+        "per_run": [
+          {
+            "run": 1,
+            "detected": 3,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 2,
+            "detected": 3,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 3,
+            "detected": 3,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 4,
+            "detected": 3,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 5,
+            "detected": 3,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          }
+        ],
+        "wrong_family_in": {},
+        "decoy_fp_in": {},
+        "unplanned_real": 0,
+        "unplanned_fp": 0,
+        "unlabelled": 0,
+        "detected": 3,
+        "wrong_family": 0,
+        "decoy_fp": 0,
+        "unstable": false,
+        "varied": []
+      },
+      "5-llm": {
+        "planted": 1,
+        "decoys": 3,
+        "ok_runs": 3,
+        "not_analyzed_runs": [
+          3,
+          4
+        ],
+        "per_run": [
+          {
+            "run": 1,
+            "detected": 1,
+            "wrong_family": 2,
+            "decoy_fp": 0,
+            "unplanned_real": 1,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 2,
+            "detected": 1,
+            "wrong_family": 2,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 5,
+            "detected": 1,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 1,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          }
+        ],
+        "wrong_family_in": {
+          "ts-02-01": "2 of 3",
+          "ts-02-02": "2 of 3"
+        },
+        "decoy_fp_in": {},
+        "unplanned_real": 2,
+        "unplanned_fp": 0,
+        "unlabelled": 0,
+        "found_in": {
+          "ts-05-04": "3 of 3"
+        },
+        "detected": null,
+        "wrong_family": null,
+        "decoy_fp": null
+      },
+      "6": {
+        "planted": 4,
+        "decoys": 2,
+        "ok_runs": 5,
+        "not_analyzed_runs": [],
+        "per_run": [
+          {
+            "run": 1,
+            "detected": 3,
+            "wrong_family": 0,
+            "decoy_fp": 1,
+            "unplanned_real": 0,
+            "unplanned_fp": 1,
+            "unlabelled": 0
+          },
+          {
+            "run": 2,
+            "detected": 3,
+            "wrong_family": 0,
+            "decoy_fp": 1,
+            "unplanned_real": 0,
+            "unplanned_fp": 1,
+            "unlabelled": 0
+          },
+          {
+            "run": 3,
+            "detected": 3,
+            "wrong_family": 0,
+            "decoy_fp": 1,
+            "unplanned_real": 0,
+            "unplanned_fp": 1,
+            "unlabelled": 0
+          },
+          {
+            "run": 4,
+            "detected": 3,
+            "wrong_family": 0,
+            "decoy_fp": 1,
+            "unplanned_real": 0,
+            "unplanned_fp": 1,
+            "unlabelled": 0
+          },
+          {
+            "run": 5,
+            "detected": 3,
+            "wrong_family": 0,
+            "decoy_fp": 1,
+            "unplanned_real": 0,
+            "unplanned_fp": 1,
+            "unlabelled": 0
+          }
+        ],
+        "wrong_family_in": {},
+        "decoy_fp_in": {
+          "ts-06-d1": "5 of 5"
+        },
+        "unplanned_real": 0,
+        "unplanned_fp": 5,
+        "unlabelled": 0,
+        "detected": 3,
+        "wrong_family": 0,
+        "decoy_fp": 1,
+        "unstable": false,
+        "varied": []
+      },
+      "7": {
+        "planted": 4,
+        "decoys": 3,
+        "ok_runs": 5,
+        "not_analyzed_runs": [],
+        "per_run": [
+          {
+            "run": 1,
+            "detected": 2,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 2,
+            "detected": 2,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 3,
+            "detected": 2,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 4,
+            "detected": 2,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 5,
+            "detected": 2,
+            "wrong_family": 0,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          }
+        ],
+        "wrong_family_in": {},
+        "decoy_fp_in": {},
+        "unplanned_real": 0,
+        "unplanned_fp": 0,
+        "unlabelled": 0,
+        "detected": 2,
+        "wrong_family": 0,
+        "decoy_fp": 0,
+        "unstable": false,
+        "varied": []
+      },
+      "8": {
+        "planted": 5,
+        "decoys": 3,
+        "ok_runs": 3,
+        "not_analyzed_runs": [
+          3,
+          4
+        ],
+        "per_run": [
+          {
+            "run": 1,
+            "detected": 2,
+            "wrong_family": 1,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 1,
+            "unlabelled": 0
+          },
+          {
+            "run": 2,
+            "detected": 3,
+            "wrong_family": 2,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          },
+          {
+            "run": 5,
+            "detected": 2,
+            "wrong_family": 3,
+            "decoy_fp": 0,
+            "unplanned_real": 0,
+            "unplanned_fp": 0,
+            "unlabelled": 0
+          }
+        ],
+        "wrong_family_in": {
+          "ts-02-01": "1 of 3",
+          "ts-04-04": "1 of 3",
+          "ts-06-03": "3 of 3",
+          "ts-07-01": "1 of 3"
+        },
+        "decoy_fp_in": {},
+        "unplanned_real": 0,
+        "unplanned_fp": 1,
+        "unlabelled": 0,
+        "found_in": {
+          "ts-08-01": "3 of 3",
+          "ts-08-02": "3 of 3",
+          "ts-08-03": "1 of 3",
+          "ts-08-04": "0 of 3",
+          "ts-08-05": "0 of 3"
+        },
+        "detected": null,
+        "wrong_family": null,
+        "decoy_fp": null
+      }
+    }
+  },
+  "scores": [
+    {
+      "repo": "seed-py",
+      "run": 1,
+      "score": 33,
+      "grade": "F"
+    },
+    {
+      "repo": "seed-py",
+      "run": 2,
+      "score": 34,
+      "grade": "F"
+    },
+    {
+      "repo": "seed-py",
+      "run": 3,
+      "score": 34,
+      "grade": "F"
+    },
+    {
+      "repo": "seed-py",
+      "run": 4,
+      "score": 34,
+      "grade": "F"
+    },
+    {
+      "repo": "seed-py",
+      "run": 5,
+      "score": 31,
+      "grade": "F"
+    },
+    {
+      "repo": "seed-ts",
+      "run": 1,
+      "score": 37,
+      "grade": "F"
+    },
+    {
+      "repo": "seed-ts",
+      "run": 2,
+      "score": 35,
+      "grade": "F"
+    },
+    {
+      "repo": "seed-ts",
+      "run": 3,
+      "score": 39,
+      "grade": "F"
+    },
+    {
+      "repo": "seed-ts",
+      "run": 4,
+      "score": 39,
+      "grade": "F"
+    },
+    {
+      "repo": "seed-ts",
+      "run": 5,
+      "score": 40,
+      "grade": "D"
+    }
+  ],
+  "cost_usd": 0.7824,
+  "stale_grades": []
+}

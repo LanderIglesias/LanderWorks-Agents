@@ -1,0 +1,739 @@
+{
+  "repo": "seed-py",
+  "run": 4,
+  "status": "ok",
+  "report": {
+    "schema_version": 1,
+    "repo": "seed/seed-py",
+    "head_sha": "8e94952c51b3d507b2b59cc82c08a613573f7e35",
+    "generated_at": "2026-12-03T19:56:55Z",
+    "score": 34,
+    "grade": "F",
+    "security_gate_applied": true,
+    "families": [
+      {
+        "id": 1,
+        "name": "Secretos",
+        "status": "ok",
+        "reason": null,
+        "score": 0,
+        "grade": "F",
+        "findings": [
+          {
+            "family": 1,
+            "severity": "critical",
+            "file": "app/config.py",
+            "line_start": 11,
+            "line_end": 11,
+            "title": "Secreto expuesto (generic-api-key)",
+            "why": "Hay una credencial en el código actual del repo. Cualquiera con acceso puede leerla: rótala.",
+            "fix": "Rota la clave en el proveedor, muévela a una variable de entorno y purga el historial si el repo es público.",
+            "source": "gitleaks",
+            "rule": "generic-api-key"
+          },
+          {
+            "family": 1,
+            "severity": "critical",
+            "file": "app/config.py",
+            "line_start": 14,
+            "line_end": 14,
+            "title": "Secreto expuesto (generic-api-key)",
+            "why": "Hay una credencial en el código actual del repo. Cualquiera con acceso puede leerla: rótala.",
+            "fix": "Rota la clave en el proveedor, muévela a una variable de entorno y purga el historial si el repo es público.",
+            "source": "gitleaks",
+            "rule": "generic-api-key"
+          },
+          {
+            "family": 1,
+            "severity": "critical",
+            "file": "app/legacy.cfg",
+            "line_start": 2,
+            "line_end": 3,
+            "title": "Secreto expuesto (generic-api-key)",
+            "why": "La credencial ya no está en el código actual, solo en el historial de git; sigue expuesta, rótala.",
+            "fix": "Rota la clave en el proveedor, muévela a una variable de entorno y purga el historial si el repo es público.",
+            "source": "gitleaks",
+            "rule": "history:generic-api-key"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "name": "Vulnerabilidades en código",
+        "status": "ok",
+        "reason": null,
+        "score": 21,
+        "grade": "F",
+        "findings": [
+          {
+            "family": 2,
+            "severity": "critical",
+            "file": "app/tasks.py",
+            "line_start": 14,
+            "line_end": 14,
+            "title": "S602: `subprocess` call with `shell=True` identified, security issue",
+            "why": "Patrón inseguro detectado por análisis estático que puede ser explotable.",
+            "fix": "Sustituye la construcción insegura por una alternativa segura (consultas parametrizadas, sin eval/shell).",
+            "source": "ruff",
+            "rule": "S602"
+          },
+          {
+            "family": 2,
+            "severity": "high",
+            "file": "app/cache.py",
+            "line_start": 25,
+            "line_end": 25,
+            "title": "S301: `pickle` and modules that wrap it can be unsafe when used to deserialize untrusted data, possible security issue",
+            "why": "Patrón inseguro detectado por análisis estático que puede ser explotable.",
+            "fix": "Sustituye la construcción insegura por una alternativa segura (consultas parametrizadas, sin eval/shell).",
+            "source": "ruff",
+            "rule": "S301"
+          },
+          {
+            "family": 2,
+            "severity": "high",
+            "file": "app/db.py",
+            "line_start": 57,
+            "line_end": 57,
+            "title": "S608: Possible SQL injection vector through string-based query construction",
+            "why": "Patrón inseguro detectado por análisis estático que puede ser explotable.",
+            "fix": "Sustituye la construcción insegura por una alternativa segura (consultas parametrizadas, sin eval/shell).",
+            "source": "ruff",
+            "rule": "S608"
+          },
+          {
+            "family": 2,
+            "severity": "high",
+            "file": "app/db.py",
+            "line_start": 109,
+            "line_end": 109,
+            "title": "S608: Possible SQL injection vector through string-based query construction",
+            "why": "Patrón inseguro detectado por análisis estático que puede ser explotable.",
+            "fix": "Sustituye la construcción insegura por una alternativa segura (consultas parametrizadas, sin eval/shell).",
+            "source": "ruff",
+            "rule": "S608"
+          },
+          {
+            "family": 2,
+            "severity": "high",
+            "file": "app/main.py",
+            "line_start": 9,
+            "line_end": 15,
+            "title": "CORS abierto a cualquier origen con credenciales",
+            "why": "Cualquier web puede hacer peticiones con las cookies y credenciales del usuario a tu API.",
+            "fix": "Lista solo los orígenes de tu frontend; con credenciales nunca uses comodín.",
+            "source": "semgrep",
+            "rule": "cors-fastapi-credenciales"
+          },
+          {
+            "family": 2,
+            "severity": "medium",
+            "file": "app/tasks.py",
+            "line_start": 24,
+            "line_end": 24,
+            "title": "S603: `subprocess` call: check for execution of untrusted input",
+            "why": "Patrón inseguro detectado por análisis estático que puede ser explotable.",
+            "fix": "Sustituye la construcción insegura por una alternativa segura (consultas parametrizadas, sin eval/shell).",
+            "source": "ruff",
+            "rule": "S603"
+          },
+          {
+            "family": 2,
+            "severity": "medium",
+            "file": "app/tasks.py",
+            "line_start": 25,
+            "line_end": 25,
+            "title": "S607: Starting a process with a partial executable path",
+            "why": "Patrón inseguro detectado por análisis estático que puede ser explotable.",
+            "fix": "Sustituye la construcción insegura por una alternativa segura (consultas parametrizadas, sin eval/shell).",
+            "source": "ruff",
+            "rule": "S607"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "name": "Dependencias con CVEs",
+        "status": "ok",
+        "reason": null,
+        "score": 0,
+        "grade": "F",
+        "findings": [
+          {
+            "family": 3,
+            "severity": "critical",
+            "file": "requirements.txt",
+            "line_start": null,
+            "line_end": null,
+            "title": "anyio 4.9.0: 2 vulnerabilidades conocidas",
+            "why": "anyio 4.9.0 tiene 2 avisos (CVSS máx. 9.3): CVE-2026-63374, CVE-2026-64847.",
+            "fix": "Actualiza anyio a >= 4.14.2.",
+            "source": "osv-scanner",
+            "rule": "GHSA-5p39-cfhj-2xmp,GHSA-82r6-8w77-94w6,PYSEC-2026-4024,PYSEC-2026-4025"
+          },
+          {
+            "family": 3,
+            "severity": "critical",
+            "file": "requirements.txt",
+            "line_start": 5,
+            "line_end": 5,
+            "title": "pyyaml 5.3.1: 1 vulnerabilidad conocida",
+            "why": "pyyaml 5.3.1 tiene 1 aviso (CVSS máx. 9.8): CVE-2020-14343.",
+            "fix": "Actualiza pyyaml a >= 5.4.",
+            "source": "osv-scanner",
+            "rule": "GHSA-8q59-q68h-6hv4,PYSEC-2021-142"
+          },
+          {
+            "family": 3,
+            "severity": "high",
+            "file": "requirements.txt",
+            "line_start": 7,
+            "line_end": 7,
+            "title": "jinja2 2.11.2: 5 vulnerabilidades conocidas",
+            "why": "jinja2 2.11.2 tiene 5 avisos (CVSS máx. 7.8): CVE-2020-28493, CVE-2024-22195, CVE-2024-34064.",
+            "fix": "Actualiza jinja2 a >= 3.1.6.",
+            "source": "osv-scanner",
+            "rule": "GHSA-cpwx-vrp4-4pq7,GHSA-g3rq-g295-4j3m,GHSA-h5c8-rqwp-cp95,GHSA-h75v-3vvj-5mfj,GHSA-q2x7-8rv6-6q7h,PYSEC-2021-66,PYSEC-2026-1471,PYSEC-2026-1473,PYSEC-2026-1474,PYSEC-2026-1475"
+          },
+          {
+            "family": 3,
+            "severity": "medium",
+            "file": "requirements.txt",
+            "line_start": 6,
+            "line_end": 6,
+            "title": "requests 2.25.1: 4 vulnerabilidades conocidas",
+            "why": "requests 2.25.1 tiene 4 avisos (CVSS máx. 6.1): CVE-2023-32681, CVE-2024-35195, CVE-2024-47081.",
+            "fix": "Actualiza requests a >= 2.33.0.",
+            "source": "osv-scanner",
+            "rule": "GHSA-9hjg-9r4m-mvj7,GHSA-9wx4-h78v-vm56,GHSA-gc5v-m9x4-r6x2,GHSA-j8r2-6x86-q33q,PYSEC-2023-74,PYSEC-2026-1872,PYSEC-2026-1873,PYSEC-2026-2275"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "name": "Manejo de errores",
+        "status": "ok",
+        "reason": null,
+        "score": 63,
+        "grade": "C",
+        "findings": [
+          {
+            "family": 4,
+            "severity": "high",
+            "file": "app/routes/admin.py",
+            "line_start": 44,
+            "line_end": 44,
+            "title": "Mensaje de excepción devuelto al cliente",
+            "why": "El texto de la excepción filtra rutas, consultas y detalles internos a quien llame a la API.",
+            "fix": "Devuelve un mensaje genérico y registra el detalle en el servidor.",
+            "source": "semgrep",
+            "rule": "error-expuesto-en-respuesta"
+          },
+          {
+            "family": 4,
+            "severity": "high",
+            "file": "app/routes/reports.py",
+            "line_start": 38,
+            "line_end": 38,
+            "title": "Mensaje de excepción devuelto al cliente",
+            "why": "El texto de la excepción filtra rutas, consultas y detalles internos a quien llame a la API.",
+            "fix": "Devuelve un mensaje genérico y registra el detalle en el servidor.",
+            "source": "semgrep",
+            "rule": "error-expuesto-en-respuesta"
+          },
+          {
+            "family": 4,
+            "severity": "medium",
+            "file": "app/routes/customers.py",
+            "line_start": 22,
+            "line_end": 22,
+            "title": "E722: Do not use bare `except`",
+            "why": "Captura de excepciones demasiado amplia o silenciada: oculta fallos reales.",
+            "fix": "Captura excepciones concretas y registra o propaga el error.",
+            "source": "ruff",
+            "rule": "E722"
+          },
+          {
+            "family": 4,
+            "severity": "medium",
+            "file": "app/routes/reports.py",
+            "line_start": 37,
+            "line_end": 37,
+            "title": "BLE001: Do not catch blind exception: `Exception`",
+            "why": "Captura de excepciones demasiado amplia o silenciada: oculta fallos reales.",
+            "fix": "Captura excepciones concretas y registra o propaga el error.",
+            "source": "ruff",
+            "rule": "BLE001"
+          },
+          {
+            "family": 4,
+            "severity": "medium",
+            "file": "app/services/notifier.py",
+            "line_start": 27,
+            "line_end": 28,
+            "title": "S110: `try`-`except`-`pass` detected, consider logging the exception",
+            "why": "Captura de excepciones demasiado amplia o silenciada: oculta fallos reales.",
+            "fix": "Captura excepciones concretas y registra o propaga el error.",
+            "source": "ruff",
+            "rule": "S110"
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "name": "Monolitos y duplicación",
+        "status": "ok",
+        "reason": null,
+        "score": 66,
+        "grade": "C",
+        "findings": [
+          {
+            "family": 5,
+            "severity": "high",
+            "file": "app/orders_api.py",
+            "line_start": 24,
+            "line_end": 109,
+            "title": "Rutas HTTP mezcladas con lógica de negocio y acceso a datos directo",
+            "why": "El router gestiona conexiones SQLite crudas, cálculo de totales, verificación de stock y lógica de inventario todo en el mismo archivo que las rutas, dificultando pruebas unitarias y reutilización de la lógica de negocio.",
+            "fix": "Separar en capas: un módulo de repositorio para acceso a datos (reutilizando `app/db.py`), un servicio de dominio para `_compute_total`/`_check_stock`, dejando el router solo con orquestación HTTP.",
+            "source": "llm",
+            "rule": null
+          },
+          {
+            "family": 5,
+            "severity": "high",
+            "file": "app/services/pricing.py",
+            "line_start": 22,
+            "line_end": 87,
+            "title": "Función calculate_price con complejidad ciclomática 32",
+            "why": "Demasiadas ramas en una sola función: difícil de entender, probar y modificar.",
+            "fix": "Divide la función en piezas más pequeñas con una responsabilidad cada una.",
+            "source": "lizard",
+            "rule": "complexity-ccn"
+          },
+          {
+            "family": 5,
+            "severity": "medium",
+            "file": "app/routes/customers.py",
+            "line_start": 14,
+            "line_end": 23,
+            "title": "Cálculo de negocio (loyalty_points) y acceso SQL directo en el router",
+            "why": "La función `loyalty_points` realiza una consulta SQL y aplica una regla de negocio (puntos = gasto/10) dentro del archivo de rutas, mezclando las tres capas (HTTP, negocio y datos) en un mismo módulo.",
+            "fix": "Trasladar `loyalty_points` a un servicio de dominio (p.ej. `app/services/loyalty.py`) que use `app/db.py`, y que el router solo invoque dicho servicio.",
+            "source": "llm",
+            "rule": null
+          },
+          {
+            "family": 5,
+            "severity": "medium",
+            "file": "app/routes/reports.py",
+            "line_start": 15,
+            "line_end": 23,
+            "title": "Lógica de agregación de negocio embebida en el router de reportes",
+            "why": "La función `_daily_totals` construye y ejecuta SQL de agregación directamente en el archivo de rutas, mezclando acceso a datos con la capa HTTP, en vez de delegarlo a `app/db.py` o un servicio dedicado.",
+            "fix": "Mover `_daily_totals` a `app/db.py` o a un nuevo módulo `app/services/reports.py`, dejando el router solo con validación y cacheo.",
+            "source": "llm",
+            "rule": null
+          },
+          {
+            "family": 5,
+            "severity": "low",
+            "file": "app/routes/admin.py",
+            "line_start": 57,
+            "line_end": 61,
+            "title": "Endpoint genérico 'rescale' con lógica de negocio ad-hoc sin dominio claro",
+            "why": "El endpoint manipula estructuras arbitrarias (`item['value']`) sin relación clara con el dominio de pedidos, mezclando validación, transformación y respuesta HTTP en la propia ruta sin capa de servicio.",
+            "fix": "Si es funcionalidad real, moverla a un servicio con un modelo Pydantic definido; si es código de prueba/demo, eliminarla del router de administración.",
+            "source": "llm",
+            "rule": null
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "name": "Basura de depuración",
+        "status": "ok",
+        "reason": null,
+        "score": 86,
+        "grade": "B",
+        "findings": [
+          {
+            "family": 6,
+            "severity": "low",
+            "file": "app/cli.py",
+            "line_start": 19,
+            "line_end": 19,
+            "title": "T201: `print` found",
+            "why": "Residuo de depuración o código comentado que no debería llegar a producción.",
+            "fix": "Elimina la traza o el código comentado; usa logging si hace falta.",
+            "source": "ruff",
+            "rule": "T201"
+          },
+          {
+            "family": 6,
+            "severity": "low",
+            "file": "app/cli.py",
+            "line_start": 21,
+            "line_end": 21,
+            "title": "T201: `print` found",
+            "why": "Residuo de depuración o código comentado que no debería llegar a producción.",
+            "fix": "Elimina la traza o el código comentado; usa logging si hace falta.",
+            "source": "ruff",
+            "rule": "T201"
+          },
+          {
+            "family": 6,
+            "severity": "low",
+            "file": "app/cli.py",
+            "line_start": 22,
+            "line_end": 22,
+            "title": "T201: `print` found",
+            "why": "Residuo de depuración o código comentado que no debería llegar a producción.",
+            "fix": "Elimina la traza o el código comentado; usa logging si hace falta.",
+            "source": "ruff",
+            "rule": "T201"
+          },
+          {
+            "family": 6,
+            "severity": "low",
+            "file": "app/db.py",
+            "line_start": 114,
+            "line_end": 114,
+            "title": "ERA001: Found commented-out code",
+            "why": "Residuo de depuración o código comentado que no debería llegar a producción.",
+            "fix": "Elimina la traza o el código comentado; usa logging si hace falta.",
+            "source": "ruff",
+            "rule": "ERA001"
+          },
+          {
+            "family": 6,
+            "severity": "low",
+            "file": "app/db.py",
+            "line_start": 115,
+            "line_end": 115,
+            "title": "ERA001: Found commented-out code",
+            "why": "Residuo de depuración o código comentado que no debería llegar a producción.",
+            "fix": "Elimina la traza o el código comentado; usa logging si hace falta.",
+            "source": "ruff",
+            "rule": "ERA001"
+          },
+          {
+            "family": 6,
+            "severity": "low",
+            "file": "app/db.py",
+            "line_start": 116,
+            "line_end": 116,
+            "title": "ERA001: Found commented-out code",
+            "why": "Residuo de depuración o código comentado que no debería llegar a producción.",
+            "fix": "Elimina la traza o el código comentado; usa logging si hace falta.",
+            "source": "ruff",
+            "rule": "ERA001"
+          },
+          {
+            "family": 6,
+            "severity": "low",
+            "file": "app/db.py",
+            "line_start": 117,
+            "line_end": 117,
+            "title": "ERA001: Found commented-out code",
+            "why": "Residuo de depuración o código comentado que no debería llegar a producción.",
+            "fix": "Elimina la traza o el código comentado; usa logging si hace falta.",
+            "source": "ruff",
+            "rule": "ERA001"
+          },
+          {
+            "family": 6,
+            "severity": "low",
+            "file": "app/db.py",
+            "line_start": 118,
+            "line_end": 118,
+            "title": "ERA001: Found commented-out code",
+            "why": "Residuo de depuración o código comentado que no debería llegar a producción.",
+            "fix": "Elimina la traza o el código comentado; usa logging si hace falta.",
+            "source": "ruff",
+            "rule": "ERA001"
+          },
+          {
+            "family": 6,
+            "severity": "low",
+            "file": "app/db.py",
+            "line_start": 119,
+            "line_end": 119,
+            "title": "ERA001: Found commented-out code",
+            "why": "Residuo de depuración o código comentado que no debería llegar a producción.",
+            "fix": "Elimina la traza o el código comentado; usa logging si hace falta.",
+            "source": "ruff",
+            "rule": "ERA001"
+          },
+          {
+            "family": 6,
+            "severity": "low",
+            "file": "app/routes/customers.py",
+            "line_start": 28,
+            "line_end": 28,
+            "title": "T201: `print` found",
+            "why": "Residuo de depuración o código comentado que no debería llegar a producción.",
+            "fix": "Elimina la traza o el código comentado; usa logging si hace falta.",
+            "source": "ruff",
+            "rule": "T201"
+          },
+          {
+            "family": 6,
+            "severity": "low",
+            "file": "app/services/invoice.py",
+            "line_start": 56,
+            "line_end": 56,
+            "title": "T201: `print` found",
+            "why": "Residuo de depuración o código comentado que no debería llegar a producción.",
+            "fix": "Elimina la traza o el código comentado; usa logging si hace falta.",
+            "source": "ruff",
+            "rule": "T201"
+          },
+          {
+            "family": 6,
+            "severity": "low",
+            "file": "app/services/shipping.py",
+            "line_start": 65,
+            "line_end": 65,
+            "title": "T201: `print` found",
+            "why": "Residuo de depuración o código comentado que no debería llegar a producción.",
+            "fix": "Elimina la traza o el código comentado; usa logging si hace falta.",
+            "source": "ruff",
+            "rule": "T201"
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "name": "Tests fantasma",
+        "status": "ok",
+        "reason": null,
+        "score": 0,
+        "grade": "F",
+        "findings": [
+          {
+            "family": 7,
+            "severity": "high",
+            "file": "tests/test_importer.py",
+            "line_start": 13,
+            "line_end": 13,
+            "title": "test sin asserts: test_normalize_rows_with_bad_quantity",
+            "why": "Un test sin comprobaciones pasa siempre: da falsa sensación de cobertura y no detecta regresiones.",
+            "fix": "Añade asserts sobre el resultado o el efecto observable (assert, pytest.raises).",
+            "source": "ghost_tests",
+            "rule": "ghost-none"
+          },
+          {
+            "family": 7,
+            "severity": "high",
+            "file": "tests/test_invoice.py",
+            "line_start": 12,
+            "line_end": 12,
+            "title": "test sin asserts: test_render_invoice_runs",
+            "why": "Un test sin comprobaciones pasa siempre: da falsa sensación de cobertura y no detecta regresiones.",
+            "fix": "Añade asserts sobre el resultado o el efecto observable (assert, pytest.raises).",
+            "source": "ghost_tests",
+            "rule": "ghost-none"
+          },
+          {
+            "family": 7,
+            "severity": "high",
+            "file": "tests/test_pricing.py",
+            "line_start": 53,
+            "line_end": 53,
+            "title": "assert trivial: test_discount_is_applied",
+            "why": "Un assert constante nunca falla: el test no verifica ningún comportamiento.",
+            "fix": "Sustituye el assert constante por una comprobación del resultado real.",
+            "source": "ghost_tests",
+            "rule": "ghost-trivial"
+          },
+          {
+            "family": 7,
+            "severity": "medium",
+            "file": "tests/test_orders_api.py",
+            "line_start": 6,
+            "line_end": 6,
+            "title": "test que solo comprueba mocks: test_confirmation_is_sent",
+            "why": "Comprobar solo el mock verifica la propia simulación, no el código real bajo prueba.",
+            "fix": "Comprueba el valor devuelto o el estado resultante, no solo las llamadas al mock.",
+            "source": "ghost_tests",
+            "rule": "ghost-mock"
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "name": "Huella de IA",
+        "status": "ok",
+        "reason": null,
+        "score": 83,
+        "grade": "B",
+        "findings": [
+          {
+            "family": 8,
+            "severity": "high",
+            "file": "app/services/shipping.py",
+            "line_start": 19,
+            "line_end": 44,
+            "title": "Código duplicado: normalize_address repetido en invoice.py",
+            "why": "La función `normalize_address` es idéntica a la de `app/services/invoice.py` (líneas 18-43), lo que indica copia-pega típica de generación automática sin refactorizar a un módulo común.",
+            "fix": "Extraer `normalize_address` a `app/services/address.py` (o utils) e importarla desde ambos módulos.",
+            "source": "llm",
+            "rule": null
+          },
+          {
+            "family": 8,
+            "severity": "medium",
+            "file": "app/main.py",
+            "line_start": 34,
+            "line_end": 50,
+            "title": "Docstring más largo que la función y endpoint redundante",
+            "why": "`get_status` tiene un docstring de estilo Google con Args/Returns más extenso que la lógica trivial que implementa, y coexiste con `/version` duplicando información — patrón típico de boilerplate generado por IA.",
+            "fix": "Reducir el docstring a una línea o eliminarlo, y unificar `/status` y `/version` si no aportan valor distinto.",
+            "source": "llm",
+            "rule": null
+          },
+          {
+            "family": 8,
+            "severity": "low",
+            "file": "app/routes/admin.py",
+            "line_start": 14,
+            "line_end": 28,
+            "title": "Docstring tipo tutorial para una función trivial",
+            "why": "`build_response` tiene un docstring extenso con Args/Returns para una función de tres líneas que solo arma un diccionario, añadiendo ruido sin aportar contexto útil.",
+            "fix": "Sustituir por un comentario breve o eliminarlo, dado que el nombre y tipos ya son autoexplicativos.",
+            "source": "llm",
+            "rule": null
+          }
+        ]
+      }
+    ],
+    "top": [
+      {
+        "family": 1,
+        "severity": "critical",
+        "file": "app/config.py",
+        "line_start": 11,
+        "line_end": 11,
+        "title": "Secreto expuesto (generic-api-key)",
+        "why": "Hay una credencial en el código actual del repo. Cualquiera con acceso puede leerla: rótala.",
+        "fix": "Rota la clave en el proveedor, muévela a una variable de entorno y purga el historial si el repo es público.",
+        "source": "gitleaks",
+        "rule": "generic-api-key"
+      },
+      {
+        "family": 1,
+        "severity": "critical",
+        "file": "app/config.py",
+        "line_start": 14,
+        "line_end": 14,
+        "title": "Secreto expuesto (generic-api-key)",
+        "why": "Hay una credencial en el código actual del repo. Cualquiera con acceso puede leerla: rótala.",
+        "fix": "Rota la clave en el proveedor, muévela a una variable de entorno y purga el historial si el repo es público.",
+        "source": "gitleaks",
+        "rule": "generic-api-key"
+      },
+      {
+        "family": 1,
+        "severity": "critical",
+        "file": "app/legacy.cfg",
+        "line_start": 2,
+        "line_end": 3,
+        "title": "Secreto expuesto (generic-api-key)",
+        "why": "La credencial ya no está en el código actual, solo en el historial de git; sigue expuesta, rótala.",
+        "fix": "Rota la clave en el proveedor, muévela a una variable de entorno y purga el historial si el repo es público.",
+        "source": "gitleaks",
+        "rule": "history:generic-api-key"
+      },
+      {
+        "family": 2,
+        "severity": "critical",
+        "file": "app/tasks.py",
+        "line_start": 14,
+        "line_end": 14,
+        "title": "S602: `subprocess` call with `shell=True` identified, security issue",
+        "why": "Patrón inseguro detectado por análisis estático que puede ser explotable.",
+        "fix": "Sustituye la construcción insegura por una alternativa segura (consultas parametrizadas, sin eval/shell).",
+        "source": "ruff",
+        "rule": "S602"
+      },
+      {
+        "family": 3,
+        "severity": "critical",
+        "file": "requirements.txt",
+        "line_start": null,
+        "line_end": null,
+        "title": "anyio 4.9.0: 2 vulnerabilidades conocidas",
+        "why": "anyio 4.9.0 tiene 2 avisos (CVSS máx. 9.3): CVE-2026-63374, CVE-2026-64847.",
+        "fix": "Actualiza anyio a >= 4.14.2.",
+        "source": "osv-scanner",
+        "rule": "GHSA-5p39-cfhj-2xmp,GHSA-82r6-8w77-94w6,PYSEC-2026-4024,PYSEC-2026-4025"
+      },
+      {
+        "family": 3,
+        "severity": "critical",
+        "file": "requirements.txt",
+        "line_start": 5,
+        "line_end": 5,
+        "title": "pyyaml 5.3.1: 1 vulnerabilidad conocida",
+        "why": "pyyaml 5.3.1 tiene 1 aviso (CVSS máx. 9.8): CVE-2020-14343.",
+        "fix": "Actualiza pyyaml a >= 5.4.",
+        "source": "osv-scanner",
+        "rule": "GHSA-8q59-q68h-6hv4,PYSEC-2021-142"
+      },
+      {
+        "family": 2,
+        "severity": "high",
+        "file": "app/cache.py",
+        "line_start": 25,
+        "line_end": 25,
+        "title": "S301: `pickle` and modules that wrap it can be unsafe when used to deserialize untrusted data, possible security issue",
+        "why": "Patrón inseguro detectado por análisis estático que puede ser explotable.",
+        "fix": "Sustituye la construcción insegura por una alternativa segura (consultas parametrizadas, sin eval/shell).",
+        "source": "ruff",
+        "rule": "S301"
+      },
+      {
+        "family": 2,
+        "severity": "high",
+        "file": "app/db.py",
+        "line_start": 57,
+        "line_end": 57,
+        "title": "S608: Possible SQL injection vector through string-based query construction",
+        "why": "Patrón inseguro detectado por análisis estático que puede ser explotable.",
+        "fix": "Sustituye la construcción insegura por una alternativa segura (consultas parametrizadas, sin eval/shell).",
+        "source": "ruff",
+        "rule": "S608"
+      },
+      {
+        "family": 2,
+        "severity": "high",
+        "file": "app/db.py",
+        "line_start": 109,
+        "line_end": 109,
+        "title": "S608: Possible SQL injection vector through string-based query construction",
+        "why": "Patrón inseguro detectado por análisis estático que puede ser explotable.",
+        "fix": "Sustituye la construcción insegura por una alternativa segura (consultas parametrizadas, sin eval/shell).",
+        "source": "ruff",
+        "rule": "S608"
+      },
+      {
+        "family": 2,
+        "severity": "high",
+        "file": "app/main.py",
+        "line_start": 9,
+        "line_end": 15,
+        "title": "CORS abierto a cualquier origen con credenciales",
+        "why": "Cualquier web puede hacer peticiones con las cookies y credenciales del usuario a tu API.",
+        "fix": "Lista solo los orígenes de tu frontend; con credenciales nunca uses comodín.",
+        "source": "semgrep",
+        "rule": "cors-fastapi-credenciales"
+      }
+    ],
+    "not_analyzed": [],
+    "executive_summary": "El repositorio OrderDesk mezcla código razonablemente estructurado (modelos Pydantic, separación en routers) con varios problemas serios: una inyección SQL por concatenación directa en `db.py`, secretos de API hardcodeados en `config.py`, y múltiples bloques `except` amplios que silencian errores críticos (notificaciones, búsquedas de clientes, reportes). Se observan huellas claras de código generado automáticamente: funciones `normalize_address` duplicadas letra por letra entre `shipping.py` e `invoice.py`, prints de depuración olvidados, docstrings desproporcionados para funciones triviales y una configuración CORS insegura de tutorial. A nivel de diseño, varios routers (`orders_api.py`, `reports.py`, `customers.py`) mezclan lógica HTTP, reglas de negocio y acceso directo a SQLite, lo que dificulta el mantenimiento y las pruebas. Se recomienda priorizar la corrección de la inyección SQL y la exposición de secretos, seguido de una refactorización para separar capas y eliminar la duplicación de código.",
+    "markdown": "# Informe de deuda técnica: seed/seed-py\n\n**Score: 34/100 (F)**\n\n_24 archivos analizados, 1.3 KLOC._\n\n> **Puerta de seguridad aplicada:** hay hallazgos críticos en secretos, vulnerabilidades o dependencias, así que el score queda limitado a 40.\n\n## Resumen ejecutivo\n\n**Resumen:** El repositorio OrderDesk mezcla código razonablemente estructurado \\(modelos Pydantic, separación en routers\\) con varios problemas serios: una inyección SQL por concatenación directa en \\`db.py\\`, secretos de API hardcodeados en \\`config.py\\`, y múltiples bloques \\`except\\` amplios que silencian errores críticos \\(notificaciones, búsquedas de clientes, reportes\\). Se observan huellas claras de código generado automáticamente: funciones \\`normalize\\_address\\` duplicadas letra por letra entre \\`shipping.py\\` e \\`invoice.py\\`, prints de depuración olvidados, docstrings desproporcionados para funciones triviales y una configuración CORS insegura de tutorial. A nivel de diseño, varios routers \\(\\`orders\\_api.py\\`, \\`reports.py\\`, \\`customers.py\\`\\) mezclan lógica HTTP, reglas de negocio y acceso directo a SQLite, lo que dificulta el mantenimiento y las pruebas. Se recomienda priorizar la corrección de la inyección SQL y la exposición de secretos, seguido de una refactorización para separar capas y eliminar la duplicación de código.\n\n## Qué tocar primero\n\n- **CRITICAL** [Secretos] `app/config.py:11` — Secreto expuesto \\(generic-api-key\\)\n  - Por qué: Hay una credencial en el código actual del repo. Cualquiera con acceso puede leerla: rótala.\n  - Cómo arreglarlo: Rota la clave en el proveedor, muévela a una variable de entorno y purga el historial si el repo es público.\n- **CRITICAL** [Secretos] `app/config.py:14` — Secreto expuesto \\(generic-api-key\\)\n  - Por qué: Hay una credencial en el código actual del repo. Cualquiera con acceso puede leerla: rótala.\n  - Cómo arreglarlo: Rota la clave en el proveedor, muévela a una variable de entorno y purga el historial si el repo es público.\n- **CRITICAL** [Secretos] `app/legacy.cfg:2` — Secreto expuesto \\(generic-api-key\\)\n  - Por qué: La credencial ya no está en el código actual, solo en el historial de git; sigue expuesta, rótala.\n  - Cómo arreglarlo: Rota la clave en el proveedor, muévela a una variable de entorno y purga el historial si el repo es público.\n- **CRITICAL** [Vulnerabilidades en código] `app/tasks.py:14` — S602: \\`subprocess\\` call with \\`shell=True\\` identified, security issue\n  - Por qué: Patrón inseguro detectado por análisis estático que puede ser explotable.\n  - Cómo arreglarlo: Sustituye la construcción insegura por una alternativa segura \\(consultas parametrizadas, sin eval/shell\\).\n- **CRITICAL** [Dependencias con CVEs] `requirements.txt` — anyio 4.9.0: 2 vulnerabilidades conocidas\n  - Por qué: anyio 4.9.0 tiene 2 avisos \\(CVSS máx. 9.3\\): CVE-2026-63374, CVE-2026-64847.\n  - Cómo arreglarlo: Actualiza anyio a &gt;= 4.14.2.\n- **CRITICAL** [Dependencias con CVEs] `requirements.txt:5` — pyyaml 5.3.1: 1 vulnerabilidad conocida\n  - Por qué: pyyaml 5.3.1 tiene 1 aviso \\(CVSS máx. 9.8\\): CVE-2020-14343.\n  - Cómo arreglarlo: Actualiza pyyaml a &gt;= 5.4.\n- **HIGH** [Vulnerabilidades en código] `app/cache.py:25` — S301: \\`pickle\\` and modules that wrap it can be unsafe when used to deserialize untrusted data, possible security issue\n  - Por qué: Patrón inseguro detectado por análisis estático que puede ser explotable.\n  - Cómo arreglarlo: Sustituye la construcción insegura por una alternativa segura \\(consultas parametrizadas, sin eval/shell\\).\n- **HIGH** [Vulnerabilidades en código] `app/db.py:57` — S608: Possible SQL injection vector through string-based query construction\n  - Por qué: Patrón inseguro detectado por análisis estático que puede ser explotable.\n  - Cómo arreglarlo: Sustituye la construcción insegura por una alternativa segura \\(consultas parametrizadas, sin eval/shell\\).\n- **HIGH** [Vulnerabilidades en código] `app/db.py:109` — S608: Possible SQL injection vector through string-based query construction\n  - Por qué: Patrón inseguro detectado por análisis estático que puede ser explotable.\n  - Cómo arreglarlo: Sustituye la construcción insegura por una alternativa segura \\(consultas parametrizadas, sin eval/shell\\).\n- **HIGH** [Vulnerabilidades en código] `app/main.py:9` — CORS abierto a cualquier origen con credenciales\n  - Por qué: Cualquier web puede hacer peticiones con las cookies y credenciales del usuario a tu API.\n  - Cómo arreglarlo: Lista solo los orígenes de tu frontend; con credenciales nunca uses comodín.\n\n## 1. Secretos — 0/100 (F)\n\n- **CRITICAL** `app/config.py:11` — Secreto expuesto \\(generic-api-key\\)\n  - Por qué: Hay una credencial en el código actual del repo. Cualquiera con acceso puede leerla: rótala.\n  - Cómo arreglarlo: Rota la clave en el proveedor, muévela a una variable de entorno y purga el historial si el repo es público.\n- **CRITICAL** `app/config.py:14` — Secreto expuesto \\(generic-api-key\\)\n  - Por qué: Hay una credencial en el código actual del repo. Cualquiera con acceso puede leerla: rótala.\n  - Cómo arreglarlo: Rota la clave en el proveedor, muévela a una variable de entorno y purga el historial si el repo es público.\n- **CRITICAL** `app/legacy.cfg:2` — Secreto expuesto \\(generic-api-key\\)\n  - Por qué: La credencial ya no está en el código actual, solo en el historial de git; sigue expuesta, rótala.\n  - Cómo arreglarlo: Rota la clave en el proveedor, muévela a una variable de entorno y purga el historial si el repo es público.\n\n## 2. Vulnerabilidades en código — 21/100 (F)\n\n- **CRITICAL** `app/tasks.py:14` — S602: \\`subprocess\\` call with \\`shell=True\\` identified, security issue\n  - Por qué: Patrón inseguro detectado por análisis estático que puede ser explotable.\n  - Cómo arreglarlo: Sustituye la construcción insegura por una alternativa segura \\(consultas parametrizadas, sin eval/shell\\).\n- **HIGH** `app/cache.py:25` — S301: \\`pickle\\` and modules that wrap it can be unsafe when used to deserialize untrusted data, possible security issue\n  - Por qué: Patrón inseguro detectado por análisis estático que puede ser explotable.\n  - Cómo arreglarlo: Sustituye la construcción insegura por una alternativa segura \\(consultas parametrizadas, sin eval/shell\\).\n- **HIGH** `app/db.py:57` — S608: Possible SQL injection vector through string-based query construction\n  - Por qué: Patrón inseguro detectado por análisis estático que puede ser explotable.\n  - Cómo arreglarlo: Sustituye la construcción insegura por una alternativa segura \\(consultas parametrizadas, sin eval/shell\\).\n- **HIGH** `app/db.py:109` — S608: Possible SQL injection vector through string-based query construction\n  - Por qué: Patrón inseguro detectado por análisis estático que puede ser explotable.\n  - Cómo arreglarlo: Sustituye la construcción insegura por una alternativa segura \\(consultas parametrizadas, sin eval/shell\\).\n- **HIGH** `app/main.py:9` — CORS abierto a cualquier origen con credenciales\n  - Por qué: Cualquier web puede hacer peticiones con las cookies y credenciales del usuario a tu API.\n  - Cómo arreglarlo: Lista solo los orígenes de tu frontend; con credenciales nunca uses comodín.\n- **MEDIUM** `app/tasks.py:24` — S603: \\`subprocess\\` call: check for execution of untrusted input\n  - Por qué: Patrón inseguro detectado por análisis estático que puede ser explotable.\n  - Cómo arreglarlo: Sustituye la construcción insegura por una alternativa segura \\(consultas parametrizadas, sin eval/shell\\).\n- **MEDIUM** `app/tasks.py:25` — S607: Starting a process with a partial executable path\n  - Por qué: Patrón inseguro detectado por análisis estático que puede ser explotable.\n  - Cómo arreglarlo: Sustituye la construcción insegura por una alternativa segura \\(consultas parametrizadas, sin eval/shell\\).\n\n## 3. Dependencias con CVEs — 0/100 (F)\n\n- **CRITICAL** `requirements.txt` — anyio 4.9.0: 2 vulnerabilidades conocidas\n  - Por qué: anyio 4.9.0 tiene 2 avisos \\(CVSS máx. 9.3\\): CVE-2026-63374, CVE-2026-64847.\n  - Cómo arreglarlo: Actualiza anyio a &gt;= 4.14.2.\n- **CRITICAL** `requirements.txt:5` — pyyaml 5.3.1: 1 vulnerabilidad conocida\n  - Por qué: pyyaml 5.3.1 tiene 1 aviso \\(CVSS máx. 9.8\\): CVE-2020-14343.\n  - Cómo arreglarlo: Actualiza pyyaml a &gt;= 5.4.\n- **HIGH** `requirements.txt:7` — jinja2 2.11.2: 5 vulnerabilidades conocidas\n  - Por qué: jinja2 2.11.2 tiene 5 avisos \\(CVSS máx. 7.8\\): CVE-2020-28493, CVE-2024-22195, CVE-2024-34064.\n  - Cómo arreglarlo: Actualiza jinja2 a &gt;= 3.1.6.\n- **MEDIUM** `requirements.txt:6` — requests 2.25.1: 4 vulnerabilidades conocidas\n  - Por qué: requests 2.25.1 tiene 4 avisos \\(CVSS máx. 6.1\\): CVE-2023-32681, CVE-2024-35195, CVE-2024-47081.\n  - Cómo arreglarlo: Actualiza requests a &gt;= 2.33.0.\n\n## 4. Manejo de errores — 63/100 (C)\n\n- **HIGH** `app/routes/admin.py:44` — Mensaje de excepción devuelto al cliente\n  - Por qué: El texto de la excepción filtra rutas, consultas y detalles internos a quien llame a la API.\n  - Cómo arreglarlo: Devuelve un mensaje genérico y registra el detalle en el servidor.\n- **HIGH** `app/routes/reports.py:38` — Mensaje de excepción devuelto al cliente\n  - Por qué: El texto de la excepción filtra rutas, consultas y detalles internos a quien llame a la API.\n  - Cómo arreglarlo: Devuelve un mensaje genérico y registra el detalle en el servidor.\n- **MEDIUM** `app/routes/customers.py:22` — E722: Do not use bare \\`except\\`\n  - Por qué: Captura de excepciones demasiado amplia o silenciada: oculta fallos reales.\n  - Cómo arreglarlo: Captura excepciones concretas y registra o propaga el error.\n- **MEDIUM** `app/routes/reports.py:37` — BLE001: Do not catch blind exception: \\`Exception\\`\n  - Por qué: Captura de excepciones demasiado amplia o silenciada: oculta fallos reales.\n  - Cómo arreglarlo: Captura excepciones concretas y registra o propaga el error.\n- **MEDIUM** `app/services/notifier.py:27` — S110: \\`try\\`-\\`except\\`-\\`pass\\` detected, consider logging the exception\n  - Por qué: Captura de excepciones demasiado amplia o silenciada: oculta fallos reales.\n  - Cómo arreglarlo: Captura excepciones concretas y registra o propaga el error.\n\n## 5. Monolitos y duplicación — 66/100 (C)\n\n- **HIGH** `app/orders_api.py:24` — Rutas HTTP mezcladas con lógica de negocio y acceso a datos directo\n  - Por qué: El router gestiona conexiones SQLite crudas, cálculo de totales, verificación de stock y lógica de inventario todo en el mismo archivo que las rutas, dificultando pruebas unitarias y reutilización de la lógica de negocio.\n  - Cómo arreglarlo: Separar en capas: un módulo de repositorio para acceso a datos \\(reutilizando \\`app/db.py\\`\\), un servicio de dominio para \\`\\_compute\\_total\\`/\\`\\_check\\_stock\\`, dejando el router solo con orquestación HTTP.\n- **HIGH** `app/services/pricing.py:22` — Función calculate\\_price con complejidad ciclomática 32\n  - Por qué: Demasiadas ramas en una sola función: difícil de entender, probar y modificar.\n  - Cómo arreglarlo: Divide la función en piezas más pequeñas con una responsabilidad cada una.\n- **MEDIUM** `app/routes/customers.py:14` — Cálculo de negocio \\(loyalty\\_points\\) y acceso SQL directo en el router\n  - Por qué: La función \\`loyalty\\_points\\` realiza una consulta SQL y aplica una regla de negocio \\(puntos = gasto/10\\) dentro del archivo de rutas, mezclando las tres capas \\(HTTP, negocio y datos\\) en un mismo módulo.\n  - Cómo arreglarlo: Trasladar \\`loyalty\\_points\\` a un servicio de dominio \\(p.ej. \\`app/services/loyalty.py\\`\\) que use \\`app/db.py\\`, y que el router solo invoque dicho servicio.\n- **MEDIUM** `app/routes/reports.py:15` — Lógica de agregación de negocio embebida en el router de reportes\n  - Por qué: La función \\`\\_daily\\_totals\\` construye y ejecuta SQL de agregación directamente en el archivo de rutas, mezclando acceso a datos con la capa HTTP, en vez de delegarlo a \\`app/db.py\\` o un servicio dedicado.\n  - Cómo arreglarlo: Mover \\`\\_daily\\_totals\\` a \\`app/db.py\\` o a un nuevo módulo \\`app/services/reports.py\\`, dejando el router solo con validación y cacheo.\n- **LOW** `app/routes/admin.py:57` — Endpoint genérico 'rescale' con lógica de negocio ad-hoc sin dominio claro\n  - Por qué: El endpoint manipula estructuras arbitrarias \\(\\`item\\['value'\\]\\`\\) sin relación clara con el dominio de pedidos, mezclando validación, transformación y respuesta HTTP en la propia ruta sin capa de servicio.\n  - Cómo arreglarlo: Si es funcionalidad real, moverla a un servicio con un modelo Pydantic definido; si es código de prueba/demo, eliminarla del router de administración.\n\n## 6. Basura de depuración — 86/100 (B)\n\n- **LOW** `app/cli.py:19` — T201: \\`print\\` found\n  - Por qué: Residuo de depuración o código comentado que no debería llegar a producción.\n  - Cómo arreglarlo: Elimina la traza o el código comentado; usa logging si hace falta.\n- **LOW** `app/cli.py:21` — T201: \\`print\\` found\n  - Por qué: Residuo de depuración o código comentado que no debería llegar a producción.\n  - Cómo arreglarlo: Elimina la traza o el código comentado; usa logging si hace falta.\n- **LOW** `app/cli.py:22` — T201: \\`print\\` found\n  - Por qué: Residuo de depuración o código comentado que no debería llegar a producción.\n  - Cómo arreglarlo: Elimina la traza o el código comentado; usa logging si hace falta.\n- **LOW** `app/db.py:114` — ERA001: Found commented-out code\n  - Por qué: Residuo de depuración o código comentado que no debería llegar a producción.\n  - Cómo arreglarlo: Elimina la traza o el código comentado; usa logging si hace falta.\n- **LOW** `app/db.py:115` — ERA001: Found commented-out code\n  - Por qué: Residuo de depuración o código comentado que no debería llegar a producción.\n  - Cómo arreglarlo: Elimina la traza o el código comentado; usa logging si hace falta.\n- **LOW** `app/db.py:116` — ERA001: Found commented-out code\n  - Por qué: Residuo de depuración o código comentado que no debería llegar a producción.\n  - Cómo arreglarlo: Elimina la traza o el código comentado; usa logging si hace falta.\n- **LOW** `app/db.py:117` — ERA001: Found commented-out code\n  - Por qué: Residuo de depuración o código comentado que no debería llegar a producción.\n  - Cómo arreglarlo: Elimina la traza o el código comentado; usa logging si hace falta.\n- **LOW** `app/db.py:118` — ERA001: Found commented-out code\n  - Por qué: Residuo de depuración o código comentado que no debería llegar a producción.\n  - Cómo arreglarlo: Elimina la traza o el código comentado; usa logging si hace falta.\n- **LOW** `app/db.py:119` — ERA001: Found commented-out code\n  - Por qué: Residuo de depuración o código comentado que no debería llegar a producción.\n  - Cómo arreglarlo: Elimina la traza o el código comentado; usa logging si hace falta.\n- **LOW** `app/routes/customers.py:28` — T201: \\`print\\` found\n  - Por qué: Residuo de depuración o código comentado que no debería llegar a producción.\n  - Cómo arreglarlo: Elimina la traza o el código comentado; usa logging si hace falta.\n- **LOW** `app/services/invoice.py:56` — T201: \\`print\\` found\n  - Por qué: Residuo de depuración o código comentado que no debería llegar a producción.\n  - Cómo arreglarlo: Elimina la traza o el código comentado; usa logging si hace falta.\n- **LOW** `app/services/shipping.py:65` — T201: \\`print\\` found\n  - Por qué: Residuo de depuración o código comentado que no debería llegar a producción.\n  - Cómo arreglarlo: Elimina la traza o el código comentado; usa logging si hace falta.\n\n## 7. Tests fantasma — 0/100 (F)\n\n- **HIGH** `tests/test_importer.py:13` — test sin asserts: test\\_normalize\\_rows\\_with\\_bad\\_quantity\n  - Por qué: Un test sin comprobaciones pasa siempre: da falsa sensación de cobertura y no detecta regresiones.\n  - Cómo arreglarlo: Añade asserts sobre el resultado o el efecto observable \\(assert, pytest.raises\\).\n- **HIGH** `tests/test_invoice.py:12` — test sin asserts: test\\_render\\_invoice\\_runs\n  - Por qué: Un test sin comprobaciones pasa siempre: da falsa sensación de cobertura y no detecta regresiones.\n  - Cómo arreglarlo: Añade asserts sobre el resultado o el efecto observable \\(assert, pytest.raises\\).\n- **HIGH** `tests/test_pricing.py:53` — assert trivial: test\\_discount\\_is\\_applied\n  - Por qué: Un assert constante nunca falla: el test no verifica ningún comportamiento.\n  - Cómo arreglarlo: Sustituye el assert constante por una comprobación del resultado real.\n- **MEDIUM** `tests/test_orders_api.py:6` — test que solo comprueba mocks: test\\_confirmation\\_is\\_sent\n  - Por qué: Comprobar solo el mock verifica la propia simulación, no el código real bajo prueba.\n  - Cómo arreglarlo: Comprueba el valor devuelto o el estado resultante, no solo las llamadas al mock.\n\n## 8. Huella de IA — 83/100 (B)\n\n- **HIGH** `app/services/shipping.py:19` — Código duplicado: normalize\\_address repetido en invoice.py\n  - Por qué: La función \\`normalize\\_address\\` es idéntica a la de \\`app/services/invoice.py\\` \\(líneas 18-43\\), lo que indica copia-pega típica de generación automática sin refactorizar a un módulo común.\n  - Cómo arreglarlo: Extraer \\`normalize\\_address\\` a \\`app/services/address.py\\` \\(o utils\\) e importarla desde ambos módulos.\n- **MEDIUM** `app/main.py:34` — Docstring más largo que la función y endpoint redundante\n  - Por qué: \\`get\\_status\\` tiene un docstring de estilo Google con Args/Returns más extenso que la lógica trivial que implementa, y coexiste con \\`/version\\` duplicando información — patrón típico de boilerplate generado por IA.\n  - Cómo arreglarlo: Reducir el docstring a una línea o eliminarlo, y unificar \\`/status\\` y \\`/version\\` si no aportan valor distinto.\n- **LOW** `app/routes/admin.py:14` — Docstring tipo tutorial para una función trivial\n  - Por qué: \\`build\\_response\\` tiene un docstring extenso con Args/Returns para una función de tres líneas que solo arma un diccionario, añadiendo ruido sin aportar contexto útil.\n  - Cómo arreglarlo: Sustituir por un comentario breve o eliminarlo, dado que el nombre y tipos ya son autoexplicativos.\n"
+  },
+  "cost_usd": 0.080432,
+  "error": null
+}
