@@ -7,7 +7,7 @@ families. Every finding cites `file:line`.
 
 The report itself is written in Spanish.
 
-**Portfolio:** [landerworks.com](https://landerworks.com/)
+**Portfolio:** [Technical Debt Analyzer case study](https://landerworks.com/proyectos/technical-debt/)
 
 ---
 
