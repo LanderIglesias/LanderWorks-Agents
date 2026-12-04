@@ -1,0 +1,77 @@
+import fetch from "node-fetch";
+
+const MAIL_URL = process.env.MAIL_URL ?? "https://mail.storefront.example/send";
+
+const STATUS_LABELS: Record<string, string> = {
+  new: "Received",
+  paid: "Payment confirmed",
+  shipped: "On its way",
+  cancelled: "Cancelled",
+};
+
+interface OrderView {
+  id: number;
+  status: string;
+  total: number;
+  lines: { sku: string; quantity: number }[];
+}
+
+export async function sendConfirmation(order: OrderView, customer: { name: string; email: string }) {
+  const body = JSON.stringify({
+    to: customer.email,
+    subject: `Order ${order.id}: ${STATUS_LABELS[order.status] ?? order.status}`,
+    text: `Hello ${customer.name}, your order ${order.id} is now ${order.status}.`,
+  });
+  try {
+    await fetch(MAIL_URL, { method: "POST", body, headers: { "content-type": "application/json" } });
+  } catch (err) {}
+}
+
+export function trackShipment(trackingUrl: string): void {
+  fetch(trackingUrl).catch(() => {});
+}
+
+export function renderPackingSlip(order: OrderView, customer: { name: string; email: string }, address: string[]) {
+  const out: string[] = [];
+  out.push("PACKING SLIP");
+  out.push("============");
+  out.push(`Order:      ${order.id}`);
+  out.push(`Customer:   ${customer.name}`);
+  out.push(`Email:      ${customer.email}`);
+  out.push(`Status:     ${STATUS_LABELS[order.status] ?? order.status}`);
+  out.push("");
+  out.push("Ship to");
+  out.push("-------");
+  for (const line of address) {
+    out.push(line);
+  }
+  out.push("");
+  out.push("Items");
+  out.push("-----");
+  for (const line of order.lines) {
+    out.push(`${line.sku.padEnd(14)}${String(line.quantity).padStart(5)}`);
+  }
+  out.push("");
+  out.push(`Total items: ${order.lines.reduce((sum, l) => sum + l.quantity, 0)}`);
+  out.push(`Order total: ${order.total.toFixed(2)}`);
+  out.push("");
+  out.push("Handle with care.");
+  out.push("Return address: Storefront, Calle Mayor 12, 28013 Madrid");
+  out.push("Questions: orders@storefront.example");
+  out.push("");
+  out.push("Thank you for your order.");
+  return out.join("\n");
+}
+
+type Handler = (order: OrderView) => string;
+
+const EVENT_HANDLERS: Record<string, Handler> = {
+  paid: (order) => `payment received for ${order.id}`,
+  shipped: (order) => `${order.id} shipped`,
+  cancelled: (order) => `${order.id} cancelled`,
+};
+
+export function describeEvent(event: string, order: OrderView): string {
+  const handler = EVENT_HANDLERS[event];
+  return handler ? handler(order) : `${event}: ${order.id}`;
+}

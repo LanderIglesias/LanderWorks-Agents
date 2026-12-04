@@ -1,0 +1,11 @@
+{
+  "runs": 5,
+  "repos": 2,
+  "analyses": 10,
+  "freeze_commit": "6ab15e38fe1f3dd376a8d7589b5113134fedf697",
+  "analyzer_commit": "fbc7f8bc95c33289886a8785a1eda59b5b7f6de2",
+  "seed_heads": {
+    "seed-py": "8e94952c51b3d507b2b59cc82c08a613573f7e35",
+    "seed-ts": "2fa7fa6073aabb17685ea6f26b2edcba3bc36e5c"
+  }
+}

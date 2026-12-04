@@ -1,0 +1,55 @@
+import pytest
+
+from app.services.pricing import calculate_price, line_subtotal, order_subtotal, round_money, tax_for
+
+
+def make_order(**overrides):
+    order = {
+        "lines": [{"sku": "A-1", "quantity": 10, "unit_price": 25.0}],
+        "promo_code": None,
+        "express": False,
+    }
+    order.update(overrides)
+    return order
+
+
+def make_customer(**overrides):
+    customer = {"tier": "standard", "country": "ES"}
+    customer.update(overrides)
+    return customer
+
+
+@pytest.mark.parametrize(
+    "quantity, unit_price, expected",
+    [(1, 9.99, 9.99), (3, 2.5, 7.5), (12, 0.1, 1.2)],
+)
+def test_line_subtotal(quantity, unit_price, expected):
+    assert line_subtotal({"quantity": quantity, "unit_price": unit_price}) == expected
+
+
+def test_order_subtotal_adds_every_line():
+    lines = [
+        {"sku": "A-1", "quantity": 2, "unit_price": 10.0},
+        {"sku": "B-2", "quantity": 1, "unit_price": 5.5},
+    ]
+    assert order_subtotal(lines) == 25.5
+
+
+def test_gold_customers_get_a_better_price():
+    gold = calculate_price(make_order(), make_customer(tier="gold"))
+    standard = calculate_price(make_order(), make_customer())
+    assert gold < standard
+
+
+def test_tax_by_country():
+    assert tax_for("ES") == 0.21
+    assert tax_for("XX") == 0.0
+
+
+def test_rounding_uses_two_decimals():
+    assert round_money(2.675) == 2.68
+
+
+def test_discount_is_applied():
+    price = calculate_price(make_order(promo_code="WELCOME10"), make_customer())
+    assert True

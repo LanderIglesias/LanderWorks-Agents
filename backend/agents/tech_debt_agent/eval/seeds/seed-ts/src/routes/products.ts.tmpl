@@ -1,0 +1,29 @@
+import { Router } from "express";
+import { productsByCategory, searchProducts } from "../db";
+import { decodeCursor, encodeCursor } from "../services/util";
+
+export const products = Router();
+
+products.get("/", async (req, res) => {
+  const category = String(req.query.category ?? "");
+  if (!category) {
+    res.status(400).json({ error: "category is required" });
+    return;
+  }
+  const rows = await productsByCategory(category, Number(req.query.limit) || 50);
+  res.json(rows);
+});
+
+products.get("/search", async (req, res) => {
+  const term = String(req.query.q ?? "");
+  console.log("product search", term);
+  const rows = await searchProducts(term);
+  res.json(rows);
+});
+
+products.get("/page", async (req, res) => {
+  const after = req.query.cursor ? decodeCursor(String(req.query.cursor)) : 0;
+  const rows = await productsByCategory("all", 25);
+  const next = rows.length === 25 ? encodeCursor(Number(rows[rows.length - 1].id)) : null;
+  res.json({ after, items: rows, next });
+});

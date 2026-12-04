@@ -1,0 +1,22 @@
+# OrderDesk
+
+Small order desk service for a wholesale team: customers, orders, invoices and
+shipping labels behind a FastAPI app with a SQLite database.
+
+## Run
+
+```
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+```
+
+The database file is created on first start. Set `ORDERDESK_DB` to change its
+location and `ORDERDESK_OVERRIDES` to point at a YAML file with settings.
+
+## Layout
+
+- `app/orders_api.py` order endpoints
+- `app/routes/` customer, report and admin endpoints
+- `app/services/` pricing, invoices, shipping, notifications and the CSV importer
+- `app/cli.py` command line summary of open orders
+- `tests/` pytest suite

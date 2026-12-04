@@ -1,0 +1,38 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { computePrice, roundMoney, subtotalOf, taxFor } from "../src/services/pricing";
+
+const order = { lines: [{ sku: "A-1", quantity: 10, unitPrice: 25 }] };
+
+test("subtotal adds every line", () => {
+  const lines = [
+    { sku: "A-1", quantity: 2, unitPrice: 10 },
+    { sku: "B-2", quantity: 1, unitPrice: 5.5 },
+  ];
+  assert.equal(subtotalOf(lines), 25.5);
+});
+
+test("gold customers get a better price", () => {
+  const gold = computePrice(order, { tier: "gold", country: "ES" });
+  const standard = computePrice(order, { tier: "standard", country: "ES" });
+  assert.ok(gold < standard);
+});
+
+for (const [country, rate] of [
+  ["ES", 0.21],
+  ["PT", 0.23],
+  ["XX", 0],
+] as const) {
+  test(`tax for ${country}`, () => {
+    assert.equal(taxFor(country), rate);
+  });
+}
+
+test("rounding keeps two decimals", () => {
+  assert.equal(roundMoney(2.675), 2.68);
+});
+
+test("promo codes lower the price", () => {
+  const price = computePrice({ ...order, promoCode: "WELCOME10" }, { tier: "standard", country: "ES" });
+  assert.ok(true);
+});

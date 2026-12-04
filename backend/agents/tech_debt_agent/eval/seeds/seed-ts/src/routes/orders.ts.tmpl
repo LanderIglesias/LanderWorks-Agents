@@ -1,0 +1,132 @@
+import { Router } from "express";
+import { Pool } from "pg";
+import { TAX_RATES } from "../config";
+
+export const orders = Router();
+
+const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+
+const FREE_SHIPPING_FROM = 150;
+const STOCK_HOLD_MINUTES = 30;
+
+interface OrderLineInput {
+  sku: string;
+  quantity: number;
+  unitPrice: number;
+}
+
+function computeTotal(lines: OrderLineInput[], country: string, express: boolean): number {
+  let subtotal = 0;
+  for (const line of lines) {
+    subtotal += line.quantity * line.unitPrice;
+  }
+  let shipping = 0;
+  if (express) {
+    shipping = 14.5;
+  } else if (subtotal < FREE_SHIPPING_FROM) {
+    shipping = 6.9;
+  }
+  const tax = TAX_RATES[country] ?? 0;
+  return Math.round((subtotal + shipping) * (1 + tax) * 100) / 100;
+}
+
+async function missingStock(lines: OrderLineInput[]): Promise<string[]> {
+  const missing: string[] = [];
+  for (const line of lines) {
+    const res = await pool.query("SELECT on_hand FROM stock WHERE sku = $1", [line.sku]);
+    const available = res.rows[0]?.on_hand ?? 0;
+    if (available < line.quantity) {
+      missing.push(`${line.sku}: ${available} available, ${line.quantity} requested`);
+    }
+  }
+  return missing;
+}
+
+function confirmationText(orderId: number, name: string, total: number): string {
+  const stamp = new Date().toISOString().slice(0, 16).replace("T", " ");
+  return `Hello ${name},\n\nWe received your order #${orderId} on ${stamp}.\nAmount due: ${total.toFixed(2)} EUR.\n`;
+}
+
+orders.get("/", async (req, res) => {
+  const status = req.query.status ? String(req.query.status) : null;
+  const limit = Number(req.query.limit) || 50;
+  const res2 = status
+    ? await pool.query(
+        "SELECT id, customer_id, status, total FROM orders WHERE status = $1 ORDER BY id DESC LIMIT $2",
+        [status, limit],
+      )
+    : await pool.query("SELECT id, customer_id, status, total FROM orders ORDER BY id DESC LIMIT $1", [limit]);
+  res.json(res2.rows);
+});
+
+orders.post("/", async (req, res) => {
+  const { customerId, lines, express = false } = req.body as {
+    customerId: number;
+    lines: OrderLineInput[];
+    express?: boolean;
+  };
+  const customer = await pool.query("SELECT id, name, country FROM customers WHERE id = $1", [customerId]);
+  if (customer.rows.length === 0) {
+    res.status(404).json({ error: "Unknown customer" });
+    return;
+  }
+  const missing = await missingStock(lines);
+  if (missing.length > 0) {
+    res.status(409).json({ outOfStock: missing });
+    return;
+  }
+  const total = computeTotal(lines, customer.rows[0].country, express);
+  const client = await pool.connect();
+  try {
+    await client.query("BEGIN");
+    const created = await client.query(
+      "INSERT INTO orders (customer_id, total) VALUES ($1, $2) RETURNING id",
+      [customerId, total],
+    );
+    const orderId = created.rows[0].id;
+    for (const line of lines) {
+      await client.query(
+        "INSERT INTO order_lines (order_id, sku, quantity, unit_price) VALUES ($1, $2, $3, $4)",
+        [orderId, line.sku, line.quantity, line.unitPrice],
+      );
+      await client.query("UPDATE stock SET on_hand = on_hand - $1 WHERE sku = $2", [line.quantity, line.sku]);
+    }
+    await client.query("COMMIT");
+    res.status(201).json({ id: orderId, total, message: confirmationText(orderId, customer.rows[0].name, total) });
+  } catch (err) {
+    await client.query("ROLLBACK");
+    throw err;
+  } finally {
+    client.release();
+  }
+});
+
+orders.get("/:id", async (req, res) => {
+  const order = await pool.query("SELECT * FROM orders WHERE id = $1", [req.params.id]);
+  if (order.rows.length === 0) {
+    res.status(404).json({ error: "Order not found" });
+    return;
+  }
+  const lines = await pool.query("SELECT sku, quantity, unit_price FROM order_lines WHERE order_id = $1", [
+    req.params.id,
+  ]);
+  res.json({ ...order.rows[0], lines: lines.rows });
+});
+
+orders.post("/:id/cancel", async (req, res) => {
+  const found = await pool.query("SELECT status FROM orders WHERE id = $1", [req.params.id]);
+  if (found.rows.length === 0) {
+    res.status(404).json({ error: "Order not found" });
+    return;
+  }
+  if (["shipped", "cancelled"].includes(found.rows[0].status)) {
+    res.status(409).json({ error: "Order can no longer be cancelled" });
+    return;
+  }
+  const lines = await pool.query("SELECT sku, quantity FROM order_lines WHERE order_id = $1", [req.params.id]);
+  for (const line of lines.rows) {
+    await pool.query("UPDATE stock SET on_hand = on_hand + $1 WHERE sku = $2", [line.quantity, line.sku]);
+  }
+  await pool.query("UPDATE orders SET status = 'cancelled' WHERE id = $1", [req.params.id]);
+  res.json({ id: Number(req.params.id), status: "cancelled" });
+});

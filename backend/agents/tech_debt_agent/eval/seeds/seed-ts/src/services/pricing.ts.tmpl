@@ -1,0 +1,122 @@
+import { TAX_RATES } from "../config";
+
+export interface PricingLine {
+  sku: string;
+  quantity: number;
+  unitPrice: number;
+}
+
+export interface PricingOrder {
+  lines: PricingLine[];
+  promoCode?: string;
+  express?: boolean;
+}
+
+export interface PricingCustomer {
+  tier: string;
+  country: string;
+  taxExempt?: boolean;
+}
+
+const PROMOS: Record<string, number> = {
+  WELCOME10: 0.1,
+  SPRING15: 0.15,
+  PARTNER20: 0.2,
+};
+
+export function roundMoney(value: number): number {
+  return Math.round((value + Number.EPSILON) * 100) / 100;
+}
+
+export function subtotalOf(lines: PricingLine[]): number {
+  return roundMoney(lines.reduce((sum, line) => sum + line.quantity * line.unitPrice, 0));
+}
+
+export function computePrice(order: PricingOrder, customer: PricingCustomer): number {
+  const subtotal = subtotalOf(order.lines);
+  const quantity = order.lines.reduce((sum, line) => sum + line.quantity, 0);
+  let discount = 0;
+
+  if (customer.tier === "gold") {
+    discount = 0.12;
+    if (subtotal > 2000) {
+      discount += 0.03;
+    }
+    if (quantity > 100) {
+      discount += 0.02;
+    }
+  } else if (customer.tier === "silver") {
+    discount = 0.06;
+    if (subtotal > 1500) {
+      discount += 0.02;
+    } else if (subtotal > 800) {
+      discount += 0.01;
+    }
+  } else if (customer.tier === "standard") {
+    if (subtotal > 3000) {
+      discount = 0.05;
+    } else if (subtotal > 1000) {
+      discount = 0.03;
+    } else if (quantity > 50) {
+      discount = 0.02;
+    }
+  }
+
+  const promo = order.promoCode?.toUpperCase();
+  if (promo) {
+    if (promo in PROMOS) {
+      if (promo === "PARTNER20" && customer.tier !== "gold") {
+        discount += 0.05;
+      } else if (promo === "SPRING15" && quantity < 5) {
+        discount += 0;
+      } else {
+        discount += PROMOS[promo];
+      }
+    } else if (promo.startsWith("VIP") && customer.tier === "gold") {
+      discount += 0.08;
+    } else if (promo.startsWith("BULK") && quantity >= 200) {
+      discount += 0.07;
+    }
+  }
+
+  if (discount > 0.35) {
+    discount = 0.35;
+  }
+
+  const net = subtotal * (1 - discount);
+
+  let shipping = 0;
+  if (order.express) {
+    shipping = 14.5;
+    if (customer.country !== "ES" && customer.country !== "PT") {
+      shipping += 9;
+    }
+    if (subtotal > 1200) {
+      shipping = shipping / 2;
+    }
+  } else if (subtotal < 150) {
+    shipping = 6.9;
+    if (customer.country !== "ES") {
+      shipping += 4;
+    }
+  }
+
+  let rate = TAX_RATES[customer.country];
+  if (rate === undefined) {
+    rate = customer.country === "AD" || customer.country === "GI" ? 0.21 : 0;
+  }
+  if (customer.taxExempt && customer.country === "ES") {
+    rate = 0;
+  }
+
+  return roundMoney((net + shipping) * (1 + rate));
+}
+
+export function evaluateRule(rule: string, subtotal: number): number {
+  const fn = eval(`(subtotal) => ${rule}`);
+  return fn(subtotal);
+}
+
+export function taxFor(country: string): number {
+  return TAX_RATES[country] ?? 0;
+}

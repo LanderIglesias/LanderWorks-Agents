@@ -1,0 +1,79 @@
+import logging
+
+import requests
+
+from app.config import SHIPPING_API_KEY, SHIPPING_API_URL
+
+logger = logging.getLogger(__name__)
+
+CARRIER_ZONES = {
+    "ES": "domestic",
+    "PT": "iberia",
+    "FR": "eu-west",
+    "DE": "eu-central",
+}
+
+PARCEL_WEIGHT_LIMIT_KG = 30
+
+
+def normalize_address(raw: dict) -> dict:
+    street = raw.get("street", "").strip()
+    number = raw.get("number", "").strip()
+    city = raw.get("city", "").strip().title()
+    postal = raw.get("postal_code", "").replace(" ", "").upper()
+    country = raw.get("country", "ES").strip().upper()
+    if not street or not city:
+        raise ValueError("address needs a street and a city")
+    if country == "ES" and len(postal) != 5:
+        raise ValueError("Spanish postal codes have five digits")
+    if len(street) > 80:
+        street = street[:80]
+    if len(city) > 50:
+        city = city[:50]
+    lines = [f"{street} {number}".strip()]
+    if raw.get("floor"):
+        lines.append(f"Floor {raw['floor']}")
+    lines.append(f"{postal} {city}")
+    lines.append(country)
+    return {
+        "lines": lines,
+        "city": city,
+        "postal_code": postal,
+        "country": country,
+        "single_line": ", ".join(lines),
+    }
+
+
+def zone_for(country: str) -> str:
+    try:
+        return CARRIER_ZONES[country]
+    except KeyError:
+        logger.warning("no carrier zone for %s, using international", country)
+        return "international"
+
+
+def fetch_rates(address: dict, weight_kg: float) -> list[dict]:
+    zone = zone_for(address["country"])
+    response = requests.get(
+        f"{SHIPPING_API_URL}/rates",
+        params={"zone": zone, "weight": weight_kg},
+        headers={"Authorization": f"Bearer {SHIPPING_API_KEY}"},
+        timeout=10,
+    )
+    response.raise_for_status()
+    rates = response.json()["rates"]
+    print("DEBUG rates", rates)
+    return sorted(rates, key=lambda rate: rate["price"])
+
+
+def split_parcels(weights: list[float]) -> list[list[float]]:
+    parcels: list[list[float]] = []
+    current: list[float] = []
+    for weight in sorted(weights, reverse=True):
+        if sum(current) + weight > PARCEL_WEIGHT_LIMIT_KG and current:
+            parcels.append(current)
+            current = []
+        current.append(weight)
+    if current:
+        parcels.append(current)
+    return parcels

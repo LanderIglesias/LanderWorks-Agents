@@ -1,0 +1,32 @@
+{
+  "name": "storefront-api",
+  "version": "0.7.2",
+  "private": true,
+  "description": "Back office API for a small online storefront",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "dev": "tsc -p tsconfig.json --watch",
+    "test": "node --test dist/tests/"
+  },
+  "dependencies": {
+    "cors": "2.8.5",
+    "express": "4.21.2",
+    "helmet": "8.0.0",
+    "jsonwebtoken": "8.5.1",
+    "lodash": "4.17.15",
+    "node-fetch": "2.6.0",
+    "pg": "8.13.1"
+  },
+  "devDependencies": {
+    "@types/cors": "2.8.17",
+    "@types/express": "5.0.0",
+    "@types/jsonwebtoken": "9.0.7",
+    "@types/lodash": "4.17.13",
+    "@types/node": "22.10.2",
+    "@types/node-fetch": "2.6.12",
+    "@types/pg": "8.11.10",
+    "typescript": "5.7.2"
+  }
+}

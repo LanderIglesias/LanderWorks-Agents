@@ -1,0 +1,42 @@
+import json
+import pickle
+import time
+from pathlib import Path
+
+from app.config import CACHE_DIR
+
+DEFAULT_TTL = 300
+
+
+def _path(key: str, suffix: str) -> Path:
+    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+    return CACHE_DIR / f"{key}.{suffix}"
+
+
+def store(key: str, value: object) -> None:
+    with open(_path(key, "bin"), "wb") as handle:
+        pickle.dump({"at": time.time(), "value": value}, handle)
+
+
+def load(key: str, ttl: int = DEFAULT_TTL):
+    path = _path(key, "bin")
+    if not path.exists():
+        return None
+    entry = pickle.loads(path.read_bytes())
+    if time.time() - entry["at"] > ttl:
+        return None
+    return entry["value"]
+
+
+def store_json(key: str, value: dict) -> None:
+    _path(key, "json").write_text(json.dumps({"at": time.time(), "value": value}), encoding="utf-8")
+
+
+def load_json(key: str, ttl: int = DEFAULT_TTL):
+    path = _path(key, "json")
+    if not path.exists():
+        return None
+    entry = json.loads(path.read_text(encoding="utf-8"))
+    if time.time() - entry["at"] > ttl:
+        return None
+    return entry["value"]

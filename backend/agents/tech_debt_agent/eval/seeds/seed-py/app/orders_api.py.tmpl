@@ -1,0 +1,160 @@
+import logging
+import sqlite3
+from datetime import datetime
+
+from fastapi import APIRouter, HTTPException
+
+from app.config import DB_PATH, TAX_REGIONS
+from app.models import OrderIn
+
+logger = logging.getLogger(__name__)
+
+router = APIRouter(prefix="/orders", tags=["orders"])
+
+FREE_SHIPPING_FROM = 150.0
+STOCK_RESERVE_MINUTES = 30
+
+
+def _conn() -> sqlite3.Connection:
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+def _compute_total(lines, country: str, express: bool) -> float:
+    subtotal = 0.0
+    for line in lines:
+        subtotal += line.quantity * line.unit_price
+    shipping = 0.0
+    if express:
+        shipping = 14.5
+    elif subtotal < FREE_SHIPPING_FROM:
+        shipping = 6.9
+    tax = TAX_REGIONS.get(country, 0.0)
+    return round((subtotal + shipping) * (1 + tax), 2)
+
+
+def _check_stock(conn: sqlite3.Connection, lines) -> list[str]:
+    missing = []
+    for line in lines:
+        row = conn.execute("SELECT on_hand FROM stock WHERE sku = ?", (line.sku,)).fetchone()
+        available = row["on_hand"] if row else 0
+        if available < line.quantity:
+            missing.append(f"{line.sku}: {available} available, {line.quantity} requested")
+    return missing
+
+
+def _confirmation_text(order_id: int, name: str, total: float) -> str:
+    stamp = datetime.now().strftime("%Y-%m-%d %H:%M")
+    return (
+        f"Hello {name},\n\n"
+        f"We received your order #{order_id} on {stamp}.\n"
+        f"Amount due: {total:.2f} EUR.\n"
+    )
+
+
+@router.get("")
+def list_orders(status: str | None = None, limit: int = 50):
+    conn = _conn()
+    try:
+        if status:
+            rows = conn.execute(
+                "SELECT id, customer_id, status, total FROM orders WHERE status = ? ORDER BY id DESC LIMIT ?",
+                (status, limit),
+            ).fetchall()
+        else:
+            rows = conn.execute(
+                "SELECT id, customer_id, status, total FROM orders ORDER BY id DESC LIMIT ?",
+                (limit,),
+            ).fetchall()
+        return [dict(row) for row in rows]
+    finally:
+        conn.close()
+
+
+@router.post("", status_code=201)
+def create_order(payload: OrderIn):
+    conn = _conn()
+    try:
+        customer = conn.execute(
+            "SELECT id, name, country FROM customers WHERE id = ?", (payload.customer_id,)
+        ).fetchone()
+        if customer is None:
+            raise HTTPException(status_code=404, detail="Unknown customer")
+        missing = _check_stock(conn, payload.lines)
+        if missing:
+            raise HTTPException(status_code=409, detail={"out_of_stock": missing})
+        total = _compute_total(payload.lines, customer["country"], payload.express)
+        cursor = conn.execute(
+            "INSERT INTO orders (customer_id, total, promo_code) VALUES (?, ?, ?)",
+            (customer["id"], total, payload.promo_code),
+        )
+        order_id = cursor.lastrowid
+        for line in payload.lines:
+            conn.execute(
+                "INSERT INTO order_lines (order_id, sku, quantity, unit_price) VALUES (?, ?, ?, ?)",
+                (order_id, line.sku, line.quantity, line.unit_price),
+            )
+            conn.execute(
+                "UPDATE stock SET on_hand = on_hand - ? WHERE sku = ?", (line.quantity, line.sku)
+            )
+        conn.commit()
+        logger.info("order %s created for customer %s", order_id, customer["id"])
+        return {
+            "id": order_id,
+            "total": total,
+            "message": _confirmation_text(order_id, customer["name"], total),
+        }
+    finally:
+        conn.close()
+
+
+@router.get("/{order_id}")
+def get_order(order_id: int):
+    conn = _conn()
+    try:
+        order = conn.execute("SELECT * FROM orders WHERE id = ?", (order_id,)).fetchone()
+        if order is None:
+            raise HTTPException(status_code=404, detail="Order not found")
+        lines = conn.execute(
+            "SELECT sku, quantity, unit_price FROM order_lines WHERE order_id = ?", (order_id,)
+        ).fetchall()
+        return {**dict(order), "lines": [dict(line) for line in lines]}
+    finally:
+        conn.close()
+
+
+@router.post("/{order_id}/cancel")
+def cancel_order(order_id: int):
+    conn = _conn()
+    try:
+        order = conn.execute("SELECT status FROM orders WHERE id = ?", (order_id,)).fetchone()
+        if order is None:
+            raise HTTPException(status_code=404, detail="Order not found")
+        if order["status"] in ("shipped", "cancelled"):
+            raise HTTPException(status_code=409, detail="Order can no longer be cancelled")
+        lines = conn.execute(
+            "SELECT sku, quantity FROM order_lines WHERE order_id = ?", (order_id,)
+        ).fetchall()
+        for line in lines:
+            conn.execute(
+                "UPDATE stock SET on_hand = on_hand + ? WHERE sku = ?",
+                (line["quantity"], line["sku"]),
+            )
+        conn.execute("UPDATE orders SET status = 'cancelled' WHERE id = ?", (order_id,))
+        conn.commit()
+        return {"id": order_id, "status": "cancelled"}
+    finally:
+        conn.close()
+
+
+@router.get("/summary/open")
+def open_summary():
+    conn = _conn()
+    try:
+        row = conn.execute(
+            "SELECT COUNT(*) AS n, COALESCE(SUM(total), 0) AS amount FROM orders WHERE status IN ('new', 'paid')"
+        ).fetchone()
+        return {"open_orders": row["n"], "open_amount": round(row["amount"], 2)}
+    finally:
+        conn.close()

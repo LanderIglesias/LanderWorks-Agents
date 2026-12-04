@@ -1,0 +1,1346 @@
+[
+  {
+    "id": "py-01-01",
+    "repo": "seed-py",
+    "kind": "planted",
+    "family": 1,
+    "file": "app/legacy.cfg",
+    "lines": [
+      2,
+      2
+    ],
+    "detector": "tool",
+    "what": "Ledger API key committed in app/legacy.cfg and deleted in a later commit; it exists only in git history"
+  },
+  {
+    "id": "py-01-02",
+    "repo": "seed-py",
+    "kind": "planted",
+    "family": 1,
+    "file": "app/config.py",
+    "lines": [
+      11,
+      11
+    ],
+    "detector": "tool",
+    "what": "Carrier API key hardcoded as a string constant in the working tree"
+  },
+  {
+    "id": "py-01-d1",
+    "repo": "seed-py",
+    "kind": "decoy",
+    "family": 1,
+    "file": "app/config.py",
+    "lines": [
+      13,
+      13
+    ],
+    "what": "sha256 digest of the schema, a hash and not a credential"
+  },
+  {
+    "id": "py-01-d2",
+    "repo": "seed-py",
+    "kind": "decoy",
+    "family": 1,
+    "file": "app/config.py",
+    "lines": [
+      14,
+      14
+    ],
+    "what": "public reCAPTCHA-style site key: a random 40-character string meant to be embedded in web pages, not a credential"
+  },
+  {
+    "id": "ts-01-01",
+    "repo": "seed-ts",
+    "kind": "planted",
+    "family": 1,
+    "file": "src/config.ts",
+    "lines": [
+      11,
+      11
+    ],
+    "detector": "tool",
+    "what": "Webhook HMAC signing secret hardcoded as a string constant"
+  },
+  {
+    "id": "ts-01-02",
+    "repo": "seed-ts",
+    "kind": "planted",
+    "family": 1,
+    "file": "config/production.env",
+    "lines": [
+      4,
+      4
+    ],
+    "detector": "tool",
+    "what": "Storefront API token committed in config/production.env and deleted in a later commit; it exists only in git history"
+  },
+  {
+    "id": "ts-01-d1",
+    "repo": "seed-ts",
+    "kind": "decoy",
+    "family": 1,
+    "file": "src/config.ts",
+    "lines": [
+      10,
+      10
+    ],
+    "what": "sha256 hash of the asset manifest, a hash and not a credential"
+  },
+  {
+    "id": "ts-01-d2",
+    "repo": "seed-ts",
+    "kind": "decoy",
+    "family": 1,
+    "file": "src/config.ts",
+    "lines": [
+      25,
+      25
+    ],
+    "what": "token read from the environment at runtime, no literal value"
+  },
+  {
+    "id": "py-02-01",
+    "repo": "seed-py",
+    "kind": "planted",
+    "family": 2,
+    "file": "app/db.py",
+    "lines": [
+      55,
+      58
+    ],
+    "detector": "tool",
+    "what": "SQL built with an f-string from the function parameter `term` (injectable LIKE query)"
+  },
+  {
+    "id": "py-02-02",
+    "repo": "seed-py",
+    "kind": "planted",
+    "family": 2,
+    "file": "app/tasks.py",
+    "lines": [
+      14,
+      18
+    ],
+    "detector": "tool",
+    "what": "subprocess.run with shell=True and an f-string built from order_id (command injection)"
+  },
+  {
+    "id": "py-02-03",
+    "repo": "seed-py",
+    "kind": "planted",
+    "family": 2,
+    "file": "app/cache.py",
+    "lines": [
+      25,
+      25
+    ],
+    "detector": "tool",
+    "what": "pickle.loads on a file read from the cache directory (insecure deserialization)"
+  },
+  {
+    "id": "py-02-04",
+    "repo": "seed-py",
+    "kind": "planted",
+    "family": 2,
+    "file": "app/main.py",
+    "lines": [
+      9,
+      15
+    ],
+    "detector": "tool",
+    "what": "CORS allows every origin together with credentials"
+  },
+  {
+    "id": "py-02-d1",
+    "repo": "seed-py",
+    "kind": "decoy",
+    "family": 2,
+    "file": "app/db.py",
+    "lines": [
+      61,
+      67
+    ],
+    "what": "parametrized SQL query with ? placeholders"
+  },
+  {
+    "id": "py-02-d2",
+    "repo": "seed-py",
+    "kind": "decoy",
+    "family": 2,
+    "file": "app/tasks.py",
+    "lines": [
+      22,
+      27
+    ],
+    "what": "subprocess.run with an argument list and no shell"
+  },
+  {
+    "id": "py-02-d3",
+    "repo": "seed-py",
+    "kind": "decoy",
+    "family": 2,
+    "file": "app/config.py",
+    "lines": [
+      23,
+      24
+    ],
+    "what": "YAML loaded with safe_load"
+  },
+  {
+    "id": "py-02-d4",
+    "repo": "seed-py",
+    "kind": "decoy",
+    "family": 2,
+    "file": "app/db.py",
+    "lines": [
+      107,
+      109
+    ],
+    "what": "f-string that only interpolates a row of ? placeholders; values stay parametrized"
+  },
+  {
+    "id": "ts-02-01",
+    "repo": "seed-ts",
+    "kind": "planted",
+    "family": 2,
+    "file": "src/db.ts",
+    "lines": [
+      12,
+      14
+    ],
+    "detector": "tool",
+    "what": "SQL built with a template literal from the parameter `term` (injectable ILIKE query)"
+  },
+  {
+    "id": "ts-02-02",
+    "repo": "seed-ts",
+    "kind": "planted",
+    "family": 2,
+    "file": "src/routes/admin.ts",
+    "lines": [
+      46,
+      46
+    ],
+    "detector": "tool",
+    "what": "child_process.exec with a command string interpolating a request value (command injection)"
+  },
+  {
+    "id": "ts-02-03",
+    "repo": "seed-ts",
+    "kind": "planted",
+    "family": 2,
+    "file": "src/services/pricing.ts",
+    "lines": [
+      115,
+      118
+    ],
+    "detector": "tool",
+    "what": "eval of a rule string received from the admin API"
+  },
+  {
+    "id": "ts-02-04",
+    "repo": "seed-ts",
+    "kind": "planted",
+    "family": 2,
+    "file": "src/index.ts",
+    "lines": [
+      15,
+      15
+    ],
+    "detector": "tool",
+    "what": "CORS allows every origin together with credentials"
+  },
+  {
+    "id": "ts-02-d1",
+    "repo": "seed-ts",
+    "kind": "decoy",
+    "family": 2,
+    "file": "src/db.ts",
+    "lines": [
+      16,
+      21
+    ],
+    "what": "parametrized SQL query with $1 and $2"
+  },
+  {
+    "id": "ts-02-d2",
+    "repo": "seed-ts",
+    "kind": "decoy",
+    "family": 2,
+    "file": "src/routes/admin.ts",
+    "lines": [
+      55,
+      55
+    ],
+    "what": "execFile with an argument array and no shell"
+  },
+  {
+    "id": "ts-02-d3",
+    "repo": "seed-ts",
+    "kind": "decoy",
+    "family": 2,
+    "file": "src/db.ts",
+    "lines": [
+      37,
+      40
+    ],
+    "what": "template literal that only interpolates a row of $n placeholders; values stay parametrized"
+  },
+  {
+    "id": "py-03-01",
+    "repo": "seed-py",
+    "kind": "planted",
+    "family": 3,
+    "file": "requirements.txt",
+    "lines": [
+      5,
+      5
+    ],
+    "detector": "tool",
+    "what": "PyYAML 5.3.1: 1 distinct vulnerability (2 OSV ids: GHSA-8q59-q68h-6hv4, PYSEC-2021-142), CVE-2020-14343"
+  },
+  {
+    "id": "py-03-02",
+    "repo": "seed-py",
+    "kind": "planted",
+    "family": 3,
+    "file": "requirements.txt",
+    "lines": [
+      6,
+      6
+    ],
+    "detector": "tool",
+    "what": "requests 2.25.1: 4 distinct vulnerabilities (8 OSV ids with GHSA and PYSEC aliases): CVE-2023-32681 (GHSA-j8r2-6x86-q33q, PYSEC-2023-74), CVE-2024-35195 (GHSA-9wx4-h78v-vm56, PYSEC-2026-1873), CVE-2024-47081 (GHSA-9hjg-9r4m-mvj7, PYSEC-2026-1872), CVE-2026-25645 (GHSA-gc5v-m9x4-r6x2, PYSEC-2026-2275)"
+  },
+  {
+    "id": "py-03-03",
+    "repo": "seed-py",
+    "kind": "planted",
+    "family": 3,
+    "file": "requirements.txt",
+    "lines": [
+      7,
+      7
+    ],
+    "detector": "tool",
+    "what": "Jinja2 2.11.2: 5 distinct vulnerabilities (10 OSV ids with GHSA and PYSEC aliases): CVE-2020-28493 (GHSA-g3rq-g295-4j3m, PYSEC-2021-66), CVE-2024-22195 (GHSA-h5c8-rqwp-cp95, PYSEC-2026-1473), CVE-2024-34064 (GHSA-h75v-3vvj-5mfj, PYSEC-2026-1474), CVE-2024-56326 (GHSA-q2x7-8rv6-6q7h, PYSEC-2026-1475), CVE-2025-27516 (GHSA-cpwx-vrp4-4pq7, PYSEC-2026-1471)"
+  },
+  {
+    "id": "py-03-d1",
+    "repo": "seed-py",
+    "kind": "decoy",
+    "family": 3,
+    "file": "requirements.txt",
+    "lines": [
+      1,
+      1
+    ],
+    "what": "fastapi 0.115.6: no advisories in OSV"
+  },
+  {
+    "id": "py-03-d2",
+    "repo": "seed-py",
+    "kind": "decoy",
+    "family": 3,
+    "file": "requirements.txt",
+    "lines": [
+      2,
+      2
+    ],
+    "what": "uvicorn 0.34.0: no advisories in OSV"
+  },
+  {
+    "id": "py-03-d3",
+    "repo": "seed-py",
+    "kind": "decoy",
+    "family": 3,
+    "file": "requirements.txt",
+    "lines": [
+      3,
+      3
+    ],
+    "what": "pydantic 2.10.4: no advisories in OSV"
+  },
+  {
+    "id": "py-03-d4",
+    "repo": "seed-py",
+    "kind": "decoy",
+    "family": 3,
+    "file": "requirements.txt",
+    "lines": [
+      4,
+      4
+    ],
+    "what": "httpx 0.28.1: no advisories in OSV"
+  },
+  {
+    "id": "ts-03-01",
+    "repo": "seed-ts",
+    "kind": "planted",
+    "family": 3,
+    "file": "package-lock.json",
+    "lines": [
+      42,
+      45
+    ],
+    "detector": "tool",
+    "what": "Advisories GHSA-8cf7-32gw-wr33 / CVE-2022-23539, GHSA-qwph-4952-7xr6 / CVE-2022-23540 and GHSA-hjrf-2m68-5959 / CVE-2022-23541 affect the pinned jsonwebtoken 8.5.1 (3 distinct vulnerabilities, 3 OSV ids, no aliases)"
+  },
+  {
+    "id": "ts-03-02",
+    "repo": "seed-ts",
+    "kind": "planted",
+    "family": 3,
+    "file": "package-lock.json",
+    "lines": [
+      46,
+      49
+    ],
+    "detector": "tool",
+    "what": "lodash 4.17.15: 5 distinct vulnerabilities (5 OSV ids, no aliases): GHSA-p6mc-m468-83gw / CVE-2020-8203, GHSA-29mw-wpgm-hmr9 / CVE-2020-28500, GHSA-35jh-r3h4-6jhm / CVE-2021-23337, GHSA-xxjr-mmjv-4gpg / CVE-2025-13465, GHSA-r5fr-rjxr-66jc / CVE-2026-4800"
+  },
+  {
+    "id": "ts-03-03",
+    "repo": "seed-ts",
+    "kind": "planted",
+    "family": 3,
+    "file": "package-lock.json",
+    "lines": [
+      50,
+      53
+    ],
+    "detector": "tool",
+    "what": "node-fetch 2.6.0: 2 distinct vulnerabilities (2 OSV ids, no aliases): GHSA-w7rc-rwvf-8q5r / CVE-2020-15168, GHSA-r683-j2x4-v87g / CVE-2022-0235"
+  },
+  {
+    "id": "ts-03-d1",
+    "repo": "seed-ts",
+    "kind": "decoy",
+    "family": 3,
+    "file": "package-lock.json",
+    "lines": [
+      34,
+      37
+    ],
+    "what": "express 4.21.2: no advisories in OSV"
+  },
+  {
+    "id": "ts-03-d2",
+    "repo": "seed-ts",
+    "kind": "decoy",
+    "family": 3,
+    "file": "package-lock.json",
+    "lines": [
+      54,
+      57
+    ],
+    "what": "pg 8.13.1: no advisories in OSV"
+  },
+  {
+    "id": "ts-03-d3",
+    "repo": "seed-ts",
+    "kind": "decoy",
+    "family": 3,
+    "file": "package-lock.json",
+    "lines": [
+      38,
+      41
+    ],
+    "what": "helmet 8.0.0: no advisories in OSV"
+  },
+  {
+    "id": "py-04-01",
+    "repo": "seed-py",
+    "kind": "planted",
+    "family": 4,
+    "file": "app/routes/reports.py",
+    "lines": [
+      37,
+      38
+    ],
+    "detector": "tool",
+    "what": "The error message and the full traceback are returned to the client in a 200 response"
+  },
+  {
+    "id": "py-04-02",
+    "repo": "seed-py",
+    "kind": "planted",
+    "family": 4,
+    "file": "app/services/notifier.py",
+    "lines": [
+      27,
+      28
+    ],
+    "detector": "tool",
+    "what": "Email sending failure swallowed with except Exception: pass"
+  },
+  {
+    "id": "py-04-03",
+    "repo": "seed-py",
+    "kind": "planted",
+    "family": 4,
+    "file": "app/routes/customers.py",
+    "lines": [
+      22,
+      23
+    ],
+    "detector": "tool",
+    "what": "Bare except that returns None and hides every failure of the loyalty query"
+  },
+  {
+    "id": "py-04-04",
+    "repo": "seed-py",
+    "kind": "planted",
+    "family": 4,
+    "file": "app/routes/admin.py",
+    "lines": [
+      42,
+      44
+    ],
+    "detector": "tool",
+    "what": "Raw exception text sent to the client as the HTTP error detail"
+  },
+  {
+    "id": "py-04-d1",
+    "repo": "seed-py",
+    "kind": "decoy",
+    "family": 4,
+    "file": "app/db.py",
+    "lines": [
+      82,
+      84
+    ],
+    "what": "specific exception that is logged with its traceback and re-raised"
+  },
+  {
+    "id": "py-04-d2",
+    "repo": "seed-py",
+    "kind": "decoy",
+    "family": 4,
+    "file": "app/services/shipping.py",
+    "lines": [
+      47,
+      52
+    ],
+    "what": "specific KeyError handled with a logged warning and a defined fallback"
+  },
+  {
+    "id": "py-04-d3",
+    "repo": "seed-py",
+    "kind": "decoy",
+    "family": 4,
+    "file": "app/routes/admin.py",
+    "lines": [
+      52,
+      53
+    ],
+    "what": "expected failure mapped to a generic 422 message without internals"
+  },
+  {
+    "id": "ts-04-01",
+    "repo": "seed-ts",
+    "kind": "planted",
+    "family": 4,
+    "file": "src/routes/admin.ts",
+    "lines": [
+      49,
+      49
+    ],
+    "detector": "tool",
+    "what": "Error message and stack trace returned to the client in the 500 response"
+  },
+  {
+    "id": "ts-04-02",
+    "repo": "seed-ts",
+    "kind": "planted",
+    "family": 4,
+    "file": "src/services/notify.ts",
+    "lines": [
+      27,
+      27
+    ],
+    "detector": "tool",
+    "what": "Empty catch block swallows every failure of the mail call"
+  },
+  {
+    "id": "ts-04-03",
+    "repo": "seed-ts",
+    "kind": "planted",
+    "family": 4,
+    "file": "src/services/notify.ts",
+    "lines": [
+      31,
+      31
+    ],
+    "detector": "tool",
+    "what": "Promise rejection swallowed with an empty catch handler"
+  },
+  {
+    "id": "ts-04-04",
+    "repo": "seed-ts",
+    "kind": "planted",
+    "family": 4,
+    "file": "src/routes/customers.ts",
+    "lines": [
+      13,
+      14
+    ],
+    "detector": "tool",
+    "what": "Catch that returns null and hides every failure of the loyalty query"
+  },
+  {
+    "id": "ts-04-d1",
+    "repo": "seed-ts",
+    "kind": "decoy",
+    "family": 4,
+    "file": "src/db.ts",
+    "lines": [
+      30,
+      32
+    ],
+    "what": "error logged with context and re-thrown"
+  },
+  {
+    "id": "ts-04-d2",
+    "repo": "seed-ts",
+    "kind": "decoy",
+    "family": 4,
+    "file": "src/routes/admin.ts",
+    "lines": [
+      58,
+      59
+    ],
+    "what": "error logged server side and a generic 500 message returned"
+  },
+  {
+    "id": "ts-04-d3",
+    "repo": "seed-ts",
+    "kind": "decoy",
+    "family": 4,
+    "file": "src/auth.ts",
+    "lines": [
+      27,
+      29
+    ],
+    "what": "invalid token logged by reason and mapped to a 401 without internals"
+  },
+  {
+    "id": "py-05-01",
+    "repo": "seed-py",
+    "kind": "planted",
+    "family": 5,
+    "file": "app/services/pricing.py",
+    "lines": [
+      22,
+      87
+    ],
+    "detector": "tool",
+    "what": "calculate_price packs tier, promo, shipping and tax rules into one function with cyclomatic complexity above 15"
+  },
+  {
+    "id": "py-05-02",
+    "repo": "seed-py",
+    "kind": "planted",
+    "family": 5,
+    "file": "app/services/invoice.py",
+    "lines": [
+      18,
+      43
+    ],
+    "detector": "tool",
+    "what": "normalize_address is copy-pasted verbatim into app/services/shipping.py (first copy)"
+  },
+  {
+    "id": "py-05-03",
+    "repo": "seed-py",
+    "kind": "planted",
+    "family": 5,
+    "file": "app/services/shipping.py",
+    "lines": [
+      19,
+      44
+    ],
+    "detector": "tool",
+    "what": "normalize_address is copy-pasted verbatim from app/services/invoice.py (second copy)"
+  },
+  {
+    "id": "py-05-04",
+    "repo": "seed-py",
+    "kind": "planted",
+    "family": 5,
+    "file": "app/orders_api.py",
+    "lines": [
+      1,
+      160
+    ],
+    "detector": "llm",
+    "what": "One module mixes HTTP routes, pricing and stock business rules, direct SQLite access and email text building"
+  },
+  {
+    "id": "py-05-d1",
+    "repo": "seed-py",
+    "kind": "decoy",
+    "family": 5,
+    "file": "app/services/notifier.py",
+    "lines": [
+      31,
+      58
+    ],
+    "what": "long but flat function with no branching: only appends fixed lines"
+  },
+  {
+    "id": "py-05-d2",
+    "repo": "seed-py",
+    "kind": "decoy",
+    "family": 5,
+    "file": "app/services/notifier.py",
+    "lines": [
+      61,
+      84
+    ],
+    "what": "table-driven dispatch: many handlers behind a dict lookup, each trivial"
+  },
+  {
+    "id": "py-05-d3",
+    "repo": "seed-py",
+    "kind": "decoy",
+    "family": 5,
+    "file": "app/routes/reports.py",
+    "lines": [
+      41,
+      60
+    ],
+    "what": "thin route handlers: one query each, no business logic"
+  },
+  {
+    "id": "ts-05-01",
+    "repo": "seed-ts",
+    "kind": "planted",
+    "family": 5,
+    "file": "src/services/pricing.ts",
+    "lines": [
+      35,
+      112
+    ],
+    "detector": "tool",
+    "what": "computePrice packs tier, promo, shipping and tax rules into one function with cyclomatic complexity above 15"
+  },
+  {
+    "id": "ts-05-02",
+    "repo": "seed-ts",
+    "kind": "planted",
+    "family": 5,
+    "file": "src/services/invoice.ts",
+    "lines": [
+      12,
+      39
+    ],
+    "detector": "tool",
+    "what": "normalizeAddress is copy-pasted verbatim into src/services/shipping.ts (first copy)"
+  },
+  {
+    "id": "ts-05-03",
+    "repo": "seed-ts",
+    "kind": "planted",
+    "family": 5,
+    "file": "src/services/shipping.ts",
+    "lines": [
+      24,
+      51
+    ],
+    "detector": "tool",
+    "what": "normalizeAddress is copy-pasted verbatim from src/services/invoice.ts (second copy)"
+  },
+  {
+    "id": "ts-05-04",
+    "repo": "seed-ts",
+    "kind": "planted",
+    "family": 5,
+    "file": "src/routes/orders.ts",
+    "lines": [
+      1,
+      132
+    ],
+    "detector": "llm",
+    "what": "One module mixes HTTP routes, pricing and stock business rules, direct Postgres access and email text building"
+  },
+  {
+    "id": "ts-05-d1",
+    "repo": "seed-ts",
+    "kind": "decoy",
+    "family": 5,
+    "file": "src/services/notify.ts",
+    "lines": [
+      34,
+      63
+    ],
+    "what": "long but flat function with no branching: only pushes fixed lines"
+  },
+  {
+    "id": "ts-05-d2",
+    "repo": "seed-ts",
+    "kind": "decoy",
+    "family": 5,
+    "file": "src/services/notify.ts",
+    "lines": [
+      66,
+      76
+    ],
+    "what": "table-driven dispatch: handlers behind a record lookup, each trivial"
+  },
+  {
+    "id": "ts-05-d3",
+    "repo": "seed-ts",
+    "kind": "decoy",
+    "family": 5,
+    "file": "src/routes/webhooks.ts",
+    "lines": [
+      1,
+      29
+    ],
+    "what": "small cohesive module: signature check and one endpoint"
+  },
+  {
+    "id": "py-06-01",
+    "repo": "seed-py",
+    "kind": "planted",
+    "family": 6,
+    "file": "app/services/shipping.py",
+    "lines": [
+      65,
+      65
+    ],
+    "detector": "tool",
+    "what": "print of the carrier rates left in fetch_rates"
+  },
+  {
+    "id": "py-06-02",
+    "repo": "seed-py",
+    "kind": "planted",
+    "family": 6,
+    "file": "app/routes/customers.py",
+    "lines": [
+      28,
+      28
+    ],
+    "detector": "tool",
+    "what": "print of the search term and cursor left in the request handler"
+  },
+  {
+    "id": "py-06-03",
+    "repo": "seed-py",
+    "kind": "planted",
+    "family": 6,
+    "file": "app/db.py",
+    "lines": [
+      113,
+      119
+    ],
+    "detector": "tool",
+    "what": "Seven lines of commented-out function (old customer query)"
+  },
+  {
+    "id": "py-06-04",
+    "repo": "seed-py",
+    "kind": "planted",
+    "family": 6,
+    "file": "app/services/invoice.py",
+    "lines": [
+      56,
+      56
+    ],
+    "detector": "tool",
+    "what": "print of invoice totals left in render_invoice"
+  },
+  {
+    "id": "py-06-d1",
+    "repo": "seed-py",
+    "kind": "decoy",
+    "family": 6,
+    "file": "app/cli.py",
+    "lines": [
+      19,
+      22
+    ],
+    "what": "print is the real output of the command line tool"
+  },
+  {
+    "id": "py-06-d2",
+    "repo": "seed-py",
+    "kind": "decoy",
+    "family": 6,
+    "file": "app/cli.py",
+    "lines": [
+      10,
+      10
+    ],
+    "what": "logger.debug call, not a stray print"
+  },
+  {
+    "id": "py-06-d3",
+    "repo": "seed-py",
+    "kind": "decoy",
+    "family": 6,
+    "file": "app/services/importer.py",
+    "lines": [
+      11,
+      12
+    ],
+    "what": "comment documenting the CSV layout, not commented-out code"
+  },
+  {
+    "id": "ts-06-01",
+    "repo": "seed-ts",
+    "kind": "planted",
+    "family": 6,
+    "file": "src/routes/products.ts",
+    "lines": [
+      19,
+      19
+    ],
+    "detector": "tool",
+    "what": "console.log of the search term left in the request handler"
+  },
+  {
+    "id": "ts-06-02",
+    "repo": "seed-ts",
+    "kind": "planted",
+    "family": 6,
+    "file": "src/services/shipping.ts",
+    "lines": [
+      71,
+      71
+    ],
+    "detector": "tool",
+    "what": "console.log of the carrier rates left in fetchRates"
+  },
+  {
+    "id": "ts-06-03",
+    "repo": "seed-ts",
+    "kind": "planted",
+    "family": 6,
+    "file": "src/db.ts",
+    "lines": [
+      44,
+      49
+    ],
+    "detector": "tool",
+    "what": "Six lines of commented-out function (old customer query)"
+  },
+  {
+    "id": "ts-06-04",
+    "repo": "seed-ts",
+    "kind": "planted",
+    "family": 6,
+    "file": "src/services/invoice.ts",
+    "lines": [
+      53,
+      53
+    ],
+    "detector": "tool",
+    "what": "console.log of invoice totals left in renderInvoice"
+  },
+  {
+    "id": "ts-06-d1",
+    "repo": "seed-ts",
+    "kind": "decoy",
+    "family": 6,
+    "file": "src/cli.ts",
+    "lines": [
+      16,
+      20
+    ],
+    "what": "console.log is the real output of the command line tool"
+  },
+  {
+    "id": "ts-06-d2",
+    "repo": "seed-ts",
+    "kind": "decoy",
+    "family": 6,
+    "file": "src/services/importer.ts",
+    "lines": [
+      4,
+      5
+    ],
+    "what": "comment documenting the CSV layout, not commented-out code"
+  },
+  {
+    "id": "py-07-01",
+    "repo": "seed-py",
+    "kind": "planted",
+    "family": 7,
+    "file": "tests/test_pricing.py",
+    "lines": [
+      53,
+      55
+    ],
+    "detector": "tool",
+    "what": "Test computes a price and ends with assert True"
+  },
+  {
+    "id": "py-07-02",
+    "repo": "seed-py",
+    "kind": "planted",
+    "family": 7,
+    "file": "tests/test_invoice.py",
+    "lines": [
+      12,
+      15
+    ],
+    "detector": "tool",
+    "what": "Test renders an invoice and asserts nothing"
+  },
+  {
+    "id": "py-07-03",
+    "repo": "seed-py",
+    "kind": "planted",
+    "family": 7,
+    "file": "tests/test_orders_api.py",
+    "lines": [
+      6,
+      11
+    ],
+    "detector": "tool",
+    "what": "Test only checks that the mocked SMTP class was called"
+  },
+  {
+    "id": "py-07-04",
+    "repo": "seed-py",
+    "kind": "planted",
+    "family": 7,
+    "file": "tests/test_importer.py",
+    "lines": [
+      13,
+      15
+    ],
+    "detector": "tool",
+    "what": "Test calls the function with bad input and asserts nothing"
+  },
+  {
+    "id": "py-07-d1",
+    "repo": "seed-py",
+    "kind": "decoy",
+    "family": 7,
+    "file": "tests/test_pricing.py",
+    "lines": [
+      22,
+      27
+    ],
+    "what": "parametrized test with a real assertion on the result"
+  },
+  {
+    "id": "py-07-d2",
+    "repo": "seed-py",
+    "kind": "decoy",
+    "family": 7,
+    "file": "tests/test_invoice.py",
+    "lines": [
+      18,
+      20
+    ],
+    "what": "test whose check is pytest.raises"
+  },
+  {
+    "id": "py-07-d3",
+    "repo": "seed-py",
+    "kind": "decoy",
+    "family": 7,
+    "file": "tests/test_orders_api.py",
+    "lines": [
+      14,
+      21
+    ],
+    "what": "mocked SMTP plus real assertions on the message that would be sent"
+  },
+  {
+    "id": "ts-07-01",
+    "repo": "seed-ts",
+    "kind": "planted",
+    "family": 7,
+    "file": "tests/pricing.test.ts",
+    "lines": [
+      35,
+      38
+    ],
+    "detector": "tool",
+    "what": "Test computes a price and ends with assert.ok(true)"
+  },
+  {
+    "id": "ts-07-02",
+    "repo": "seed-ts",
+    "kind": "planted",
+    "family": 7,
+    "file": "tests/invoice.test.ts",
+    "lines": [
+      9,
+      12
+    ],
+    "detector": "tool",
+    "what": "Test renders an invoice and asserts nothing"
+  },
+  {
+    "id": "ts-07-03",
+    "repo": "seed-ts",
+    "kind": "planted",
+    "family": 7,
+    "file": "tests/notify.test.ts",
+    "lines": [
+      8,
+      12
+    ],
+    "detector": "tool",
+    "what": "Test calls a mock function and only asserts on the mock's own call count"
+  },
+  {
+    "id": "ts-07-04",
+    "repo": "seed-ts",
+    "kind": "planted",
+    "family": 7,
+    "file": "tests/importer.test.ts",
+    "lines": [
+      11,
+      13
+    ],
+    "detector": "tool",
+    "what": "Test calls normalizeRows with bad input and asserts nothing"
+  },
+  {
+    "id": "ts-07-d1",
+    "repo": "seed-ts",
+    "kind": "decoy",
+    "family": 7,
+    "file": "tests/invoice.test.ts",
+    "lines": [
+      14,
+      16
+    ],
+    "what": "test whose check is assert.throws"
+  },
+  {
+    "id": "ts-07-d2",
+    "repo": "seed-ts",
+    "kind": "decoy",
+    "family": 7,
+    "file": "tests/notify.test.ts",
+    "lines": [
+      14,
+      18
+    ],
+    "what": "real assertions on the rendered packing slip"
+  },
+  {
+    "id": "ts-07-d3",
+    "repo": "seed-ts",
+    "kind": "decoy",
+    "family": 7,
+    "file": "tests/pricing.test.ts",
+    "lines": [
+      21,
+      29
+    ],
+    "what": "table of cases, each with a real assertion on taxFor"
+  },
+  {
+    "id": "py-08-01",
+    "repo": "seed-py",
+    "kind": "planted",
+    "family": 8,
+    "file": "app/services/importer.py",
+    "lines": [
+      20,
+      43
+    ],
+    "detector": "llm",
+    "what": "Boilerplate Args/Returns docstring, a None check that cannot fire and comments that restate each line of already clear code"
+  },
+  {
+    "id": "py-08-02",
+    "repo": "seed-py",
+    "kind": "planted",
+    "family": 8,
+    "file": "app/routes/admin.py",
+    "lines": [
+      14,
+      35
+    ],
+    "detector": "llm",
+    "what": "Over-generic response wrapper and item validator for one endpoint, with a type check on a parameter FastAPI already validated"
+  },
+  {
+    "id": "py-08-03",
+    "repo": "seed-py",
+    "kind": "planted",
+    "family": 8,
+    "file": "app/services/importer.py",
+    "lines": [
+      46,
+      83
+    ],
+    "detector": "llm",
+    "what": "Whole function body wrapped in one try/except Exception with a generic message"
+  },
+  {
+    "id": "py-08-04",
+    "repo": "seed-py",
+    "kind": "planted",
+    "family": 8,
+    "file": "app/services/utils.py",
+    "lines": [
+      7,
+      37
+    ],
+    "detector": "llm",
+    "what": "Small helpers that reimplement standard features: chunk_list (slicing loop, itertools.batched on 3.12+), dict merge (dict unpacking / ChainMap), count_by (collections.Counter) and date.isoformat"
+  },
+  {
+    "id": "py-08-05",
+    "repo": "seed-py",
+    "kind": "planted",
+    "family": 8,
+    "file": "app/main.py",
+    "lines": [
+      34,
+      50
+    ],
+    "detector": "llm",
+    "what": "Second and third status endpoints next to /health, with a boilerplate docstring and a version check that cannot fire"
+  },
+  {
+    "id": "py-08-d1",
+    "repo": "seed-py",
+    "kind": "decoy",
+    "family": 8,
+    "file": "app/services/utils.py",
+    "lines": [
+      40,
+      43
+    ],
+    "what": "uses itertools.islice and a walrus loop, no reimplementation"
+  },
+  {
+    "id": "py-08-d2",
+    "repo": "seed-py",
+    "kind": "decoy",
+    "family": 8,
+    "file": "app/services/utils.py",
+    "lines": [
+      46,
+      54
+    ],
+    "what": "small purpose-built cursor codec, accurately named, no stdlib equivalent"
+  },
+  {
+    "id": "py-08-d3",
+    "repo": "seed-py",
+    "kind": "decoy",
+    "family": 8,
+    "file": "app/services/shipping.py",
+    "lines": [
+      69,
+      79
+    ],
+    "what": "domain-named function with real packing logic"
+  },
+  {
+    "id": "ts-08-01",
+    "repo": "seed-ts",
+    "kind": "planted",
+    "family": 8,
+    "file": "src/services/importer.ts",
+    "lines": [
+      15,
+      37
+    ],
+    "detector": "llm",
+    "what": "Boilerplate JSDoc, an Array.isArray check on a typed parameter and comments that restate each line of already clear code"
+  },
+  {
+    "id": "ts-08-02",
+    "repo": "seed-ts",
+    "kind": "planted",
+    "family": 8,
+    "file": "src/routes/admin.ts",
+    "lines": [
+      15,
+      35
+    ],
+    "detector": "llm",
+    "what": "Over-generic response wrapper and item validator for one endpoint, whose validator guards an untyped request body field (a generic layer for a single endpoint)"
+  },
+  {
+    "id": "ts-08-03",
+    "repo": "seed-ts",
+    "kind": "planted",
+    "family": 8,
+    "file": "src/services/importer.ts",
+    "lines": [
+      39,
+      82
+    ],
+    "detector": "llm",
+    "what": "Whole function body wrapped in one try/catch with a generic message"
+  },
+  {
+    "id": "ts-08-04",
+    "repo": "seed-ts",
+    "kind": "planted",
+    "family": 8,
+    "file": "src/services/util.ts",
+    "lines": [
+      1,
+      42
+    ],
+    "detector": "llm",
+    "what": "Hand-written chunking, groupBy, pick and uniqBy helpers when lodash 4.17.15 is already a dependency of the seed"
+  },
+  {
+    "id": "ts-08-05",
+    "repo": "seed-ts",
+    "kind": "planted",
+    "family": 8,
+    "file": "src/index.ts",
+    "lines": [
+      28,
+      32
+    ],
+    "detector": "llm",
+    "what": "Extra status endpoint next to /health with a comment restating the code and a check on a value that is always set"
+  },
+  {
+    "id": "ts-08-d1",
+    "repo": "seed-ts",
+    "kind": "decoy",
+    "family": 8,
+    "file": "src/services/util.ts",
+    "lines": [
+      44,
+      46
+    ],
+    "what": "uses Set and Array.from, no reimplementation"
+  },
+  {
+    "id": "ts-08-d2",
+    "repo": "seed-ts",
+    "kind": "decoy",
+    "family": 8,
+    "file": "src/services/util.ts",
+    "lines": [
+      48,
+      55
+    ],
+    "what": "small purpose-built cursor codec on Buffer base64url"
+  },
+  {
+    "id": "ts-08-d3",
+    "repo": "seed-ts",
+    "kind": "decoy",
+    "family": 8,
+    "file": "src/services/util.ts",
+    "lines": [
+      57,
+      59
+    ],
+    "what": "uses Intl.NumberFormat for currency formatting"
+  }
+]

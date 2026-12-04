@@ -1,0 +1,49 @@
+import { Pool, QueryResultRow } from "pg";
+import { loadConfig } from "./config";
+
+const config = loadConfig();
+export const pool = new Pool({ connectionString: config.databaseUrl });
+
+export async function query<T extends QueryResultRow>(text: string, params: unknown[] = []): Promise<T[]> {
+  const result = await pool.query<T>(text, params);
+  return result.rows;
+}
+
+export async function searchProducts(term: string) {
+  return query(`SELECT id, name, price FROM products WHERE name ILIKE '%${term}%' ORDER BY name`);
+}
+
+export async function productsByCategory(category: string, limit = 50) {
+  return query("SELECT id, name, price FROM products WHERE category = $1 ORDER BY name LIMIT $2", [
+    category,
+    limit,
+  ]);
+}
+
+export async function insertOrder(customerId: number, total: number) {
+  try {
+    const rows = await query<{ id: number }>(
+      "INSERT INTO orders (customer_id, total) VALUES ($1, $2) RETURNING id",
+      [customerId, total],
+    );
+    return rows[0].id;
+  } catch (err) {
+    console.error("insertOrder failed", { customerId, err });
+    throw err;
+  }
+}
+
+export async function stockFor(skus: string[]) {
+  const marks = skus.map((_, i) => `$${i + 1}`).join(", ");
+  return query<{ sku: string; on_hand: number }>(
+    `SELECT sku, on_hand FROM stock WHERE sku IN (${marks})`,
+    skus,
+  );
+}
+
+// export async function legacyCustomers() {
+//   const client = await pool.connect();
+//   const res = await client.query("SELECT id, name, email FROM customers");
+//   client.release();
+//   return res.rows;
+// }

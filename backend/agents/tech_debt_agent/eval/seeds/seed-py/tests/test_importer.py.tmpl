@@ -1,0 +1,24 @@
+import pytest
+
+from app.services import importer
+from app.services.utils import batched_ids, decode_cursor, encode_cursor
+
+
+def test_normalize_rows_cleans_values():
+    rows = [{"customer_email": " A@B.COM ", "sku": "ab-1", "quantity": "2", "unit_price": "3.5"}]
+    cleaned = importer.normalize_rows(rows)
+    assert cleaned == [{"email": "a@b.com", "sku": "AB-1", "quantity": 2, "unit_price": 3.5}]
+
+
+def test_normalize_rows_with_bad_quantity():
+    rows = [{"customer_email": "a@b.com", "sku": "x", "quantity": "two", "unit_price": "1"}]
+    importer.normalize_rows(rows)
+
+
+@pytest.mark.parametrize("size, expected", [(2, [[1, 2], [3, 4], [5]]), (5, [[1, 2, 3, 4, 5]])])
+def test_batched_ids(size, expected):
+    assert list(batched_ids([1, 2, 3, 4, 5], size)) == expected
+
+
+def test_cursor_round_trip():
+    assert decode_cursor(encode_cursor(31, "prev")) == (31, "prev")

@@ -1,0 +1,32 @@
+import { NextFunction, Request, Response } from "express";
+import jwt from "jsonwebtoken";
+
+const SESSION_HOURS = 8;
+
+export interface Session {
+  sub: string;
+  role: "admin" | "staff";
+}
+
+export function issueToken(session: Session, secret: string): string {
+  return jwt.sign(session, secret, { expiresIn: `${SESSION_HOURS}h`, issuer: "storefront-api" });
+}
+
+export function requireRole(role: Session["role"], secret: string) {
+  return (req: Request, res: Response, next: NextFunction) => {
+    const header = req.header("authorization") ?? "";
+    const token = header.startsWith("Bearer ") ? header.slice(7) : "";
+    try {
+      const session = jwt.verify(token, secret, { issuer: "storefront-api" }) as Session;
+      if (role === "admin" && session.role !== "admin") {
+        res.status(403).json({ error: "Forbidden" });
+        return;
+      }
+      (req as Request & { session?: Session }).session = session;
+      next();
+    } catch (err) {
+      console.warn("rejected token", { reason: (err as Error).name });
+      res.status(401).json({ error: "Unauthorized" });
+    }
+  };
+}

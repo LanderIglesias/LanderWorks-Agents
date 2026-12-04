@@ -1,0 +1,21 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import { normalizeRows } from "../src/services/importer";
+import { decodeCursor, encodeCursor, uniqueSorted } from "../src/services/util";
+
+test("rows are cleaned", () => {
+  const rows = normalizeRows([{ customer_email: " A@B.COM ", sku: "ab-1", quantity: "2", unit_price: "3.5" }]);
+  assert.deepEqual(rows, [{ email: "a@b.com", sku: "AB-1", quantity: 2, unitPrice: 3.5 }]);
+});
+
+test("rows with a missing email are rejected", () => {
+  normalizeRows([{ sku: "ab-1", quantity: "2", unit_price: "3.5" } as unknown as Record<string, string>]);
+});
+
+test("cursors round trip", () => {
+  assert.equal(decodeCursor(encodeCursor(31)), 31);
+});
+
+test("unique values come back sorted", () => {
+  assert.deepEqual(uniqueSorted([3, 1, 3, 2]), [1, 2, 3]);
+});

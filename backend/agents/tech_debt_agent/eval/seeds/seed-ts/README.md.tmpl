@@ -1,0 +1,23 @@
+# Storefront API
+
+Back office API for a small online storefront: products, customers, orders,
+invoices and shipping quotes. Express, TypeScript and PostgreSQL.
+
+## Run
+
+```
+npm install
+npm run build
+npm start
+```
+
+Configuration comes from the environment, see `src/config.ts`. The tests use the
+built-in Node test runner: `npm test` after a build.
+
+## Layout
+
+- `src/index.ts` server setup
+- `src/routes/` HTTP endpoints
+- `src/services/` pricing, invoices, shipping, notifications and the CSV importer
+- `src/cli.ts` command line stock report
+- `tests/` test files

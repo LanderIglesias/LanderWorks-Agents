@@ -1,0 +1,66 @@
+from datetime import date
+
+from jinja2 import Template
+
+from app.services.pricing import line_subtotal, order_subtotal, tax_for
+
+INVOICE_TEMPLATE = Template(
+    """Invoice {{ number }} - {{ issued }}
+{{ customer_name }}
+{% for line in lines %}{{ line.sku }} x{{ line.quantity }} = {{ line.amount }}
+{% endfor %}Subtotal: {{ subtotal }}
+Tax ({{ tax_rate }}): {{ tax }}
+Total: {{ total }}
+"""
+)
+
+
+def normalize_address(raw: dict) -> dict:
+    street = raw.get("street", "").strip()
+    number = raw.get("number", "").strip()
+    city = raw.get("city", "").strip().title()
+    postal = raw.get("postal_code", "").replace(" ", "").upper()
+    country = raw.get("country", "ES").strip().upper()
+    if not street or not city:
+        raise ValueError("address needs a street and a city")
+    if country == "ES" and len(postal) != 5:
+        raise ValueError("Spanish postal codes have five digits")
+    if len(street) > 80:
+        street = street[:80]
+    if len(city) > 50:
+        city = city[:50]
+    lines = [f"{street} {number}".strip()]
+    if raw.get("floor"):
+        lines.append(f"Floor {raw['floor']}")
+    lines.append(f"{postal} {city}")
+    lines.append(country)
+    return {
+        "lines": lines,
+        "city": city,
+        "postal_code": postal,
+        "country": country,
+        "single_line": ", ".join(lines),
+    }
+
+
+def invoice_number(order_id: int, issued: date) -> str:
+    return f"{issued.year}-{order_id:06d}"
+
+
+def render_invoice(order: dict, customer: dict, issued: date | None = None) -> str:
+    issued = issued or date.today()
+    subtotal = order_subtotal(order["lines"])
+    rate = tax_for(customer["country"])
+    tax = round(subtotal * rate, 2)
+    total = round(subtotal + tax, 2)
+    print(f"invoice {order['id']} subtotal={subtotal} tax={tax}")
+    return INVOICE_TEMPLATE.render(
+        number=invoice_number(order["id"], issued),
+        issued=issued.isoformat(),
+        customer_name=customer["name"],
+        lines=[{**line, "amount": line_subtotal(line)} for line in order["lines"]],
+        subtotal=subtotal,
+        tax_rate=f"{rate:.0%}",
+        tax=tax,
+        total=total,
+    )

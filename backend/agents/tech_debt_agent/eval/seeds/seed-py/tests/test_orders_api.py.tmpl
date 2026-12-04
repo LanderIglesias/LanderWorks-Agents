@@ -1,0 +1,27 @@
+from unittest import mock
+
+from app.services import notifier
+
+
+def test_confirmation_is_sent():
+    order = {"id": 3, "status": "new"}
+    customer = {"name": "Acme SL", "email": "ops@acme.example"}
+    with mock.patch("app.services.notifier.smtplib.SMTP") as smtp:
+        notifier.send_order_confirmation(order, customer)
+    smtp.assert_called_once()
+
+
+def test_confirmation_message_has_recipient_and_subject():
+    order = {"id": 3, "status": "paid"}
+    customer = {"name": "Acme SL", "email": "ops@acme.example"}
+    with mock.patch("app.services.notifier.smtplib.SMTP") as smtp:
+        notifier.send_order_confirmation(order, customer)
+    sent = smtp.return_value.__enter__.return_value.send_message.call_args.args[0]
+    assert sent["To"] == "ops@acme.example"
+    assert "Payment confirmed" in sent["Subject"]
+
+
+def test_unknown_event_falls_back_to_plain_text():
+    order = {"id": 9}
+    text = notifier.describe_event("returned", order, {"country": "ES"})
+    assert text == "returned: 9"

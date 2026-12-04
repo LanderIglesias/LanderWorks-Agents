@@ -1,0 +1,22 @@
+import assert from "node:assert/strict";
+import test, { mock } from "node:test";
+import { describeEvent, renderPackingSlip } from "../src/services/notify";
+
+const order = { id: 3, status: "paid", total: 42.5, lines: [{ sku: "A-1", quantity: 2 }] };
+const customer = { name: "Acme SL", email: "ops@acme.example" };
+
+test("the confirmation callback is called", () => {
+  const send = mock.fn();
+  send(order, customer);
+  assert.equal(send.mock.calls.length, 1);
+});
+
+test("the packing slip lists every item and the total", () => {
+  const slip = renderPackingSlip(order, customer, ["Calle Mayor 12", "28013 Madrid", "ES"]);
+  assert.match(slip, /A-1\s+2/);
+  assert.match(slip, /Order total: 42.50/);
+});
+
+test("unknown events fall back to plain text", () => {
+  assert.equal(describeEvent("returned", order), "returned: 3");
+});

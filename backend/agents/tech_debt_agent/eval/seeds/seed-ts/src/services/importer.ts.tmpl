@@ -1,0 +1,84 @@
+import { readFile } from "node:fs/promises";
+import { query } from "../db";
+
+// Expected row layout:
+//   customer_email,sku,quantity,unit_price
+const REQUIRED_COLUMNS = ["customer_email", "sku", "quantity", "unit_price"];
+
+interface Row {
+  email: string;
+  sku: string;
+  quantity: number;
+  unitPrice: number;
+}
+
+/**
+ * Normalizes the rows of an orders file.
+ *
+ * @param records - The records read from the file.
+ * @returns The normalized rows.
+ */
+export function normalizeRows(records: Record<string, string>[]): Row[] {
+  if (!Array.isArray(records)) {
+    return [];
+  }
+  const normalized: Row[] = [];
+  for (const record of records) {
+    // Normalize the customer email
+    const email = record.customer_email.trim().toLowerCase();
+    // Normalize the SKU
+    const sku = record.sku.trim().toUpperCase();
+    // Parse the quantity and the unit price
+    const quantity = Number(record.quantity);
+    const unitPrice = Number(record.unit_price);
+    normalized.push({ email, sku, quantity, unitPrice });
+  }
+  return normalized;
+}
+
+export async function importOrders(path: string): Promise<number> {
+  try {
+    const text = await readFile(path, "utf-8");
+    const [header, ...body] = text.trim().split("\n");
+    const columns = header.split(",").map((c) => c.trim());
+    const missing = REQUIRED_COLUMNS.filter((name) => !columns.includes(name));
+    if (missing.length > 0) {
+      throw new Error(`missing columns: ${missing.join(", ")}`);
+    }
+    const records = body.map((line) => {
+      const cells = line.split(",");
+      return Object.fromEntries(columns.map((name, i) => [name, cells[i] ?? ""]));
+    });
+    const rows = normalizeRows(records);
+    const byCustomer = new Map<string, Row[]>();
+    for (const row of rows) {
+      const list = byCustomer.get(row.email) ?? [];
+      list.push(row);
+      byCustomer.set(row.email, list);
+    }
+    let created = 0;
+    for (const [email, lines] of byCustomer) {
+      const customers = await query<{ id: number }>("SELECT id FROM customers WHERE email = $1", [email]);
+      if (customers.length === 0) {
+        console.warn(`skipping unknown customer ${email}`);
+        continue;
+      }
+      const total = lines.reduce((sum, l) => sum + l.quantity * l.unitPrice, 0);
+      const order = await query<{ id: number }>(
+        "INSERT INTO orders (customer_id, total) VALUES ($1, $2) RETURNING id",
+        [customers[0].id, total],
+      );
+      for (const l of lines) {
+        await query(
+          "INSERT INTO order_lines (order_id, sku, quantity, unit_price) VALUES ($1, $2, $3, $4)",
+          [order[0].id, l.sku, l.quantity, l.unitPrice],
+        );
+      }
+      created += 1;
+    }
+    return created;
+  } catch (error) {
+    console.error("An error occurred while importing orders:", error);
+    throw new Error("Import failed");
+  }
+}

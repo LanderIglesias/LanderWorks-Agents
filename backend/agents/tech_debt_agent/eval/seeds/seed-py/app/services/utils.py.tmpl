@@ -1,0 +1,58 @@
+import base64
+import json
+from datetime import date
+from itertools import islice
+
+
+def chunk_list(items: list, size: int) -> list[list]:
+    """Split a list into chunks of the given size."""
+    if size <= 0:
+        raise ValueError("size must be greater than zero")
+    return [items[start : start + size] for start in range(0, len(items), size)]
+
+
+def merge_dicts(*dicts: dict) -> dict:
+    """Merge several dictionaries; later ones win."""
+    merged = {}
+    for current in dicts:
+        for key, value in current.items():
+            merged[key] = value
+    return merged
+
+
+def count_by(items: list, key) -> dict:
+    """Count the items by the value returned by `key`."""
+    counts = {}
+    for item in items:
+        group = key(item)
+        if group in counts:
+            counts[group] = counts[group] + 1
+        else:
+            counts[group] = 1
+    return counts
+
+
+def to_iso_string(value: date) -> str:
+    """Format a date as YYYY-MM-DD."""
+    return f"{value.year:04d}-{value.month:02d}-{value.day:02d}"
+
+
+def batched_ids(ids, size):
+    iterator = iter(ids)
+    while batch := list(islice(iterator, size)):
+        yield batch
+
+
+def encode_cursor(last_id: int, direction: str = "next") -> str:
+    payload = json.dumps({"id": last_id, "dir": direction}, separators=(",", ":"))
+    return base64.urlsafe_b64encode(payload.encode()).decode().rstrip("=")
+
+
+def decode_cursor(cursor: str) -> tuple[int, str]:
+    padded = cursor + "=" * (-len(cursor) % 4)
+    payload = json.loads(base64.urlsafe_b64decode(padded))
+    return int(payload["id"]), payload["dir"]
+
+
+def parse_day(value: str) -> date:
+    return date.fromisoformat(value)

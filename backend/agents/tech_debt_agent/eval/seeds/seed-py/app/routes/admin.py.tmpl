@@ -1,0 +1,61 @@
+import logging
+import shutil
+
+from fastapi import APIRouter, HTTPException
+
+from app.config import CACHE_DIR
+from app.services import importer
+
+logger = logging.getLogger(__name__)
+
+router = APIRouter(prefix="/admin", tags=["admin"])
+
+
+def build_response(payload: dict, status: str = "success", message: str | None = None) -> dict:
+    """Build a standard response for the admin endpoints.
+
+    Args:
+        payload: The data to include in the response.
+        status: The status of the response.
+        message: An optional message.
+
+    Returns:
+        A dictionary with the response.
+    """
+    response = {"status": status, "data": payload}
+    if message is not None:
+        response["message"] = message
+    return response
+
+
+def validate_items(items: list[dict]) -> list[dict]:
+    """Validate the items received by the endpoint."""
+    if not isinstance(items, list):
+        raise ValueError("items must be a list")
+    return [item for item in items if isinstance(item, dict)]
+
+
+@router.post("/cache/purge")
+def purge_cache():
+    try:
+        shutil.rmtree(CACHE_DIR)
+    except OSError as exc:
+        logger.warning("cache purge failed: %s", exc)
+        raise HTTPException(status_code=500, detail=str(exc))
+    return {"purged": True}
+
+
+@router.post("/import")
+def run_import(path: str):
+    try:
+        created = importer.import_orders_file(path)
+    except importer.ImportFailed:
+        raise HTTPException(status_code=422, detail="The file could not be imported")
+    return {"created": created}
+
+
+@router.post("/rescale")
+def rescale(items: list[dict], double: bool = False):
+    factor = 2 if double else 1
+    rescaled = [{**item, "value": item["value"] * factor} for item in validate_items(items)]
+    return build_response({"items": rescaled, "count": len(rescaled)})

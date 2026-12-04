@@ -1,0 +1,91 @@
+from app.config import TAX_REGIONS
+
+PROMOS = {
+    "WELCOME10": 0.10,
+    "SPRING15": 0.15,
+    "PARTNER20": 0.20,
+}
+
+
+def round_money(value: float) -> float:
+    return round(value + 1e-9, 2)
+
+
+def line_subtotal(line: dict) -> float:
+    return round_money(line["quantity"] * line["unit_price"])
+
+
+def order_subtotal(lines: list[dict]) -> float:
+    return round_money(sum(line_subtotal(line) for line in lines))
+
+
+def calculate_price(order: dict, customer: dict) -> float:
+    subtotal = order_subtotal(order["lines"])
+    quantity = sum(line["quantity"] for line in order["lines"])
+    discount = 0.0
+
+    if customer["tier"] == "gold":
+        discount = 0.12
+        if subtotal > 2000:
+            discount += 0.03
+        if quantity > 100:
+            discount += 0.02
+    elif customer["tier"] == "silver":
+        discount = 0.06
+        if subtotal > 1500:
+            discount += 0.02
+        elif subtotal > 800:
+            discount += 0.01
+    elif customer["tier"] == "standard":
+        if subtotal > 3000:
+            discount = 0.05
+        elif subtotal > 1000:
+            discount = 0.03
+        elif quantity > 50:
+            discount = 0.02
+    else:
+        discount = 0.0
+
+    promo = order.get("promo_code")
+    if promo:
+        code = promo.upper()
+        if code in PROMOS:
+            if code == "PARTNER20" and customer["tier"] != "gold":
+                discount += 0.05
+            elif code == "SPRING15" and quantity < 5:
+                discount += 0.0
+            else:
+                discount += PROMOS[code]
+        elif code.startswith("VIP") and customer["tier"] == "gold":
+            discount += 0.08
+        elif code.startswith("BULK") and quantity >= 200:
+            discount += 0.07
+
+    if discount > 0.35:
+        discount = 0.35
+
+    net = subtotal * (1 - discount)
+
+    shipping = 0.0
+    if order.get("express"):
+        shipping = 14.5
+        if customer["country"] not in ("ES", "PT"):
+            shipping += 9.0
+        if subtotal > 1200:
+            shipping = shipping / 2
+    elif subtotal < 150:
+        shipping = 6.9
+        if customer["country"] != "ES":
+            shipping += 4.0
+
+    rate = TAX_REGIONS.get(customer["country"])
+    if rate is None:
+        rate = 0.21 if customer["country"] in ("AD", "GI") else 0.0
+    if customer.get("tax_exempt") and customer["country"] == "ES":
+        rate = 0.0
+
+    return round_money((net + shipping) * (1 + rate))
+
+
+def tax_for(country: str) -> float:
+    return TAX_REGIONS.get(country, 0.0)

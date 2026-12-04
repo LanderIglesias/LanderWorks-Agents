@@ -1,0 +1,24 @@
+import os
+from pathlib import Path
+
+import yaml
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+DB_PATH = os.environ.get("ORDERDESK_DB", str(BASE_DIR / "orderdesk.sqlite3"))
+CACHE_DIR = BASE_DIR / ".cache"
+
+SHIPPING_API_URL = "https://api.parcelhub.example/v2"
+SHIPPING_API_KEY = "{{SECRET:py_config}}"
+
+SCHEMA_DIGEST = "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+CAPTCHA_SITE_KEY = "{{SECRET:py_site_key}}"
+
+TAX_REGIONS = {"ES": 0.21, "PT": 0.23, "FR": 0.20, "DE": 0.19}
+
+
+def load_overrides(path: str | None = None) -> dict:
+    target = Path(path or os.environ.get("ORDERDESK_OVERRIDES", BASE_DIR / "overrides.yaml"))
+    if not target.exists():
+        return {}
+    with open(target, encoding="utf-8") as handle:
+        return yaml.safe_load(handle) or {}

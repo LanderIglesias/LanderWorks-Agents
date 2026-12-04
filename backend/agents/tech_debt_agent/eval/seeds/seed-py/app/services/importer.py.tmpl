@@ -1,0 +1,94 @@
+import csv
+import logging
+from collections.abc import Iterable
+from pathlib import Path
+
+from app import db
+from app.services.pricing import order_subtotal
+
+logger = logging.getLogger(__name__)
+
+# Expected row layout:
+#   customer_email,sku,quantity,unit_price
+REQUIRED_COLUMNS = ("customer_email", "sku", "quantity", "unit_price")
+
+
+class ImportFailed(Exception):
+    pass
+
+
+def normalize_rows(rows: Iterable[dict]) -> list[dict]:
+    """Normalize the rows of an orders file.
+
+    Args:
+        rows: The rows read from the file.
+
+    Returns:
+        A list with the normalized rows.
+    """
+    if rows is None:
+        return []
+    normalized: list[dict] = []
+    for row in rows:
+        # Normalize the customer email
+        email = row["customer_email"].strip().lower()
+        # Normalize the SKU
+        sku = row["sku"].strip().upper()
+        # Parse the quantity and the unit price
+        quantity = int(row["quantity"])
+        unit_price = float(row["unit_price"])
+        normalized.append(
+            {"email": email, "sku": sku, "quantity": quantity, "unit_price": unit_price}
+        )
+    return normalized
+
+
+def import_orders_file(path: Path) -> int:
+    try:
+        with open(path, newline="", encoding="utf-8") as handle:
+            reader = csv.DictReader(handle)
+            missing = [name for name in REQUIRED_COLUMNS if name not in (reader.fieldnames or [])]
+            if missing:
+                raise ImportFailed(f"missing columns: {', '.join(missing)}")
+            rows = normalize_rows(reader)
+        by_customer: dict[str, list[dict]] = {}
+        for row in rows:
+            by_customer.setdefault(row["email"], []).append(row)
+        created = 0
+        with db.connect() as conn:
+            for email, lines in by_customer.items():
+                customer = conn.execute(
+                    "SELECT id FROM customers WHERE email = ?", (email,)
+                ).fetchone()
+                if customer is None:
+                    logger.warning("skipping unknown customer %s", email)
+                    continue
+                total = order_subtotal(lines)
+                cursor = conn.execute(
+                    "INSERT INTO orders (customer_id, total) VALUES (?, ?)",
+                    (customer["id"], total),
+                )
+                conn.executemany(
+                    "INSERT INTO order_lines (order_id, sku, quantity, unit_price) VALUES (?, ?, ?, ?)",
+                    [
+                        (cursor.lastrowid, l["sku"], l["quantity"], l["unit_price"])
+                        for l in lines
+                    ],
+                )
+                created += 1
+        logger.info("imported %s orders from %s", created, path)
+        return created
+    except Exception as exc:
+        logger.exception("An error occurred while importing orders")
+        raise ImportFailed("Import failed") from exc
+
+
+def preview(path: Path, limit: int = 5) -> list[dict]:
+    with open(path, newline="", encoding="utf-8") as handle:
+        reader = csv.DictReader(handle)
+        rows = []
+        for index, row in enumerate(reader):
+            if index >= limit:
+                break
+            rows.append(row)
+    return rows
