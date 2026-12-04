@@ -194,6 +194,14 @@ repository's own tests.
 - Claude reviews a selection of files within a fixed byte budget, not the whole repo,
   and returns at most 20 findings.
 - Public repositories only.
+- When the Claude review fails (for example a truncated response), family 8 is reported as
+  not analyzed, but family 5 is still reported as complete with only its lizard half, and
+  scores higher for it. The failed call is still billed. Seen in 3 of 10 analyses of the
+  evaluation (`eval/README.md`). Not fixed: a family should be marked partial when one of its
+  detectors fails.
+- The debug rules (semgrep `console-log`, ruff `T20`) flag intended output too: a server's
+  startup log and a CLI's own `print` calls. Not fixed: they need an exception for startup
+  logs and CLI entry points.
 - The minimum fixed version in CVE findings is chosen by comparing only the numbers in
   each version, so pre-releases (`1.0.0rc1` vs `1.0.0`) can be ordered wrongly and the
   suggested version may be off for those packages. Fix: `packaging.version` for PyPI
