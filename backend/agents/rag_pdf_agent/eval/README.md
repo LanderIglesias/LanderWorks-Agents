@@ -73,7 +73,7 @@ Ten question types, chosen to probe different failure modes:
 3. **Family-bias check** (`grades_report.py`): for each configuration, how often Sonnet graded above
    or below the automatic rule. Sonnet and Haiku are both Claude models, so this checks whether Sonnet
    favours Haiku.
-4. **Human review** of the borderline cases (Q8, Q17, Q29, Q30). **Pending.**
+4. **Human review** of the borderline cases (Q8, Q17, Q29, Q30). Done by the author on 2026-11-19.
 
 **Retrieval metrics** (computed once per question; they don't depend on the answer model):
 
@@ -219,7 +219,7 @@ machine, and that is the main limitation.
 - **Two checks can't be reproduced from the repo:** the per-batch grades behind the Q29 inconsistency
   and the check of Haiku's extra content against the PDF text were done during the analysis, but
   their working files are not committed.
-- **Human review pending** for Q8, Q17, Q29 and Q30.
+- **One human reviewer.** The borderline cases (Q8, Q17, Q29 and Q30) were reviewed by the author alone, on 2026-11-19.
 
 ## Reproducing it
 
