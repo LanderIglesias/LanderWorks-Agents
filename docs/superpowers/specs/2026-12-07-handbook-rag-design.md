@@ -1,8 +1,8 @@
 # Handbook RAG: preguntas sobre el manual interno de GitLab
 
-Fecha: 2026-12-07 · Estado: pendiente de aprobación · Código (cuando exista): `backend/agents/handbook_rag/`
+Fecha: 2026-12-07 · Estado: aprobado el 2026-12-07 · Código (cuando exista): `backend/agents/handbook_rag/`
 
-Las decisiones marcadas con **[propuesta]** las ha tomado quien escribe el diseño y el autor puede cambiarlas. El resto se acordó en la conversación del 2026-12-07.
+Las decisiones marcadas con **[propuesta]** las tomó quien escribió el diseño y el autor las aprobó con el documento. El resto se acordó en la conversación del 2026-12-07.
 
 ## Intención
 
@@ -86,9 +86,9 @@ Vive en `backend/agents/handbook_rag/`, con su propia aplicación FastAPI, su pr
 
 - **Semántica:** `text-embedding-3-small` a 768 dimensiones en `halfvec(768)`. **[propuesta]** Es una API, así que funciona igual en local y en 512 MB. Indexar cuesta unos 0,25 $ (unos 12 millones de tokens a 0,02 $ el millón) y el coste por pregunta es inapreciable.
 - **Sin índice aproximado al principio. [propuesta]** Recorrer 61.000 vectores de forma exacta evita que el filtro de rol haga perder resultados y ahorra espacio. HNSW se añade solo si la búsqueda semántica supera 500 ms de p95 con la base despierta. Se mide en local en la fase 1 y en Neon en la fase 5. Si hace falta, se usa con `hnsw.iterative_scan` para que el filtro no deje la lista corta, y se vuelve a medir la fila de la demo.
-- **Palabras:** `tsvector` en inglés, con más peso para título y encabezados. Los términos de la pregunta se unen con OR, porque con AND una pregunta natural casi nunca encontraría nada. Se ordena con `ts_rank_cd`. Esto **no es BM25**: no tiene en cuenta lo rara que es una palabra. El README lo dice y no lo llama BM25.
+- **Palabras:** `tsvector` en inglés, con más peso para título y encabezados. Los términos de la pregunta se unen con OR, porque con AND una pregunta natural casi nunca encontraría nada. Se ordena con `ts_rank_cd`. Esto **no es BM25**: ordena por *cover density* (lo juntos que aparecen los términos) y no tiene en cuenta lo rara que es una palabra. El README lo dice y no lo llama BM25 en ningún sitio. La fase 1 mide precisión y latencia de esta opción frente a dos alternativas: `websearch_to_tsquery`, y OR sin las palabras demasiado comunes.
 - **Fusión:** RRF con k = 60 sobre los 50 primeros de cada lista.
-- **Espacio:** la fase 1 indexa primero 5.000 fragmentos, mide el tamaño real (tablas e índices) y lo extrapola. Si el total pasa de 700 MB se baja a 512 dimensiones antes de indexar todo. Los 300 MB restantes son margen para la caché y las actualizaciones. Si aun así no cabe, la demo deja fuera `job-description-library` y lo indica; la versión local y la evaluación siguen completas.
+- **Espacio:** la fase 1 indexa primero 5.000 fragmentos, mide el tamaño real (tablas e índices) y lo extrapola. Si el total pasa de 700 MB se baja a 512 dimensiones y se vuelve a medir antes de indexar todo. Se documenta el tamaño real, no solo la estimación. Los 300 MB restantes son margen para la caché y las actualizaciones. Si aun así no cabe, la demo deja fuera `job-description-library` y lo indica; la versión local y la evaluación siguen completas.
 
 ### División de la pregunta
 
@@ -127,7 +127,7 @@ Cinco grupos de acceso, asignados por carpeta en un archivo versionado (`access.
 - El filtro va en el `WHERE` de las dos búsquedas, antes de ordenar y limitar. Existe una sola función de búsqueda y el rol es obligatorio. El servidor traduce el rol a grupos; el cliente nunca los envía.
 - La caché de respuestas incluye el rol en la clave.
 
-**Límite declarado:** una página general puede mencionar o enlazar otra restringida. Ese texto pertenece a la página general y se puede mostrar. Lo que no puede aparecer es contenido o una cita de la página restringida.
+**Límite declarado:** una página general puede mencionar o enlazar otra restringida. Ese texto pertenece a la página general y se puede mostrar. Lo que no puede aparecer es contenido o una cita de la página restringida. El README explica que esa mención no es una fuga.
 
 **Pruebas de fuga** (en CI, con Postgres real y un conjunto pequeño de documentos inventados con textos señuelo únicos):
 - Cada rol contra cada grupo prohibido, en todas las configuraciones: ningún fragmento prohibido en los resultados, en el contexto enviado al modelo ni en las citas.
@@ -137,9 +137,9 @@ Cinco grupos de acceso, asignados por carpeta en un archivo versionado (`access.
 
 ## Evaluación
 
-**Versión fija:** el commit indicado arriba, en una base de datos local solo para evaluar, distinta de la de desarrollo. La sincronización nunca la toca. `access.yml` se cierra antes de redactar las preguntas sin permiso. Antes de ejecutar el test se congelan también las dimensiones, la forma de cortar y los demás parámetros, y los resultados guardan todos esos valores.
+**Versión fija:** el commit indicado arriba, en una base de datos local solo para evaluar, distinta de la de desarrollo. La sincronización nunca la toca: `sync` se niega a ejecutarse si el nombre de la base contiene `eval`. `access.yml` se cierra antes de redactar las preguntas sin permiso. Antes de ejecutar el test se congelan también las dimensiones, la forma de cortar y los demás parámetros, y los resultados guardan todos esos valores.
 
-**Preguntas:** 100, en inglés. Claude redacta borradores y el autor revisa todas.
+**Preguntas:** 100, en inglés. Claude redacta borradores y el autor revisa todas, en lotes de 25 con una semana entre lotes. Las de desarrollo van primero, para poder avanzar mientras se revisa el resto. Si la revisión se atasca, se recorta a 80 antes de congelar el test. Reparto del recorte, por confirmar en la fase 2: 20 por tipo (autor) o 28 directas, 28 comparativas, 12 sin respuesta y 12 sin permiso (propuesta, porque 20 por tipo quitaría sobre todo comparativas, que es lo que más interesa medir).
 
 | Tipo | Desarrollo | Test |
 |---|---|---|
@@ -193,8 +193,8 @@ Los resultados se dan por tipo de pregunta y con intervalos de confianza (bootst
 - Tope global diario de 45 preguntas sin caché, guardado en Postgres porque el disco de Render se borra. Límite por IP: 2 por minuto y 10 al día.
 - Pregunta de 500 caracteres como máximo y respuesta limitada.
 - Caché de respuestas en Postgres, con clave de pregunta normalizada (solo minúsculas y espacios; nunca por parecido), rol, configuración y commit. Las preguntas de ejemplo de la interfaz se precalculan después de cada sincronización y no gastan cuota.
-- Al agotar la cuota, la demo lo explica y siguen funcionando las preguntas de ejemplo. No se pasa nunca a un modelo de pago.
-- El único gasto posible es el de embeddings en OpenAI: céntimos, con saldo prepago y sin recarga automática.
+- Al agotar la cuota, la demo lo explica y siguen funcionando las preguntas de ejemplo. No se pasa nunca a un modelo de pago. El README aclara que el límite es del plan gratuito de Groq, no del sistema, y que en un entorno real se usaría un plan de pago o un modelo local.
+- El único gasto posible es el de embeddings en OpenAI: alrededor de 1 $ en total, con saldo prepago, sin recarga automática y con un tope de 5 $. El autor lo comprueba en el panel de OpenAI antes de indexar. Además, el indexador se detiene al llegar a un gasto máximo por ejecución.
 - No se guardan IP en la base de datos.
 
 ## Interfaz
@@ -215,7 +215,7 @@ Una sola página, en inglés como el manual **[propuesta]**: selector de rol, pr
 └───────────────────────────────────────────────────────┘
 ```
 
-El diseño visual se trabaja en su fase.
+El diseño visual se trabaja en su fase. El README va en español con un resumen en inglés.
 
 ## Fases
 
@@ -232,7 +232,7 @@ Cada una tiene su propio plan y deja algo que funciona.
 - **El reordenado o la división pueden no aportar nada.** Se publica igual.
 - **`ts_rank_cd` con OR puede ser lento o poco preciso** con palabras muy comunes. Se mide en la fase 1.
 - **Los planes gratuitos cambian.** Por eso la demo va al final y el modelo se cambia con una variable de entorno.
-- **Revisar 100 preguntas lleva horas al autor.** Es el trabajo manual más grande y no se puede delegar sin perder credibilidad.
+- **Revisar 100 preguntas lleva horas al autor, y cuatro lotes semanales son unas cuatro semanas de calendario.** Es el trabajo manual más grande y no se puede delegar sin perder credibilidad.
 - **GitHub desactiva los workflows programados** de un repo público tras 60 días sin actividad. Se reactivan a mano.
 
 ## Queda a criterio de quien lo construya
