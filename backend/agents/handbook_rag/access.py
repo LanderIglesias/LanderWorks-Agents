@@ -1,0 +1,26 @@
+"""Qué grupo protege cada carpeta y qué grupos ve cada rol. Falla cerrado."""
+
+from pathlib import Path
+
+import yaml
+
+ACCESS_FILE = Path(__file__).with_name("access.yml")
+_config = yaml.safe_load(ACCESS_FILE.read_text(encoding="utf-8"))
+ROLES: dict[str, list[str]] = _config["roles"]
+FOLDERS: dict[str, str] = _config["folders"]
+
+
+class UnknownRole(ValueError):
+    pass
+
+
+def groups_for_role(role: str) -> list[str]:
+    if role not in ROLES:
+        raise UnknownRole(f"Rol desconocido: {role!r}")
+    return ROLES[role]
+
+
+def group_for_path(path: str) -> str | None:
+    """Grupo de una ruta relativa a content/, o None si su carpeta no está asignada."""
+    parts = path.split("/")
+    return FOLDERS.get("/".join(parts[:2])) or FOLDERS.get(parts[0])
