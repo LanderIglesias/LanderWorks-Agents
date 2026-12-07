@@ -1,0 +1,23 @@
+# Postgres del Handbook RAG (backend/agents/handbook_rag). Puerto 5437 para no
+# chocar con los de los demás agentes. Solo accesible desde esta máquina.
+name: handbook-rag
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: handbook
+      POSTGRES_PASSWORD: handbook
+      POSTGRES_DB: handbook_dev
+    ports:
+      - "127.0.0.1:5437:5432"
+    volumes:
+      - handbook_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U handbook -d handbook_dev"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  handbook_pgdata:
