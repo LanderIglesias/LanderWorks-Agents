@@ -44,7 +44,7 @@ El público es quien contrata: alguien que abre el README, mira la tabla de resu
 ## Datos comprobados (2026-12-07)
 
 - Repositorio `gitlab.com/gitlab-com/content-sites/handbook`, commit `dc714adfd5f8060ec9c70b10bb0dfb75e65464ce`: 4.616 archivos `.md` en `content/`, 6,3 millones de palabras y 48 MB. 1.300 archivos tienen tablas y 969 usan shortcodes de Hugo.
-- Unos 61.000 fragmentos si se corta por secciones con un máximo de 350 palabras (estimación con un script rápido).
+- 57.571 fragmentos al cortar por secciones con un máximo de 350 palabras (medido en la fase 1; la estimación previa era de unos 61.000).
 - Unos 450 commits en la semana del 30 de noviembre al 6 de diciembre.
 - `LICENSE` es MIT, pero habla de "software". No está claro que cubra el texto, así que el contenido no se copia al repo: se descarga con un script y se cita la fuente.
 - Neon gratis: 1 GB por proyecto, 100 CU-horas al mes y pgvector 0.8.7. No tiene `pg_search`.
@@ -57,7 +57,7 @@ El público es quien contrata: alguien que abre el README, mira la tabla de resu
 **Cómo se construye:**
 - **A. Pasos fijos sobre Postgres (elegida).** Cabe en el plan gratuito, reutiliza lo conocido y permite medir cada paso. Es menos flexible con preguntas muy enrevesadas.
 - B. Agente con herramientas de búsqueda. Más flexible, pero más lento, más difícil de evaluar y agota antes los límites gratuitos.
-- C. Qdrant o Elasticsearch con LlamaIndex. Añade otro servicio; con unos 61.000 fragmentos no se espera que haga falta.
+- C. Qdrant o Elasticsearch con LlamaIndex. Añade otro servicio; con 57.571 fragmentos no hace falta.
 
 **Qué documentos:** el manual de GitLab (elegido) frente a normativa española (se parece más a un buscador legal) y una empresa ficticia (convence menos).
 
@@ -84,11 +84,11 @@ Vive en `backend/agents/handbook_rag/`, con su propia aplicación FastAPI, su pr
 
 ### Búsqueda
 
-- **Semántica:** `text-embedding-3-small` a 768 dimensiones en `halfvec(768)`. **[propuesta]** Es una API, así que funciona igual en local y en 512 MB. Indexar cuesta unos 0,25 $ (unos 12 millones de tokens a 0,02 $ el millón) y el coste por pregunta es inapreciable.
-- **Sin índice aproximado al principio. [propuesta]** Recorrer 61.000 vectores de forma exacta evita que el filtro de rol haga perder resultados y ahorra espacio. HNSW se añade solo si la búsqueda semántica supera 500 ms de p95 con la base despierta. Se mide en local en la fase 1 y en Neon en la fase 5. Si hace falta, se usa con `hnsw.iterative_scan` para que el filtro no deje la lista corta, y se vuelve a medir la fila de la demo.
-- **Palabras:** `tsvector` en inglés, con más peso para título y encabezados. Los términos de la pregunta se unen con OR, porque con AND una pregunta natural casi nunca encontraría nada. Se ordena con `ts_rank_cd`. Esto **no es BM25**: ordena por *cover density* (lo juntos que aparecen los términos) y no tiene en cuenta lo rara que es una palabra. El README lo dice y no lo llama BM25 en ningún sitio. La fase 1 mide precisión y latencia de esta opción frente a dos alternativas: `websearch_to_tsquery`, y OR sin las palabras demasiado comunes.
+- **Semántica:** `text-embedding-3-small` a 768 dimensiones en `halfvec(768)`. **[propuesta]** Es una API, así que funciona igual en local y en 512 MB. Indexar costó 0,196 $ (0,215 $ con la muestra previa de 5.000) y el coste por pregunta es inapreciable.
+- **Sin índice aproximado al principio. [propuesta]** Recorrer 57.571 vectores de forma exacta evita que el filtro de rol haga perder resultados y ahorra espacio. HNSW se añade solo si la búsqueda semántica supera 500 ms de p95 con la base despierta. Se mide en local en la fase 1 y en Neon en la fase 5. **Fase 1:** p95 de 24 ms con el rol `security`, así que no se añade (`results/probes_local.json`). Si hace falta, se usa con `hnsw.iterative_scan` para que el filtro no deje la lista corta, y se vuelve a medir la fila de la demo.
+- **Palabras:** `tsvector` en inglés, con más peso para título y encabezados. Los términos de la pregunta se unen con OR, porque con AND una pregunta natural casi nunca encontraría nada. Se ordena con `ts_rank_cd`. Esto **no es BM25**: ordena por *cover density* (lo juntos que aparecen los términos) y no tiene en cuenta lo rara que es una palabra. El README lo dice y no lo llama BM25 en ningún sitio. La fase 1 mide precisión y latencia de esta opción frente a dos alternativas: `websearch_to_tsquery`, y OR sin las palabras demasiado comunes. **Resultado de la fase 1:** con 20 sondeos, la híbrida acierta 18/20 con `websearch_to_tsquery` y 13/20 con OR, así que la opción por defecto pasa a ser `websearch_to_tsquery`. Con la búsqueda híbrida, la lista semántica compensa que AND encuentre poco por sí solo.
 - **Fusión:** RRF con k = 60 sobre los 50 primeros de cada lista.
-- **Espacio:** la fase 1 indexa primero 5.000 fragmentos, mide el tamaño real (tablas e índices) y lo extrapola. Si el total pasa de 700 MB se baja a 512 dimensiones y se vuelve a medir antes de indexar todo. Se documenta el tamaño real, no solo la estimación. Los 300 MB restantes son margen para la caché y las actualizaciones. Si aun así no cabe, la demo deja fuera `job-description-library` y lo indica; la versión local y la evaluación siguen completas.
+- **Espacio:** la fase 1 indexa primero 5.000 fragmentos, mide el tamaño real (tablas e índices) y lo extrapola. Si el total pasa de 700 MB se baja a 512 dimensiones y se vuelve a medir antes de indexar todo. Se documenta el tamaño real, no solo la estimación. **Fase 1:** la muestra proyectaba 330 MB y el índice completo ocupa 265 MB a 768 dimensiones. Los 300 MB restantes son margen para la caché y las actualizaciones. Si aun así no cabe, la demo deja fuera `job-description-library` y lo indica; la versión local y la evaluación siguen completas.
 
 ### División de la pregunta
 
