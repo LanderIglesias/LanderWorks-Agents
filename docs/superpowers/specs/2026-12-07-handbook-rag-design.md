@@ -223,8 +223,8 @@ Cada una tiene su propio plan y deja algo que funciona.
 
 1. **Índice y búsqueda en local:** descarga, fragmentos, medición de espacio, búsqueda semántica, por palabras e híbrida, filtro de rol y pruebas de fuga de la búsqueda.
 2. **Evaluación de la búsqueda:** preguntas revisadas y congeladas, división, reordenado y tabla C0-C6.
-3. **Respuestas e interfaz en local:** citas, negativas, caché, pruebas de fuga de extremo a extremo y evaluación de respuestas. **Aquí el proyecto ya se puede publicar en el portfolio.**
-4. **Actualización:** `sync` incremental.
+3. **Respuestas e interfaz en local:** citas, negativas, caché, pruebas de fuga de extremo a extremo y evaluación de respuestas. **Aquí el proyecto ya se puede publicar en el portfolio.** Pendiente de la fase 1: `search()` debe validar `limit` antes de exponerse en la API.
+4. **Actualización:** `sync` incremental. Pendiente de la fase 1: endurecer `measure links` para que exija un atributo `id=` exacto (hoy también acepta `data-id=`), porque será la red de seguridad de la sincronización.
 5. **Demo pública:** Neon, Render, Groq, límites, sincronización diaria y medición de la fila de la demo. Si los planes gratuitos han cambiado o no cabe, se documenta y se enseña con un vídeo.
 
 ## Riesgos

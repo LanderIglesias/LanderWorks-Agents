@@ -102,6 +102,9 @@ Se usa el *full-text search* de Postgres en inglés, con más peso para el títu
 - **Shortcodes de Hugo:** de los que envuelven texto se conserva el texto. Los que insertan datos que no están en el `.md` se pierden: **1.539** en el commit fijado. Los más frecuentes son `include` (293, cuyo texto vive fuera de `content/`), `engineering/design-document-header` (265), `member-by-name` (243) y `youtube` (131).
 - **Anclas:** la regla imita la de Hugo y acierta en 50 de 50 enlaces comprobados, pero no es la de Hugo. Hay 33 fragmentos (24 anclas distintas) con caracteres no ASCII en el ancla, por ejemplo `façade`, y no se ha comprobado ninguno.
 - 109 fragmentos tienen el mismo texto que otro (páginas casi duplicadas). Se indexan los dos y se paga uno.
+- **OR sin términos comunes:** las frecuencias se cuentan con todo el índice, incluidos los grupos restringidos, así que el orden de los resultados permitidos puede variar según lo que haya en grupos que el rol no ve. No filtra nada que no deba, y como el valor por defecto es `websearch` no afecta a la evaluación de la fase 2. Se corregirá si algún día se adopta esa variante.
+- **Corte por palabras y caracteres, no por tokens:** un fragmento muy denso en chino o japonés podría pasar del límite de 8.191 tokens del modelo. En este manual no ocurre.
+- **Comprobación de enlaces:** la expresión que busca el ancla también acepta `data-id=`, así que un ancla mal calculada podría contarse como "sección cambiada". No ha pasado en los 50 enlaces; se endurecerá en la fase 4.
 - La calidad de la búsqueda no está evaluada. Con una pregunta real (`"What should I do if I find a security vulnerability or suspect an incident?"`), los primeros resultados son a menudo páginas que mencionan las palabras sin ser la respuesta. Para eso están la evaluación y las mejoras de la fase 2.
 
 ## Fuente y licencia
