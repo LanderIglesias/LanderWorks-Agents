@@ -67,7 +67,9 @@ def test_odd_questions_do_not_fail(conn, question, mode, lexical):
 
 def test_quoted_terms_still_match(conn):
     load(conn, ["O'Brien wrote this", "nothing"])
-    hits = search(conn, "O'Brien \\ 'x' & |", "employee", embed=same_vector, mode="lexical")
+    hits = search(
+        conn, "O'Brien \\ 'x' & |", "employee", embed=same_vector, mode="lexical", lexical="or"
+    )
     assert [h.body for h in hits] == ["O'Brien wrote this"]
 
 
@@ -94,3 +96,10 @@ def test_limit_and_url(conn):
 def test_unknown_variant_raises(conn, wrong):
     with pytest.raises(ValueError):
         search(conn, "x", "employee", embed=same_vector, **wrong)
+
+
+def test_default_lexical_is_websearch(conn):
+    # Decidido con los sondeos de la fase 1: hybrid 18/20 con websearch frente a 13/20 con or
+    load(conn, ["escalation happens by pager"])
+    question = "escalation pager weekend holiday rotation"
+    assert search(conn, question, "employee", embed=same_vector, mode="lexical") == []

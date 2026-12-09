@@ -38,7 +38,7 @@ def search(
     *,
     embed: Callable[[list[str]], list[list[float]]],
     mode: Mode = "hybrid",
-    lexical: Lexical = "or",
+    lexical: Lexical = "websearch",  # medido en la fase 1: results/probes_local.json
     limit: int = 8,
 ) -> list[Hit]:
     groups = groups_for_role(role)
