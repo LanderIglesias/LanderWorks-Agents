@@ -1,0 +1,28 @@
+{
+  "total_mb": 265.172,
+  "projected_mb": 265.17,
+  "limit_mb": 700,
+  "fits": true,
+  "dims_to_use": 768,
+  "breakdown_mb": {
+    "chunks_table": 112.5,
+    "chunks_toast_and_maps": 91.25,
+    "index_tsv": 27.805,
+    "index_path_ord": 8.148,
+    "index_id": 1.25,
+    "index_other": 0.023,
+    "lexeme_df": 24.195
+  },
+  "index_meta": {
+    "dims": 768,
+    "model": "text-embedding-3-small",
+    "chunks": 57571,
+    "commit": "dc714adfd5f8060ec9c70b10bb0dfb75e65464ce",
+    "sample": null,
+    "max_words": 350,
+    "indexed_at": "2026-12-09T11:30:42+00:00",
+    "total_chunks": 57571,
+    "permissions_sha256": "91ca518e6c43853bea2ca480b2c0feadecbe44cad300fe0615a6978cbe331a49",
+    "chunker_version": 1
+  }
+}

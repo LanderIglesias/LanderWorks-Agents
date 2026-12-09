@@ -82,7 +82,7 @@ def main() -> None:
         "chunker_version": CHUNKER_VERSION,
         "max_words": MAX_WORDS,
         # read_text unifica los saltos de línea: mismo hash en Windows y en Linux
-        "access_sha256": hashlib.sha256(
+        "permissions_sha256": hashlib.sha256(
             ACCESS_FILE.read_text(encoding="utf-8").encode()
         ).hexdigest(),
         "chunks": len(chunks),

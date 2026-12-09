@@ -305,7 +305,7 @@ CREATE TABLE index_meta (only_row bool PRIMARY KEY DEFAULT true CHECK (only_row)
   - `download`: `git init`, `git fetch --depth 1 --filter=blob:limit=1m` del commit exacto y `checkout` solo de `content/`, con `core.longpaths=true` y `core.symlinks=false`. Si el commit ya está descargado, no hace nada.
   - `Embedder`: lotes de 100 y caché en SQLite con clave (modelo, dimensiones, sha256 del texto), guardada después de cada lote. El gasto se calcula con `usage` a 0,02 $ por millón de tokens y se comprueba antes de cada llamada. Reintentos: los del cliente de OpenAI.
   - `sample_chunks`: los `n` de menor `content_hash`. Es una muestra repartida y reproducible, no las primeras carpetas.
-  - CLI: imprime archivos, fragmentos, carpetas sin asignar, shortcodes perdidos y coste estimado (caracteres / 4). Pide confirmación salvo con `--yes`. Calcula todos los embeddings antes de abrir la transacción. `index_meta` guarda `commit`, `model`, `dims`, `chunker_version`, `max_words`, `access_sha256`, `chunks`, `total_chunks`, `sample` e `indexed_at` en ISO 8601 UTC.
+  - CLI: imprime archivos, fragmentos, carpetas sin asignar, shortcodes perdidos y coste estimado (caracteres / 4). Pide confirmación salvo con `--yes`. Calcula todos los embeddings antes de abrir la transacción. `index_meta` guarda `commit`, `model`, `dims`, `chunker_version`, `max_words`, `permissions_sha256`, `chunks`, `total_chunks`, `sample` e `indexed_at` en ISO 8601 UTC.
 - [ ] **Step 4: Comprobar que pasan.** El mismo comando → PASS.
 - [ ] **Step 5: Commit.** `feat(handbook-rag): descarga, embeddings con tope de gasto e indexado`
 
