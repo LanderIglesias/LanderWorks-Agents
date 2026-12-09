@@ -32,7 +32,7 @@ python -m backend.agents.handbook_rag.measure links         # results/links.json
 pytest tests/handbook_rag
 ```
 
-**Coste real:** 0,215 $ en total, con saldo prepago y sin recarga automática. El indexador enseña el coste estimado y pide confirmación antes de empezar. Se detiene al llegar a `--max-usd` (1 $ por defecto) y guarda cada lote en una caché (`data/embeddings.sqlite`) con clave de modelo, dimensiones y hash del texto. Si una ejecución se corta, lo ya pagado no se vuelve a pagar. Si se repite el indexado con la caché llena, cuesta 0 $.
+**Coste real:** 0,215 $ en total, con saldo prepago y sin recarga automática. El indexador enseña el coste estimado y pide confirmación antes de empezar. Comprueba el gasto antes de cada lote de 100 y se detiene al llegar a `--max-usd` (1 $ por defecto; como mucho se pasa en un lote, menos de 0,01 $) y guarda cada lote en una caché (`data/embeddings.sqlite`) con clave de modelo, dimensiones y hash del texto. Si una ejecución se corta, lo ya pagado no se vuelve a pagar. Si se repite el indexado con la caché llena, cuesta 0 $.
 
 El texto del manual y la caché están en `data/`, que git ignora.
 
@@ -61,7 +61,7 @@ No son la evaluación: sirven para elegir parámetros y no dicen nada sobre la c
 | **híbrida, `websearch_to_tsquery`** | **18/20** | 0,60 | 23,1 ms | 34,4 ms | 24,2 ms |
 | híbrida, OR sin términos comunes | 13/20 | 0,39 | 63,2 ms | 111 ms | 124 ms |
 
-Latencia en local, con la base despierta, 5 repeticiones por pregunta después de una pasada de calentamiento. Fuente: `results/probes_local.json`.
+Latencia en local, con la base despierta, 5 repeticiones por pregunta después de una pasada de calentamiento. Mide solo las consultas a Postgres: el embedding de la pregunta está precalculado, y una llamada a OpenAI añade su propio tiempo. Fuente: `results/probes_local.json`.
 
 **Decisiones:**
 - **Búsqueda por palabras:** `websearch_to_tsquery` pasa a ser la opción por defecto. En la búsqueda híbrida consigue 5 aciertos más que OR, y el criterio pedía 3. OR mezcla muchos fragmentos con palabras comunes que desplazan a los buenos. Se guardan los números de las tres variantes.
@@ -69,7 +69,7 @@ Latencia en local, con la base despierta, 5 repeticiones por pregunta después d
 - **OR sin términos comunes:** con el umbral del 10 % se descartan 28 de los 124 términos de los sondeos (*gitlab*, *team*, *manag*, *process*...) y ninguna pregunta se queda sin términos. Con el 20 % serían 15. El umbral se mantiene.
 - Con estos 20 sondeos, la búsqueda semántica sola iguala a la híbrida. Si la híbrida aporta algo se medirá con las preguntas de evaluación de la fase 2, no aquí.
 
-**Aproximación a Neon** (contenedor limitado a 0,25 CPU y 1 GB, `results/probes_neon-like.json`): p95 de 300 ms en la semántica, 298 ms en la híbrida con `websearch_to_tsquery` y 1.319 ms en la híbrida con OR. Solo es orientativo; no decide nada hasta medir en Neon en la fase 5.
+**Aproximación a Neon** (contenedor limitado a 0,25 CPU y 1 GB, `results/probes_neon-like.json`): con el rol `security`, p95 de 300 ms en la semántica, 298 ms en la híbrida con `websearch_to_tsquery` y 1.319 ms en la híbrida con OR. Solo es orientativo; no decide nada hasta medir en Neon en la fase 5.
 
 ### Enlaces
 
@@ -100,7 +100,7 @@ Se usa el *full-text search* de Postgres en inglés, con más peso para el títu
 ## Limitaciones
 
 - **Shortcodes de Hugo:** de los que envuelven texto se conserva el texto. Los que insertan datos que no están en el `.md` se pierden: **1.539** en el commit fijado. Los más frecuentes son `include` (293, cuyo texto vive fuera de `content/`), `engineering/design-document-header` (265), `member-by-name` (243) y `youtube` (131).
-- **Anclas:** la regla imita la de Hugo y acierta en 50 de 50 enlaces comprobados, pero no es la de Hugo. Hay 43 fragmentos con anclas que incluyen caracteres no ASCII (por ejemplo, `façade`) que no se han comprobado.
+- **Anclas:** la regla imita la de Hugo y acierta en 50 de 50 enlaces comprobados, pero no es la de Hugo. Hay 33 fragmentos (24 anclas distintas) con caracteres no ASCII en el ancla, por ejemplo `façade`, y no se ha comprobado ninguno.
 - 109 fragmentos tienen el mismo texto que otro (páginas casi duplicadas). Se indexan los dos y se paga uno.
 - La calidad de la búsqueda no está evaluada. Con una pregunta real (`"What should I do if I find a security vulnerability or suspect an incident?"`), los primeros resultados son a menudo páginas que mencionan las palabras sin ser la respuesta. Para eso están la evaluación y las mejoras de la fase 2.
 

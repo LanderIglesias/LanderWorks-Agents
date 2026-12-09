@@ -17,7 +17,7 @@ class UnknownRole(ValueError):
 def groups_for_role(role: str) -> list[str]:
     if role not in ROLES:
         raise UnknownRole(f"Rol desconocido: {role!r}")
-    return ROLES[role]
+    return list(ROLES[role])  # una copia: quien la modifique no amplía el rol
 
 
 def group_for_path(path: str) -> str | None:

@@ -51,3 +51,12 @@ def test_path_group(path, group):
 )
 def test_unassigned_path_has_no_group(path):
     assert group_for_path(path) is None
+
+
+def test_changing_returned_groups_does_not_widen_the_role():
+    groups = groups_for_role("employee")
+    try:
+        groups.append("security")
+    except AttributeError:
+        pass  # inmutable: también vale
+    assert set(groups_for_role("employee")) == {"general"}
