@@ -10,7 +10,21 @@
 
 **Spec:** `docs/superpowers/specs/2026-12-07-handbook-rag-design.md` (secciones "División de la pregunta", "Reordenado", "Permisos" y "Evaluación"). Fase 1: `docs/superpowers/plans/2026-12-07-handbook-rag-fase1.md` y `backend/agents/handbook_rag/README_handbook_rag.md`.
 
-## Decisiones que necesito del autor antes de ejecutar
+## Decisiones cerradas (2026-12-10)
+
+- **Embeddings: OpenAI `text-embedding-3-small` a 768 dimensiones**, como en la fase 1. C0 cuesta unos 0,20 $ y el acumulado del proyecto queda en unos 0,42 $. La parada dura de la Task 3 se mantiene.
+- **Número de preguntas:**
+
+| | Directas | Comparativas | Sin respuesta | Sin permiso | Total |
+|---|---|---|---|---|---|
+| Desarrollo | 10 | 10 | 5 | 5 | 30 |
+| Test | 25 | 25 | 10 | 10 | 70 |
+| **Total** | 35 | 35 | 15 | 15 | **100** |
+
+  Solo si la revisión se atasca, antes de congelar se recorta a 80 en total (28/28/12/12). Desarrollo se queda en 30 y el test pasa a 18/18/7/7 = 50.
+- **Aprobadas** las cinco decisiones de abajo: pooling ciego con las condiciones de la Task 9, lotes, `gpt-oss:20b`, `requirements-eval.txt` aparte, y ritmo de tres semanas con ejecución nativa y revisión independiente al final.
+
+## Decisiones que se pidieron al autor antes de ejecutar
 
 1. **Evidencias alternativas en test (el diseño se contradice).** El diseño pide revisar "los primeros resultados de todas las configuraciones" para aceptar todos los sitios con el mismo dato, y también congelar el test "antes de la primera ejecución". Revisar esos resultados ya es ejecutar sobre test. **Propuesta:** un paso de *pooling* después de congelar los parámetros con desarrollo y antes de congelar las preguntas. Por cada pregunta de test se enseñan solo las secciones de los 8 primeros de C0-C6 que no son ya evidencia, sin rangos, sin métricas y sin decir qué configuración las trajo. El autor marca cuáles responden la pregunta y después se congela. Como los parámetros ya no se pueden tocar, ver esas secciones no permite ajustar nada. La alternativa es no hacer pooling, y entonces las configuraciones que encuentren el dato en otra página saldrán castigadas.
 2. **Composición de los lotes.** El lote 1 lleva 25 preguntas de desarrollo: 10 directas, 10 comparativas y 5 sin permiso. Las 5 de desarrollo sin respuesta pasan al lote 2, porque la fase 2 no las puntúa (no hay evidencia que buscar; se usan en la fase 3) y así el lote 1 trae todo lo que hace falta para ajustar. Lote 2: esas 5 más 20 de test. Lotes 3 y 4: 25 de test cada uno.
@@ -282,8 +296,15 @@ Necesita el lote 1 revisado (Task 2), C0 indexado (Task 3), Ollama arrancado y l
 
 **Interfaces:**
 - Produces:
-  - `evaluate pool`. Escribe `data/pool_test.md`, que no se versiona, con cada pregunta de test y las secciones que no son evidencia de los 8 primeros de todas las configuraciones. Las agrupa y las ordena por ruta, sin rangos, sin métricas y sin configuración.
-  - `evaluate freeze`. Escribe `{"questions_sha256", "frozen_at", "params", "corrections": []}`.
+  - `evaluate pool`. Se ejecuta **una sola vez**, después de congelar con desarrollo todos los parámetros: configuraciones, chunker, dimensiones, RRF, detector, prompt y profundidad del reordenado.
+    - Los candidatos son los 8 primeros de cada una de las siete configuraciones, sin repetir `(path, anchor)`, sin la evidencia ya conocida y barajados con una semilla fija.
+    - Escribe `data/pool_test.md`, que no se versiona, con título, encabezado y un extracto corto de cada candidato. No dice la configuración, el rango ni la puntuación.
+    - El autor marca cada candidato como sí, no o no estoy seguro. "No estoy seguro" no se acepta.
+    - En las preguntas sin permiso, el pooling confirma la sección prohibida objetivo, no una respuesta.
+  - `evaluate freeze`. Escribe `{"questions_sha256", "frozen_at", "params", "pooling", "corrections": []}`.
+    - `pooling` guarda, por pregunta, cuántos candidatos se mostraron y cuántos se aceptaron.
+    - También guarda, por cada evidencia aceptada, cuántas configuraciones la encontraron, sin decir cuáles.
+    - El sha256 cubre el JSON de preguntas, que ya incluye las evidencias, más los parámetros.
   - `check_frozen(questions_path, freeze_path, params) -> None`. Lanza ValueError si el sha256 o los parámetros no coinciden. Un sha256 nuevo solo vale si la última corrección lo declara, con su `reason`.
 
 - [ ] **Step 1: Escribir los tests.**
@@ -294,6 +315,9 @@ def test_run_test_refuses_changed_questions()   # un byte cambiado -> ValueError
 def test_run_test_refuses_changed_params()      # otro RERANK_DEPTH -> ValueError
 def test_correction_with_reason_is_accepted()
 def test_pool_output_has_no_ranks_or_configs()
+def test_pool_dedupes_by_path_anchor_and_drops_known_evidence()
+def test_pool_refuses_second_run()              # ya existe freeze.json o un pool anterior -> se niega
+def test_unsure_marks_are_not_accepted()
 ```
 
 - [ ] **Step 2: Comprobar que fallan, implementar y comprobar que pasan.** Ejecutar `pytest tests/handbook_rag/test_evaluate.py -q`.
