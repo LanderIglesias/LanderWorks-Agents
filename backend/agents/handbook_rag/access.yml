@@ -1,0 +1,48 @@
+# Permisos simulados: todo el manual de GitLab es público.
+# Sin comodines ni valor por defecto: una carpeta que no está aquí no la ve nadie.
+roles:
+  employee: [general]
+  engineer: [general, engineering]
+  people_manager: [general, people]
+  finance_legal: [general, finance-legal]
+  security: [general, engineering, security]
+
+# Rutas relativas a content/
+folders:
+  handbook/engineering: engineering
+  handbook/security: security
+  handbook/finance: finance-legal
+  handbook/legal: finance-legal
+  handbook/people-group: people
+  handbook/total-rewards: people
+  handbook/hiring: people
+
+  job-description-library: general
+  handbook/_index.md: general
+  handbook/about: general
+  handbook/acquisitions: general
+  handbook/alliances: general
+  handbook/board-meetings: general
+  handbook/business-technology: general
+  handbook/ceo: general
+  handbook/communication: general
+  handbook/company: general
+  handbook/customer-experience: general
+  handbook/eba: general
+  handbook/enterprise-data: general
+  handbook/entity: general
+  handbook/eta: general
+  handbook/it: general
+  handbook/job-description-library: general
+  handbook/labor-and-employment-notices: general
+  handbook/leadership: general
+  handbook/marketing: general
+  handbook/people-policies: general
+  handbook/product: general
+  handbook/product-development: general
+  handbook/resellers: general
+  handbook/sales: general
+  handbook/solutions-architects: general
+  handbook/support: general
+  handbook/tools-and-tips: general
+  handbook/upstream-studios: general

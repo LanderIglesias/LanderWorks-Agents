@@ -1,0 +1,374 @@
+{
+  "label": "local",
+  "variants": {
+    "dense": {
+      "hit": 0.9,
+      "mrr": 0.6088095238095238,
+      "by_kind": {
+        "common": {
+          "hit": 0.8,
+          "mrr": 0.3926190476190476
+        },
+        "rare": {
+          "hit": 1.0,
+          "mrr": 0.825
+        }
+      },
+      "ranks": [
+        7,
+        1,
+        1,
+        null,
+        4,
+        5,
+        1,
+        null,
+        6,
+        6,
+        1,
+        2,
+        1,
+        1,
+        1,
+        2,
+        1,
+        4,
+        1,
+        1
+      ],
+      "latency_ms": {
+        "p50": 22.5,
+        "p95": 33.8,
+        "n": 100
+      },
+      "latency_ms_security": {
+        "p50": 20.9,
+        "p95": 23.9,
+        "n": 100
+      }
+    },
+    "lexical_or": {
+      "hit": 0.2,
+      "mrr": 0.125,
+      "by_kind": {
+        "common": {
+          "hit": 0.1,
+          "mrr": 0.1
+        },
+        "rare": {
+          "hit": 0.3,
+          "mrr": 0.15
+        }
+      },
+      "ranks": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        1,
+        null,
+        null,
+        null,
+        null,
+        null,
+        6,
+        null,
+        3,
+        null,
+        null,
+        null,
+        1,
+        null
+      ],
+      "latency_ms": {
+        "p50": 126.0,
+        "p95": 263.2,
+        "n": 100
+      },
+      "latency_ms_security": {
+        "p50": 167.5,
+        "p95": 272.5,
+        "n": 100
+      }
+    },
+    "lexical_websearch": {
+      "hit": 0.25,
+      "mrr": 0.25,
+      "by_kind": {
+        "common": {
+          "hit": 0.3,
+          "mrr": 0.3
+        },
+        "rare": {
+          "hit": 0.2,
+          "mrr": 0.2
+        }
+      },
+      "ranks": [
+        null,
+        1,
+        1,
+        null,
+        null,
+        null,
+        null,
+        null,
+        null,
+        1,
+        null,
+        null,
+        null,
+        null,
+        1,
+        null,
+        null,
+        null,
+        1,
+        null
+      ],
+      "latency_ms": {
+        "p50": 2.3,
+        "p95": 3.3,
+        "n": 100
+      },
+      "latency_ms_security": {
+        "p50": 2.2,
+        "p95": 3.0,
+        "n": 100
+      }
+    },
+    "lexical_or_rare": {
+      "hit": 0.25,
+      "mrr": 0.1738095238095238,
+      "by_kind": {
+        "common": {
+          "hit": 0.2,
+          "mrr": 0.11428571428571428
+        },
+        "rare": {
+          "hit": 0.3,
+          "mrr": 0.23333333333333334
+        }
+      },
+      "ranks": [
+        null,
+        null,
+        7,
+        null,
+        null,
+        null,
+        1,
+        null,
+        null,
+        null,
+        null,
+        null,
+        1,
+        null,
+        3,
+        null,
+        null,
+        null,
+        1,
+        null
+      ],
+      "latency_ms": {
+        "p50": 35.5,
+        "p95": 80.0,
+        "n": 100
+      },
+      "latency_ms_security": {
+        "p50": 41.4,
+        "p95": 103.1,
+        "n": 100
+      }
+    },
+    "hybrid_or": {
+      "hit": 0.65,
+      "mrr": 0.4479166666666667,
+      "by_kind": {
+        "common": {
+          "hit": 0.4,
+          "mrr": 0.325
+        },
+        "rare": {
+          "hit": 0.9,
+          "mrr": 0.5708333333333333
+        }
+      },
+      "ranks": [
+        null,
+        4,
+        1,
+        null,
+        null,
+        null,
+        1,
+        null,
+        null,
+        1,
+        2,
+        2,
+        1,
+        4,
+        1,
+        8,
+        3,
+        null,
+        1,
+        1
+      ],
+      "latency_ms": {
+        "p50": 142.8,
+        "p95": 275.7,
+        "n": 100
+      },
+      "latency_ms_security": {
+        "p50": 182.9,
+        "p95": 283.4,
+        "n": 100
+      }
+    },
+    "hybrid_websearch": {
+      "hit": 0.9,
+      "mrr": 0.5976190476190476,
+      "by_kind": {
+        "common": {
+          "hit": 0.8,
+          "mrr": 0.47023809523809523
+        },
+        "rare": {
+          "hit": 1.0,
+          "mrr": 0.725
+        }
+      },
+      "ranks": [
+        7,
+        1,
+        1,
+        null,
+        4,
+        7,
+        1,
+        null,
+        6,
+        1,
+        1,
+        4,
+        1,
+        4,
+        1,
+        2,
+        1,
+        4,
+        1,
+        1
+      ],
+      "latency_ms": {
+        "p50": 23.1,
+        "p95": 34.4,
+        "n": 100
+      },
+      "latency_ms_security": {
+        "p50": 22.0,
+        "p95": 24.2,
+        "n": 100
+      }
+    },
+    "hybrid_or_rare": {
+      "hit": 0.65,
+      "mrr": 0.38541666666666663,
+      "by_kind": {
+        "common": {
+          "hit": 0.4,
+          "mrr": 0.2833333333333333
+        },
+        "rare": {
+          "hit": 0.9,
+          "mrr": 0.4875
+        }
+      },
+      "ranks": [
+        null,
+        2,
+        1,
+        null,
+        null,
+        null,
+        1,
+        null,
+        null,
+        3,
+        2,
+        8,
+        1,
+        4,
+        1,
+        6,
+        2,
+        null,
+        1,
+        3
+      ],
+      "latency_ms": {
+        "p50": 63.2,
+        "p95": 110.5,
+        "n": 100
+      },
+      "latency_ms_security": {
+        "p50": 63.8,
+        "p95": 124.1,
+        "n": 100
+      }
+    }
+  },
+  "or_rare_terms": {
+    "terms": 124,
+    "above_10%": {
+      "dropped": 28,
+      "questions_all_common": 0,
+      "lexemes": [
+        "document",
+        "follow",
+        "gitlab",
+        "manag",
+        "member",
+        "need",
+        "new",
+        "one",
+        "page",
+        "process",
+        "request",
+        "secur",
+        "team",
+        "use",
+        "work"
+      ]
+    },
+    "above_20%": {
+      "dropped": 15,
+      "questions_all_common": 0,
+      "lexemes": [
+        "gitlab",
+        "manag",
+        "team",
+        "use",
+        "work"
+      ]
+    }
+  },
+  "index_meta": {
+    "dims": 768,
+    "model": "text-embedding-3-small",
+    "chunks": 57571,
+    "commit": "dc714adfd5f8060ec9c70b10bb0dfb75e65464ce",
+    "sample": null,
+    "max_words": 350,
+    "indexed_at": "2026-12-09T11:30:42+00:00",
+    "total_chunks": 57571,
+    "permissions_sha256": "91ca518e6c43853bea2ca480b2c0feadecbe44cad300fe0615a6978cbe331a49",
+    "chunker_version": 1
+  }
+}

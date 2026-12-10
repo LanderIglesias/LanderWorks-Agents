@@ -1,0 +1,162 @@
+[
+  {
+    "kind": "common",
+    "paraphrased": true,
+    "question": "How many weeks of paid leave do new parents get?",
+    "role": "people_manager",
+    "path": "handbook/total-rewards/benefits/general-and-entity-benefits/_index.md",
+    "quote": "16 weeks of paid leave"
+  },
+  {
+    "kind": "common",
+    "paraphrased": false,
+    "question": "What does a team member need to submit for every business expense?",
+    "role": "finance_legal",
+    "path": "handbook/finance/expenses.md",
+    "quote": "Team members should submit receipts for every business expense"
+  },
+  {
+    "kind": "common",
+    "paraphrased": false,
+    "question": "Above what amount do US team members have to submit expense receipts?",
+    "role": "finance_legal",
+    "path": "handbook/finance/expenses.md",
+    "quote": "only submit receipts for any expenses over $50 USD"
+  },
+  {
+    "kind": "common",
+    "paraphrased": true,
+    "question": "How long does someone who leaves the company have to buy the stock options they already earned?",
+    "role": "people_manager",
+    "path": "handbook/total-rewards/stock-options.md",
+    "quote": "90 days post termination to exercise their vested options"
+  },
+  {
+    "kind": "common",
+    "paraphrased": true,
+    "question": "How much money is a standard one-off bonus for good work?",
+    "role": "people_manager",
+    "path": "handbook/total-rewards/incentives.md",
+    "quote": "standard discretionary bonus amount ($1,000"
+  },
+  {
+    "kind": "common",
+    "paraphrased": true,
+    "question": "Does a team member get paid for recommending an intern?",
+    "role": "people_manager",
+    "path": "handbook/hiring/referral-process.md",
+    "quote": "Contract or temporary roles, including Internships, are not eligible for referral bonuses."
+  },
+  {
+    "kind": "common",
+    "paraphrased": true,
+    "question": "Where can the team share stories about the company-wide day off for family?",
+    "role": "employee",
+    "path": "handbook/company/family-and-friends-day.md",
+    "quote": "`#family-and-friends-day` Slack channel"
+  },
+  {
+    "kind": "common",
+    "paraphrased": true,
+    "question": "Which way of talking to colleagues should a team use by default?",
+    "role": "employee",
+    "path": "handbook/communication/_index.md",
+    "quote": "we use asynchronous communication as a starting point"
+  },
+  {
+    "kind": "common",
+    "paraphrased": true,
+    "question": "Should I paste the same process text into several pages of the handbook?",
+    "role": "employee",
+    "path": "handbook/about/handbook-usage.md",
+    "quote": "Instead of repeating content cross-link it"
+  },
+  {
+    "kind": "common",
+    "paraphrased": true,
+    "question": "What does a team member have to do with their manager before booking a work trip?",
+    "role": "finance_legal",
+    "path": "handbook/finance/expenses.md",
+    "quote": "inform their direct manager of all business trip plans prior to booking"
+  },
+  {
+    "kind": "rare",
+    "paraphrased": true,
+    "question": "How much can I spend on courses and learning each year?",
+    "role": "security",
+    "path": "handbook/security/learning-and-development.md",
+    "quote": "$10,000 on Growth and Development annually"
+  },
+  {
+    "kind": "rare",
+    "paraphrased": false,
+    "question": "Which tool does GitLab use for password management?",
+    "role": "security",
+    "path": "handbook/security/password-guidelines.md",
+    "quote": "GitLab utilizes 1Password for password management."
+  },
+  {
+    "kind": "rare",
+    "paraphrased": false,
+    "question": "How do I import the security PGP keypair with GPG Keychain on a Mac?",
+    "role": "security",
+    "path": "handbook/security/pgp_process.md",
+    "quote": "download and install the [GPG Keychain](https://gpgtools.org) application"
+  },
+  {
+    "kind": "rare",
+    "paraphrased": false,
+    "question": "What is the SIRT?",
+    "role": "security",
+    "path": "handbook/security/security-operations/sirt/_index.md",
+    "quote": "The Security Incident Response Team (SIRT) is GitLab's dedicated team"
+  },
+  {
+    "kind": "rare",
+    "paraphrased": false,
+    "question": "Who is appointed to each R&D Tax Credit application?",
+    "role": "engineer",
+    "path": "handbook/engineering/tax-credits.md",
+    "quote": "A subject-matter expert (SME) from engineering is appointed to each application"
+  },
+  {
+    "kind": "rare",
+    "paraphrased": true,
+    "question": "Will GitLab sign up to follow a buyer's own ethics rules in a tender?",
+    "role": "finance_legal",
+    "path": "handbook/legal/customer-negotiations.md",
+    "quote": "GitLab also does not accept or adhere to customers' codes of conduct."
+  },
+  {
+    "kind": "rare",
+    "paraphrased": true,
+    "question": "In which portal are the documents for directors' meetings published?",
+    "role": "employee",
+    "path": "handbook/board-meetings/_index.md",
+    "quote": "upload the materials into Nasdaq Boardvantage (NBV)"
+  },
+  {
+    "kind": "rare",
+    "paraphrased": true,
+    "question": "What has to happen to a supplier before accounts payable can pay its bills?",
+    "role": "finance_legal",
+    "path": "handbook/finance/accounts-payable/_index.md",
+    "quote": "Vendors must be onboarded in ZIP to process invoices."
+  },
+  {
+    "kind": "rare",
+    "paraphrased": false,
+    "question": "How do I request a laptop refresh?",
+    "role": "employee",
+    "path": "handbook/eta/corporate-it/end-user-services/laptop-management/laptop-ordering/_index.md",
+    "quote": "to request a laptop refresh"
+  },
+  {
+    "kind": "rare",
+    "paraphrased": true,
+    "question": "Why keep my work computer apart from the other gadgets on my home Wi-Fi?",
+    "role": "security",
+    "path": "handbook/security/network-isolation.md",
+    "quote": "isolate your work laptop from other devices in your home network"
+  }
+]

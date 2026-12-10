@@ -38,3 +38,6 @@ graphify-out/
 .claude/skills/
 .github/skills/
 .github/agents/
+
+# Handbook RAG: texto de GitLab y caché de embeddings
+backend/agents/handbook_rag/data/
