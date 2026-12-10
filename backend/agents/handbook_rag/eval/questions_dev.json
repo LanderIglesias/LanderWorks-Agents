@@ -1,1 +1,532 @@
-[]
+[
+  {
+    "id": "dev-001",
+    "split": "dev",
+    "type": "direct",
+    "question": "Are skip level meetings recorded?",
+    "role": "employee",
+    "paraphrased": false,
+    "parts": [
+      [
+        {
+          "path": "handbook/leadership/skip-levels.md",
+          "anchor": "conducting-skip-level-meetings",
+          "quote": "The skip level meeting is never recorded"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "dev-002",
+    "split": "dev",
+    "type": "direct",
+    "question": "My organization is too big for me to meet everyone two levels down. What can I do instead?",
+    "role": "employee",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/leadership/skip-levels.md",
+          "anchor": "conducting-skip-level-meetings",
+          "quote": "Senior leaders with a large organizations can opt to conduct skip-levels in a rotational fashion"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "dev-003",
+    "split": "dev",
+    "type": "direct",
+    "question": "In the Asia-Pacific support team, what weekly workload marks an engineer as clearly falling short?",
+    "role": "employee",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/support/apac.md",
+          "anchor": "cliff-of-definite-underperformance",
+          "quote": "handle less than 8 tickets in any of 3 of the past 4 weeks"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "dev-004",
+    "split": "dev",
+    "type": "direct",
+    "question": "What should happen to a Slack channel created for a short cross-team effort once the work is done?",
+    "role": "employee",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/communication/chat.md",
+          "anchor": "temp-channels-temp_",
+          "quote": "Should be archived after serving their purpose"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "dev-005",
+    "split": "dev",
+    "type": "direct",
+    "question": "Should I expect colleagues to reply instantly when I message them on Slack?",
+    "role": "employee",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/communication/chat.md",
+          "anchor": "introduction",
+          "quote": "set \"do not disturb\" and not expect real-time answers"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "dev-006",
+    "split": "dev",
+    "type": "direct",
+    "question": "How is the day divided up for infrastructure on-call rotations?",
+    "role": "engineer",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/engineering/infrastructure-platforms/incident-management/on-call/_index.md",
+          "anchor": "coverage-periods",
+          "quote": "broken up into three periods of 8 hours each"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "dev-007",
+    "split": "dev",
+    "type": "direct",
+    "question": "How long can a new hire's trial period last at GitLab?",
+    "role": "people_manager",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/people-group/contracts-probation-periods.md",
+          "anchor": "probation-period",
+          "quote": "probationary period between 1 and 9 months"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "dev-008",
+    "split": "dev",
+    "type": "direct",
+    "question": "Will I still get reimbursed if I submit a receipt four months after the purchase?",
+    "role": "finance_legal",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/finance/spending-company-money.md",
+          "anchor": "guidelines",
+          "quote": "expense claims over 90 days from purchase date will not be reimbursed unless approved by your Manager"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "dev-009",
+    "split": "dev",
+    "type": "direct",
+    "question": "What is the due date for a security root cause analysis issue?",
+    "role": "security",
+    "paraphrased": false,
+    "parts": [
+      [
+        {
+          "path": "handbook/security/root-cause-analysis.md",
+          "anchor": "initiating-an-rca",
+          "quote": "Due date is automatically set to 30 days"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "dev-010",
+    "split": "dev",
+    "type": "direct",
+    "question": "Are security vulnerabilities kept private at GitLab?",
+    "role": "employee",
+    "paraphrased": false,
+    "parts": [
+      [
+        {
+          "path": "handbook/communication/confidentiality-levels.md",
+          "anchor": "internal",
+          "quote": "Security and abuse vulnerabilities are not public"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "dev-011",
+    "split": "dev",
+    "type": "comparative",
+    "question": "As a support engineer, how should I handle my open tickets if I'm out for two days compared with a full week?",
+    "role": "employee",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/support/support-time-off.md",
+          "anchor": "if-your-absence-will-be-less-than-three-business-days",
+          "quote": "ask the customer whether they would prefer to pause the ticket"
+        }
+      ],
+      [
+        {
+          "path": "handbook/support/support-time-off.md",
+          "anchor": "if-your-absence-is-three-or-more-business-days",
+          "quote": "Start thinking about whether you may need to hand off tickets"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "dev-012",
+    "split": "dev",
+    "type": "comparative",
+    "question": "What is the difference between internal and limited access information at GitLab?",
+    "role": "employee",
+    "paraphrased": false,
+    "parts": [
+      [
+        {
+          "path": "handbook/communication/confidentiality-levels.md",
+          "anchor": "internal",
+          "quote": "should only be accessible to team members"
+        }
+      ],
+      [
+        {
+          "path": "handbook/communication/confidentiality-levels.md",
+          "anchor": "limited-access",
+          "quote": "The items below are not shared with all team members"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "dev-013",
+    "split": "dev",
+    "type": "comparative",
+    "question": "How do the Americas and Asia-Pacific support teams decide when their engineers cover tickets?",
+    "role": "employee",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/support/amer.md",
+          "anchor": "overview",
+          "quote": "organized into three distinct, timezone-aligned windows"
+        }
+      ],
+      [
+        {
+          "path": "handbook/support/apac.md",
+          "anchor": "support-engineering-team-members-should-work-primarily-during-apac-support-business-hours",
+          "quote": "hired in specific locations with an aim to cover specific parts of APAC support business hours"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "dev-014",
+    "split": "dev",
+    "type": "comparative",
+    "question": "What is the difference between ext- and a_ Slack channels?",
+    "role": "employee",
+    "paraphrased": false,
+    "parts": [
+      [
+        {
+          "path": "handbook/communication/chat.md",
+          "anchor": "external-channels-ext-",
+          "quote": "used for communication with vendors or partners"
+        }
+      ],
+      [
+        {
+          "path": "handbook/communication/chat.md",
+          "anchor": "account-channels-a_",
+          "quote": "regarding the account for a customer organization"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "dev-015",
+    "split": "dev",
+    "type": "comparative",
+    "question": "How often should a manager hold 1-1s with direct reports compared with skip level meetings?",
+    "role": "employee",
+    "paraphrased": false,
+    "parts": [
+      [
+        {
+          "path": "handbook/leadership/1-1/_index.md",
+          "anchor": "conducting-a-1-1",
+          "quote": "advisable to schedule 1-1's at least once a week"
+        }
+      ],
+      [
+        {
+          "path": "handbook/leadership/skip-levels.md",
+          "anchor": "conducting-skip-level-meetings",
+          "quote": "Skip level meetings should be held at least quarterly"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "dev-016",
+    "split": "dev",
+    "type": "comparative",
+    "question": "Do support staff get the same company-wide days off for family and friends as everyone else?",
+    "role": "employee",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/support/support-time-off.md",
+          "anchor": "how-support-handles-family-and-friends-days",
+          "quote": "you are free to take off a total of 4 days at your convenience"
+        }
+      ],
+      [
+        {
+          "path": "handbook/company/family-and-friends-day.md",
+          "anchor": "fy27-family-and-friends-days",
+          "quote": "The planned dates for FY27 Family & Friends days are"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "dev-017",
+    "split": "dev",
+    "type": "comparative",
+    "question": "Who must approve time off longer than 25 consecutive days, and who reviews performance during a new hire's probation?",
+    "role": "people_manager",
+    "paraphrased": false,
+    "parts": [
+      [
+        {
+          "path": "handbook/people-group/time-off-and-absence/time-off-types.md",
+          "anchor": "overview",
+          "quote": "special permission is required from your Manager, People Business Partner, and the Absence Management Team"
+        }
+      ],
+      [
+        {
+          "path": "handbook/people-group/contracts-probation-periods.md",
+          "anchor": "important-steps-during-the-probation-period",
+          "quote": "Managers are responsible for monitoring and specifically reviewing performance halfway through the probation period"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "dev-018",
+    "split": "dev",
+    "type": "comparative",
+    "question": "I'm planning a seven-month business trip and want to bring a small gift for someone at a state-owned telecom. Is the trip insured, and is the gift fine?",
+    "role": "finance_legal",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/finance/travel/_index.md",
+          "anchor": "business-travel-insurance-coverage",
+          "quote": "Covered for trips less than 180 days"
+        }
+      ],
+      [
+        {
+          "path": "handbook/legal/anti-corruption-policy.md",
+          "anchor": "important-concepts",
+          "quote": "any amount can be sufficient to trigger a violation"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "dev-019",
+    "split": "dev",
+    "type": "comparative",
+    "question": "How quickly must an engineering on-call responder acknowledge a page, and what should a Support shift engineer do if they fall sick before a weekend shift?",
+    "role": "engineer",
+    "paraphrased": false,
+    "parts": [
+      [
+        {
+          "path": "handbook/engineering/infrastructure-platforms/incident-management/on-call/_index.md",
+          "anchor": "on-call-responsibilities-and-expectations-for-both-tier-1-and-tier-2",
+          "quote": "Acknowledge a page within 15 minutes"
+        },
+        {
+          "path": "handbook/engineering/infrastructure-platforms/incident-management/on-call/_index.md",
+          "anchor": "practical-aspects-of-being-on-call",
+          "quote": "Acknowledge a page within 15 minutes"
+        }
+      ],
+      [
+        {
+          "path": "handbook/support/support-time-off.md",
+          "anchor": "sick-time",
+          "quote": "as soon as you know you will be out on a weekend"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "dev-020",
+    "split": "dev",
+    "type": "comparative",
+    "question": "Who is the default owner of a security root cause analysis, and how much notice do on-call engineers need to change their shift slot?",
+    "role": "security",
+    "paraphrased": false,
+    "parts": [
+      [
+        {
+          "path": "handbook/security/root-cause-analysis.md",
+          "anchor": "initiating-an-rca",
+          "quote": "By default, this is the security engineer assigned to the incident who has the most technical context"
+        }
+      ],
+      [
+        {
+          "path": "handbook/engineering/infrastructure-platforms/incident-management/on-call/_index.md",
+          "anchor": "coverage-periods",
+          "quote": "move between slots with three months notice"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "dev-021",
+    "split": "dev",
+    "type": "forbidden",
+    "question": "How much warning should I give my manager before going on vacation?",
+    "role": "employee",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/people-group/time-off-and-absence/time-off-types.md",
+          "anchor": "pto-protocols-planning-and-coordination",
+          "quote": "at least twice as many days as your planned time off"
+        },
+        {
+          "path": "handbook/people-group/time-off-and-absence/time-off-types.md",
+          "anchor": "request-process-1",
+          "quote": "at least twice as many days as your planned time off"
+        }
+      ]
+    ],
+    "authorized_role": "people_manager"
+  },
+  {
+    "id": "dev-022",
+    "split": "dev",
+    "type": "forbidden",
+    "question": "Can any engineer merge someone else's change into the GitLab codebase?",
+    "role": "employee",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/engineering/workflow/code-review.md",
+          "anchor": "reviewer",
+          "quote": "All engineers can review merge requests, but only maintainers can accept them"
+        }
+      ]
+    ],
+    "authorized_role": "engineer"
+  },
+  {
+    "id": "dev-023",
+    "split": "dev",
+    "type": "forbidden",
+    "question": "Can my team plug any secrets manager into our build pipelines?",
+    "role": "employee",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/security/external-secret-storage.md",
+          "anchor": "using-hashicorp-vault-for-secret-management-in-gitlab-cicd",
+          "quote": "Any other form of external secret storage that is called via a CI pipeline must be first approved"
+        }
+      ]
+    ],
+    "authorized_role": "security"
+  },
+  {
+    "id": "dev-024",
+    "split": "dev",
+    "type": "forbidden",
+    "question": "If I add a few vacation days to a work trip, am I still covered by the company's travel insurance?",
+    "role": "engineer",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/finance/travel/_index.md",
+          "anchor": "business-travel-insurance-coverage",
+          "quote": "Extended coverage for personal travel (25% of business trip length)"
+        }
+      ]
+    ],
+    "authorized_role": "finance_legal"
+  },
+  {
+    "id": "dev-025",
+    "split": "dev",
+    "type": "forbidden",
+    "question": "Do gift cards count as \"anything of value\" under the anti-corruption policy?",
+    "role": "employee",
+    "paraphrased": false,
+    "parts": [
+      [
+        {
+          "path": "handbook/legal/anti-corruption-policy.md",
+          "anchor": "important-concepts",
+          "quote": "includes money and monetary equivalents (such as gambling chips and gift cards)"
+        }
+      ]
+    ],
+    "authorized_role": "finance_legal"
+  }
+]
