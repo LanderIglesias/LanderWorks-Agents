@@ -253,6 +253,8 @@ def test_scorer_requires_cuda(monkeypatch):  # torch.cuda.is_available() falso -
     - Un resumen por tipo con los intervalos y `paired_diff` para estos pares: C1-C0, C3-C1, C3-C2, C4-C3, C5-C3 y C6-C3.
     - Las preguntas `forbidden` se ejecutan dos veces: con `role`, donde cuentan como fuga y no se puntúan, y con `authorized_role`, donde se puntúan.
     - Las preguntas `unanswerable` se guardan sin puntuar.
+    - Tasa de división por tipo: cuántas preguntas de cada tipo pasan por `needs_split` y cuántas acaban divididas. En las directas es la tasa de falsos positivos del detector, que el diseño pide medir.
+  - **Ejecución por turnos en la GPU.** `gpt-oss:20b` ocupa unos 12 de los 16 GB de VRAM y no convive con el reranker. `run` hace primero todas las divisiones de las configuraciones que dividen, guardando subpreguntas, *fallback* y tiempo de cada una. Después descarga el modelo de Ollama (`keep_alive: 0`) y solo entonces carga el reranker y ejecuta las búsquedas. Nunca en paralelo. La latencia de C4 y C6 suma el tiempo de división medido en el primer turno.
     - Cualquier hit de un grupo que el rol no ve (`access.group_for_path`) aborta con código 2.
 
 - [ ] **Step 1: Escribir los tests.** Usan dobles para `embed`, `complete` y `score`.
