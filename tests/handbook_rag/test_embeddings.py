@@ -69,3 +69,11 @@ def test_budget_stops_before_next_batch(tmp_path):
     retry = FakeClient()
     Embedder(retry, tmp_path / "c.sqlite").embed(texts(200))
     assert retry.calls == [texts(200)[100:]]
+
+
+def test_uncached_lists_only_unpaid_texts_once(tmp_path):
+    client = FakeClient()
+    embedder = Embedder(client, tmp_path / "c.sqlite")
+    embedder.embed(texts(2))
+    assert embedder.uncached([*texts(3), "t2", "new", "new"]) == [texts(3)[2], "new"]
+    assert Embedder(client, tmp_path / "c.sqlite", dims=512).uncached(texts(1)) == texts(1)

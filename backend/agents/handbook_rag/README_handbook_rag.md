@@ -19,12 +19,17 @@ No se monta en `backend/main.py` y tiene su propio `requirements.txt`.
 pip install -r backend/agents/handbook_rag/requirements.txt
 docker compose -f docker-compose.handbook.yml up -d --wait          # Postgres + pgvector en 127.0.0.1:5437
 docker compose -f docker-compose.handbook.yml exec db createdb -U handbook handbook_test   # una vez, para los tests
+docker compose -f docker-compose.handbook.yml exec db createdb -U handbook handbook_eval   # fase 2: secciones
+docker compose -f docker-compose.handbook.yml exec db createdb -U handbook handbook_eval_c0  # fase 2: ventanas C0
 
 export HANDBOOK_DATABASE_URL=postgresql://handbook:handbook@127.0.0.1:5437/handbook_dev
 # OPENAI_API_KEY en .env
 
 python -m backend.agents.handbook_rag.index --sample 5000   # muestra: 0,019 $
 python -m backend.agents.handbook_rag.index                 # completo: 0,196 $, 21 min
+# Fase 2 (con HANDBOOK_DATABASE_URL apuntando a handbook_eval o handbook_eval_c0):
+python -m backend.agents.handbook_rag.index --chunking sections   # handbook_eval: sale de la caché, 0 $
+python -m backend.agents.handbook_rag.index --chunking windows    # handbook_eval_c0: 500 palabras, solape 50
 python -m backend.agents.handbook_rag.measure space         # results/space_<dims>_<n>.json
 python -m backend.agents.handbook_rag.measure probes        # results/probes_local.json
 python -m backend.agents.handbook_rag.measure links         # results/links.json (50 peticiones a la web)
@@ -32,7 +37,7 @@ python -m backend.agents.handbook_rag.measure links         # results/links.json
 pytest tests/handbook_rag
 ```
 
-**Coste real:** 0,215 $ en total, con saldo prepago y sin recarga automática. El indexador enseña el coste estimado y pide confirmación antes de empezar. Comprueba el gasto antes de cada lote de 100 y se detiene al llegar a `--max-usd` (1 $ por defecto; como mucho se pasa en un lote, menos de 0,01 $) y guarda cada lote en una caché (`data/embeddings.sqlite`) con clave de modelo, dimensiones y hash del texto. Si una ejecución se corta, lo ya pagado no se vuelve a pagar. Si se repite el indexado con la caché llena, cuesta 0 $.
+**Coste real:** 0,215 $ en total, con saldo prepago y sin recarga automática. El indexador enseña el coste estimado de los textos que no están en la caché y pide confirmación antes de empezar. Comprueba el gasto antes de cada lote de 100 y se detiene al llegar a `--max-usd` (1 $ por defecto; como mucho se pasa en un lote, menos de 0,01 $) y guarda cada lote en una caché (`data/embeddings.sqlite`) con clave de modelo, dimensiones y hash del texto. Si una ejecución se corta, lo ya pagado no se vuelve a pagar. Si se repite el indexado con la caché llena, cuesta 0 $.
 
 El texto del manual y la caché están en `data/`, que git ignora.
 
