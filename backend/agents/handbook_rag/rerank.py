@@ -25,9 +25,11 @@ def rerank(question: str, hits: list[Hit], score: Scorer) -> list[Hit]:
 def cross_encoder_scorer() -> Scorer:
     """Carga el modelo en la GPU. Sin CUDA falla: en CPU las latencias no serían comparables."""
     import torch  # requirements-eval.txt: la demo no lo instala
-    from sentence_transformers import CrossEncoder
 
     if not torch.cuda.is_available():
         raise RuntimeError("El reordenado necesita CUDA y torch no ve ninguna GPU")
-    model = CrossEncoder(RERANK_MODEL, device="cuda")
+    from sentence_transformers import CrossEncoder
+
+    # fp16: 3,5 veces más rápido que fp32 con el mismo orden en la prueba del ledger (Task 6)
+    model = CrossEncoder(RERANK_MODEL, device="cuda", model_kwargs={"torch_dtype": torch.float16})
     return lambda pairs: [float(s) for s in model.predict(pairs, batch_size=RERANK_DEPTH)]
