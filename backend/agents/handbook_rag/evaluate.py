@@ -2,7 +2,7 @@
 
 python -m backend.agents.handbook_rag.evaluate check [--split dev|test]
 python -m backend.agents.handbook_rag.evaluate run --split dev|test [--configs C0,...,C6]
-python -m backend.agents.handbook_rag.evaluate pool [--lexical websearch]   # una vez, antes de congelar
+python -m backend.agents.handbook_rag.evaluate pool   # una vez, antes de congelar; 17 ejecuciones
 python -m backend.agents.handbook_rag.evaluate freeze [--correct MOTIVO]
 python -m backend.agents.handbook_rag.evaluate table --split dev|test
 """
@@ -517,7 +517,8 @@ def retrieval_setup(conns: dict, questions: list[Question], configs: list[str], 
 
 
 def pool(max_usd: float, variants: list[str]) -> None:
-    """Una sola vez, antes de congelar: escribe data/pool_test.md para que lo marque el autor."""
+    """Una sola vez, antes de congelar: escribe data/pool_test.md para que lo marque el autor.
+    Entran las tres variantes léxicas: lo que solo encuentra una de ellas también se juzga."""
     ensure_first_pool(POOL_JSON, FREEZE_FILE)
     questions = load_questions(questions_file("test"))
     configs = list(CONFIGS)
@@ -749,7 +750,6 @@ def main() -> None:
     p_run.add_argument("--lexical", default=",".join(VARIANTS), help="variantes léxicas a comparar")
     p_pool = sub.add_parser("pool", help="pooling ciego del test: una sola vez, antes de congelar")
     p_pool.add_argument("--max-usd", type=float, default=0.05, help="tope de los embeddings")
-    p_pool.add_argument("--lexical", default=LEXICAL, help="variantes léxicas que entran al pool")
     p_table = sub.add_parser("table", help="imprime results/eval_<split>.json en Markdown")
     p_table.add_argument("--split", choices=["dev", "test"], required=True)
     p_freeze = sub.add_parser("freeze", help="congela las preguntas de test tras el pooling")
@@ -776,15 +776,15 @@ def main() -> None:
         except ValueError as e:
             raise SystemExit(str(e)) from e
         return
-    variants = args.lexical.split(",")
-    if bad := [v for v in variants if v not in VARIANTS]:
-        parser.error(f"variantes léxicas desconocidas: {bad}")
     if args.command == "pool":
         try:
-            pool(args.max_usd, variants)
+            pool(args.max_usd, list(VARIANTS))
         except ValueError as e:
             raise SystemExit(str(e)) from e
         return
+    variants = args.lexical.split(",")
+    if bad := [v for v in variants if v not in VARIANTS]:
+        parser.error(f"variantes léxicas desconocidas: {bad}")
     if args.command == "run":
         configs = args.configs.split(",")
         if unknown := [c for c in configs if c not in CONFIGS]:

@@ -326,9 +326,10 @@ Necesita el lote 1 revisado (Task 2), C0 indexado (Task 3), Ollama arrancado y l
     - El sha256 se calcula sobre el JSON canonizado, para que los finales de línea de git no lo alteren.
     - `run --split test` exige las siete configuraciones y comprueba la congelación antes de gastar nada.
     - Las correcciones posteriores se anotan con `freeze --correct MOTIVO`.
-    - **Pendiente de decisión del autor:** qué ejecuciones entran al pool. El texto dice «las siete configuraciones», y esa es la opción por defecto (`--lexical websearch`, 7 ejecuciones). La tabla publica las tres variantes léxicas, y lo que solo encuentran `or` u `or_rare` quedaría sin juzgar. Medido con desarrollo:
-      - Con 7 ejecuciones salen 17 candidatos por pregunta de media, unos 1.190 en total con 70 preguntas.
-      - Con las 17 ejecuciones (`--lexical websearch,or,or_rare`) salen 29,8 de media, unos 2.090 en total.
+    - **Decisión del autor (2026-12-14): entran las 17 ejecuciones.** C2 a C6 con las tres variantes léxicas, más C0 y C1. La tabla publica las tres variantes. Un pool que solo cubriera `websearch` daría por fallo los documentos relevantes que solo encuentran `or` u `or_rare`, y la comparación entre variantes quedaría sesgada. `pool` ya no acepta `--lexical`. La opción de 7 ejecuciones con una nota en el README se descartó: sería publicar una comparación inválida.
+      - Medido con desarrollo (unión por pregunta, sin repetidos ni evidencia conocida): con 7 ejecuciones salen 17 candidatos de media; con 17 salen 29,8 (mediana 32, máximo 43). Con 70 preguntas serían unos 1.190 y unos 2.090.
+      - La cifra real del test solo la da el propio `pool`. Medirla antes exigiría ejecutar las preguntas de test, y el pooling se ejecuta una sola vez. Con la cifra real se decide si hace falta recortar el test.
+      - Pre-anotación de Claude: el diseño no la prevé. Si se usa, se decide y se documenta antes de ejecutar `pool`.
 
 - [ ] **Step 1: Escribir los tests.**
 
