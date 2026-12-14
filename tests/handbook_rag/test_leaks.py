@@ -1,10 +1,14 @@
 """Un rol no recibe nunca un fragmento que no puede ver. Cubre la búsqueda, no el sistema entero."""
 
+import json
+
 import pytest
 
 from backend.agents.handbook_rag.access import ROLES, UnknownRole
 from backend.agents.handbook_rag.chunker import Chunk
 from backend.agents.handbook_rag.db import replace_index
+from backend.agents.handbook_rag.embeddings import MODEL
+from backend.agents.handbook_rag.retrieve import CONFIGS, retrieve
 from backend.agents.handbook_rag.search import search
 
 FOLDER = {
@@ -68,6 +72,61 @@ def test_forbidden_crowd_does_not_hide_allowed(conn, mode, lexical):
     # Las posiciones no tienen huecos que delaten documentos ocultos
     assert hits[0].dense_rank == (None if mode == "lexical" else 1)
     assert hits[0].lexical_rank == (None if mode == "dense" else 1)
+
+
+SPLIT_QUESTION = "Compare decoyword versus decoyword"  # needs_split salta
+
+
+def split_into(*subquestions):
+    return lambda prompt: json.dumps({"subquestions": list(subquestions)})
+
+
+def reversed_score(pairs):
+    return [-float(i) for i in range(len(pairs))]  # da la vuelta al orden previo
+
+
+def load_decoys(conn, config):
+    chunks = [decoy(g, 0, f"decoyword SECRET-{g}") for g in FOLDER]
+    meta = {"dims": 768, "model": MODEL, "chunking": CONFIGS[config].index}
+    replace_index(conn, chunks, [vec(1)] * len(chunks), meta)
+    # C0 sobre una tabla de ventanas de prueba: la misma base, declarada como ventanas
+    return {CONFIGS[config].index: conn}
+
+
+@pytest.mark.parametrize("config", list(CONFIGS))
+@pytest.mark.parametrize("role", ROLES)
+def test_no_role_sees_forbidden_decoys_in_any_config(conn, role, config):
+    out = retrieve(
+        load_decoys(conn, config),
+        SPLIT_QUESTION if CONFIGS[config].split else "decoyword",
+        role,
+        config,
+        embed=same_vector,
+        complete=split_into("decoyword", "decoyword secret"),
+        score=reversed_score,
+        limit=50,
+    )
+    seen = {
+        g for g in [*ALL_GROUPS, "unassigned"] if any(f"SECRET-{g}" in h.body for h in out.hits)
+    }
+    assert seen == set(ROLES[role])
+    assert len(out.subquestions) == (2 if CONFIGS[config].split else 1)
+
+
+def test_subquestions_keep_the_role_filter(conn):
+    # El modelo devuelve literalmente el texto de los señuelos prohibidos
+    out = retrieve(
+        load_decoys(conn, "C6"),
+        SPLIT_QUESTION,
+        "employee",
+        "C6",
+        embed=same_vector,
+        complete=split_into(*[f"decoyword SECRET-{g}" for g in ALL_GROUPS if g != "general"]),
+        score=reversed_score,
+        limit=50,
+    )
+    assert len(out.subquestions) == 4
+    assert {h.path for h in out.hits} == {"handbook/support/decoy.md"}
 
 
 def test_unknown_role_fails_before_querying():
