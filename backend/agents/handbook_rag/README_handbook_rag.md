@@ -104,7 +104,7 @@ Se usa el *full-text search* de Postgres en inglés, con más peso para el títu
 
 ### Variante léxica revisada con desarrollo (fase 2, 2026-12-14)
 
-La primera ejecución con las preguntas de desarrollo dio a la búsqueda por palabras con `websearch_to_tsquery` un Hit@8 de 0,08. Antes de ejecutar otra vez se escribió en el plan una regla para elegir variante (C3, Hit@8; si las tres distan menos de 0,04, OR sin términos comunes; si no, la mejor, con desempate por MRR@10 y después por p95), y se ejecutaron las tres una sola vez. El test sigue sin abrir.
+La primera ejecución con las preguntas de desarrollo dio a la búsqueda por palabras con `websearch_to_tsquery` un Hit@8 de 0,08. Antes de ejecutar otra vez se escribió en el plan una regla para elegir variante (C3, Hit@8; si las tres distan menos de 0,04, OR sin términos comunes; si no, la mejor, con desempate por MRR@10 y después por p95), y se ejecutaron las tres una sola vez: fue la segunda ejecución con desarrollo, así que la regla se escribió conociendo ya el resultado de `websearch`. El test sigue sin abrir.
 
 | Hit@8 (desarrollo, 25 puntuadas) | `websearch` | OR | OR sin comunes |
 |---|---|---|---|
@@ -113,13 +113,13 @@ La primera ejecución con las preguntas de desarrollo dio a la búsqueda por pal
 | C5, híbrida + reordenado | 0,88 | 0,88 | 0,88 |
 | C6, todo | 0,92 | 0,92 | 0,92 |
 
-La sospecha era que los sondeos de la fase 1 habían elegido `websearch` por ser consultas de palabras clave. Con preguntas en lenguaje natural la elección se mantiene: OR trae tantos fragmentos con palabras comunes que, al combinarlos con RRF, desplaza a los buenos de la lista semántica, y la híbrida empeora de forma demostrable frente a la semántica sola (C3 con OR frente a C1: −0,20 en Hit@8, intervalo del 95 % de −0,36 a −0,04). Con `websearch` la parte de palabras casi no devuelve nada y la híbrida queda igual que la semántica (C3 = C1). El reordenado iguala las tres variantes. OR sin comunes descarta el 19 % de los términos de las preguntas, con el umbral de 0,10 sin cambiar, y no se queda nunca sin ninguno. Resultados completos en `results/eval_dev.json`.
+La sospecha era que los sondeos de la fase 1 habían elegido `websearch` por ser consultas de palabras clave. Con preguntas en lenguaje natural la elección se mantiene: OR trae tantos fragmentos con palabras comunes que, al combinarlos con RRF, desplaza a los buenos de la lista semántica, y la híbrida empeora de forma demostrable frente a la semántica sola (C3 con OR frente a C1: −0,20 en Hit@8, intervalo del 95 % de −0,36 a −0,04). Con `websearch` la parte de palabras casi no devuelve nada y la híbrida queda igual que la semántica (C3 = C1). En Hit@8 el reordenado iguala las tres variantes (en cobertura completa no: C6 va de 0,4 a 0,6 según la variante). OR sin comunes descarta el 19,4 % de los términos (43 de 222) de las preguntas, con el umbral de 0,10 sin cambiar, y no se queda nunca sin ninguno. Resultados completos en `results/eval_dev.json`. Su `git_dirty: true` es un artefacto: solo contaba ese mismo archivo sin versionar, de una prueba anterior; el código ejecutado es el del commit `0f2a8a12`, `run_params` ya no cuenta archivos sin versionar y la ejecución no se repitió.
 
-**La híbrida no se presenta como mejora.** La construimos y la medimos: en este corpus es neutra con `websearch` y perjudicial con OR. Se mantiene porque es neutra y el diseño la prometía, pero no afirmamos que mejore a la semántica sola. El test de la fase 2 (50 preguntas puntuadas) dirá si alguna diferencia es real.
+**La híbrida no se presenta como mejora.** La construimos y la medimos: en este corpus es neutra con `websearch` y perjudicial con OR. Se mantiene porque es neutra y el diseño la prometía, pero no afirmamos que mejore a la semántica sola. El test de la fase 2 (60 preguntas puntuadas; 43 si se recorta a 80 en total) dirá si alguna diferencia es real.
 
 | Hipótesis | Resultado con desarrollo | Decisión |
 |---|---|---|
-| Los sondeos de la fase 1 eran de palabras clave y por eso eligieron `websearch`; con lenguaje natural ganaría OR | Falsa: OR empeora la híbrida (−0,20 en Hit@8 frente a C1) | Se mantiene `websearch`, elegida por una regla escrita antes de ejecutar |
+| Los sondeos de la fase 1 eran de palabras clave y por eso eligieron `websearch`; con lenguaje natural ganaría OR | No se confirma en la híbrida: OR la empeora (−0,20 en Hit@8 frente a C1). En la búsqueda por palabras sola, OR sin comunes sí mejora a `websearch` (+0,24, intervalo de 0,04 a 0,44), pero sigue muy por debajo. Con reordenado las tres no se distinguen | Se mantiene `websearch`, elegida por una regla escrita antes de ejecutar |
 | La híbrida mejora a la semántica | No se ve: C3 = C1 (0,84) | Se mantiene, sin decir que mejora |
 | El reordenado mejora la búsqueda | Solo cuando la primera etapa es ruidosa (con OR: +0,24 en Hit@8). Con `websearch`, +0,04 sin diferencia demostrable | Se mide en el test; la demo no lo usa |
 
