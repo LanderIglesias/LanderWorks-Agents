@@ -102,6 +102,19 @@ Una página general puede mencionar o enlazar otra restringida. Ese texto perten
 
 Se usa el *full-text search* de Postgres en inglés, con más peso para el título y los encabezados. El orden lo da `ts_rank_cd`, que mide la *cover density*: lo juntos que aparecen los términos. No tiene en cuenta lo rara que es una palabra, así que no es BM25. La variante "OR sin términos comunes" intenta compensarlo con una tabla de frecuencias. Esa tabla se calcula sobre todo el índice, incluidos los grupos restringidos; solo afecta a qué términos se descartan, nunca a qué fragmentos ve cada rol.
 
+### Variante léxica revisada con desarrollo (fase 2, 2026-12-14)
+
+La primera ejecución con las preguntas de desarrollo dio a la búsqueda por palabras con `websearch_to_tsquery` un Hit@8 de 0,08. Antes de ejecutar otra vez se escribió en el plan una regla para elegir variante (C3, Hit@8; si las tres distan menos de 0,04, OR sin términos comunes; si no, la mejor, con desempate por MRR@10 y después por p95), y se ejecutaron las tres una sola vez. El test sigue sin abrir.
+
+| Hit@8 (desarrollo, 25 puntuadas) | `websearch` | OR | OR sin comunes |
+|---|---|---|---|
+| C2, solo palabras | 0,08 | 0,24 | 0,32 |
+| C3, híbrida | **0,84** | 0,64 | 0,56 |
+| C5, híbrida + reordenado | 0,88 | 0,88 | 0,88 |
+| C6, todo | 0,92 | 0,92 | 0,92 |
+
+La sospecha era que los sondeos de la fase 1 habían elegido `websearch` por ser consultas de palabras clave. Con preguntas en lenguaje natural la elección se mantiene: OR trae tantos fragmentos con palabras comunes que, al combinarlos con RRF, desplaza a los buenos de la lista semántica, y la híbrida empeora de forma demostrable frente a la semántica sola (C3 con OR frente a C1: −0,20 en Hit@8, intervalo del 95 % de −0,36 a −0,04). Con `websearch` la parte de palabras casi no devuelve nada y la híbrida queda igual que la semántica (C3 = C1). El reordenado iguala las tres variantes. OR sin comunes descarta el 19 % de los términos de las preguntas, con el umbral de 0,10 sin cambiar, y no se queda nunca sin ninguno. Resultados completos en `results/eval_dev.json`.
+
 ## Limitaciones
 
 - **Shortcodes de Hugo:** de los que envuelven texto se conserva el texto. Los que insertan datos que no están en el `.md` se pierden: **1.539** en el commit fijado. Los más frecuentes son `include` (293, cuyo texto vive fuera de `content/`), `engineering/design-document-header` (265), `member-by-name` (243) y `youtube` (131).

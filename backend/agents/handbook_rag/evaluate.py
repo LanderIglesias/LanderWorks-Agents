@@ -277,7 +277,7 @@ def git(*args: str) -> str:
 def run_params(conns: dict, configs: list[str]) -> dict:
     return {
         "git_commit": git("rev-parse", "HEAD"),
-        "git_dirty": bool(git("status", "--porcelain")),
+        "git_dirty": bool(git("status", "--porcelain", "--untracked-files=no")),
         "indexes": {name: read_meta(conn) for name, conn in conns.items()},
         "configs": {c: asdict(CONFIGS[c]) for c in configs},
         "candidates": CANDIDATES,
