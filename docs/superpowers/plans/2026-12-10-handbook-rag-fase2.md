@@ -332,12 +332,19 @@ Necesita el lote 1 revisado (Task 2), C0 indexado (Task 3), Ollama arrancado y l
       - **Pre-anotación de Claude: aprobada por el autor el 2026-12-14, con control.** El umbral queda fijado aquí antes de ver ningún acuerdo:
         1. `pool` escribe también `data/pool_sample.md`: el 10 % de los candidatos (unos 200), al azar con `POOL_SEED`.
         2. El autor marca esa muestra a ciegas, sin haber visto ninguna marca de Claude, ni el orden en que Claude los procesó.
-        3. `evaluate seal-sample` sella la muestra (sha256 y hora). Se niega si está incompleta o si ya existe `data/pool_claude.md`.
+        3. `evaluate seal-sample` sella la muestra con su sha256, la hora y los recuentos de «sí» y «no». Se niega si está incompleta o si ya existe `data/pool_claude.md`.
         4. Claude marca todos los candidatos en `data/pool_claude.md` con «sí», «no» o «dudoso». Ese archivo no se edita después.
-        5. `evaluate agreement` mide el acuerdo una sola vez. Se niega si la muestra no está sellada o ha cambiado. Compara sí/no marca a marca, y una «dudosa» de Claude cuenta como desacuerdo. Da el porcentaje, las dudosas y los errores claros por separado, y el kappa de Cohen sobre las marcas que Claude decidió.
-        6. Si el acuerdo es de al menos el 85 % (`AGREEMENT_MIN`), las marcas de Claude se copian como propuesta a `data/pool_test.md`. Las de la muestra se quedan como las marcó el autor, y el autor revisa todas las marcas, no solo las dudosas. Si es menor, se descarta la pre-anotación y el autor marca todo.
+        5. `evaluate agreement` mide el acuerdo una sola vez. Se niega si la muestra no está sellada, si ha cambiado o si su número de «sí» no coincide con el sellado. Compara sí/no marca a marca, y una «dudosa» de Claude cuenta como desacuerdo. Da el porcentaje, las dudosas y los errores claros por separado, y el kappa de Cohen sobre las marcas que Claude decidió. También da el recall sobre los «sí»: de los candidatos que el autor marcó «sí» en la muestra, cuántos marcó Claude «sí». Una «dudosa» o un «no» de Claude sobre un «sí» del autor cuenta como no encontrado.
+        6. La pre-anotación se usa solo si se cumplen tres condiciones (añadidas el 2026-12-14, antes de que exista ningún pool):
+           - coincidencia de al menos el 85 % (`AGREEMENT_MIN`);
+           - al menos 10 «sí» del autor en la muestra (`MIN_AUTHOR_YES`); con menos, el recall no es fiable y se descarta la pre-anotación (regla A, elegida por el autor);
+           - recall sobre los «sí» de al menos el 80 % (`RECALL_MIN`).
+
+           Se mira el recall y no la precisión porque, con la mayoría de candidatos en «no», la coincidencia se alcanza marcando casi todo «no». Un falso «sí» de Claude solo cuesta una revisión; un falso «no» deja fuera una evidencia.
+
+           Si se cumplen, las marcas de Claude se copian como propuesta a `data/pool_test.md`. Las de la muestra se quedan como las marcó el autor, y el autor revisa todas las marcas, no solo las dudosas. Si no, se descarta la pre-anotación y el autor marca todo.
         7. `freeze` se niega si hay pre-anotación sin acuerdo medido, y guarda el acuerdo en el registro de la congelación.
-        8. El README publica que Claude pre-anotó, el acuerdo con sus dudosas y errores, el kappa, el umbral, el resultado, y que la decisión final de cada marca es del autor.
+        8. El README publica que Claude pre-anotó, la coincidencia con sus dudosas y errores, el kappa, el recall sobre los «sí», el número de «sí» de la muestra, si el recall se pudo evaluar, los tres umbrales, el resultado, y que la decisión final de cada marca es del autor.
       - Si hace falta recortar el test, se recorta al azar con semilla dentro de cada tipo, con la regla fijada antes de ver el pool. Nunca según cuántos candidatos tiene cada pregunta.
 
 - [ ] **Step 1: Escribir los tests.**

@@ -7,6 +7,8 @@ import pytest
 from backend.agents.handbook_rag.evalset import Evidence, Question
 from backend.agents.handbook_rag.evaluate import (
     AGREEMENT_MIN,
+    MIN_AUTHOR_YES,
+    RECALL_MIN,
     add_correction,
     agreement,
     check_frozen,
@@ -330,17 +332,32 @@ def test_claude_may_mark_unsure_but_the_author_may_not():
         parse_marks(marks_text("sí", "dudoso"))
 
 
-def test_agreement_counts_unsure_as_disagreement_and_applies_the_threshold():
-    keys = [("q", f"c{i}") for i in range(20)]
-    author = {k: i < 4 for i, k in enumerate(keys)}
-    claude = dict(author) | {keys[0]: None, keys[10]: True}  # una dudosa, un error claro
+def test_agreement_counts_unsure_as_disagreement_and_applies_both_thresholds():
+    keys = [("q", f"c{i:03d}") for i in range(100)]
+    author = {k: i < 12 for i, k in enumerate(keys)}  # 12 «sí» del autor
+    claude = dict(author) | {keys[0]: None, keys[50]: True}  # dudosa sobre un «sí», error claro
     result = agreement(author, claude, keys)
-    assert (result["n"], result["agree"], result["unsure"], result["wrong"]) == (20, 18, 1, 1)
-    assert result["pct"] == 0.9 and result["use_preannotation"] is True
-    assert result["threshold"] == AGREEMENT_MIN == 0.85
-    assert 0 < result["kappa"] < 1  # sobre las 19 que Claude no dejó dudosas
-    claude |= {keys[11]: True, keys[12]: True}
-    assert agreement(author, claude, keys)["use_preannotation"] is False  # 16/20 = 0,80
+    assert (result["n"], result["agree"], result["unsure"], result["wrong"]) == (100, 98, 1, 1)
+    assert (result["author_yes"], result["recall_found"], result["recall_evaluable"]) == (
+        12,
+        11,
+        True,
+    )
+    assert result["pct"] == 0.98 and result["recall_yes"] == 0.9167
+    assert (AGREEMENT_MIN, RECALL_MIN, MIN_AUTHOR_YES) == (0.85, 0.80, 10)
+    assert result["use_preannotation"] is True
+    assert 0 < result["kappa"] < 1  # sobre las 99 que Claude no dejó dudosas
+    claude |= {keys[1]: False, keys[2]: False}  # 9 de 12: el 96 % de coincidencia no basta
+    result = agreement(author, claude, keys)
+    assert result["pct"] >= AGREEMENT_MIN and result["use_preannotation"] is False
+
+
+def test_agreement_with_few_author_yes_discards_preannotation():
+    keys = [("q", f"c{i:03d}") for i in range(100)]
+    author = {k: i < 9 for i, k in enumerate(keys)}  # regla A: menos de 10 «sí»
+    result = agreement(author, dict(author), keys)
+    assert result["pct"] == 1.0 and result["recall_evaluable"] is False
+    assert result["use_preannotation"] is False
 
 
 def test_agreement_refuses_missing_marks():
@@ -353,7 +370,7 @@ def test_sample_is_sealed_only_complete_and_before_any_claude_mark():
     keys = [("test-001", "c01"), ("test-001", "c02")]
     text = marks_text("sí", "no")
     seal = seal_sample(text, keys, claude_exists=False)
-    assert len(seal["sha256"]) == 64 and seal["n"] == 2
+    assert len(seal["sha256"]) == 64 and (seal["n"], seal["yes"], seal["no"]) == (2, 1, 1)
     with pytest.raises(ValueError, match="pre-anotación"):
         seal_sample(text, keys, claude_exists=True)
     with pytest.raises(ValueError, match="c02"):

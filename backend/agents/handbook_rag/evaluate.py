@@ -309,10 +309,14 @@ VOLATILE_PARAMS = ("git_commit", "git_dirty")
 YES, NO = {"sí", "si", "s", "yes", "y"}, {"no", "n"}
 UNSURE = {"dudoso", "duda", "?"}  # solo en la pre-anotación de Claude, nunca en las del autor
 # Pre-anotación de Claude (decisión del autor, 2026-12-14). El autor marca primero a ciegas una
-# muestra; si Claude coincide en al menos AGREEMENT_MIN, Claude pre-marca el resto y el autor
-# revisa todas las marcas. Umbral fijado antes de ver ningún acuerdo.
+# muestra; si Claude coincide en al menos AGREEMENT_MIN y encuentra al menos RECALL_MIN de los
+# «sí» del autor, Claude pre-marca el resto y el autor revisa todas las marcas. Con menos de
+# MIN_AUTHOR_YES «sí» en la muestra el recall no es fiable y se descarta (regla A). Umbrales
+# fijados antes de ver ningún pool ni acuerdo.
 SAMPLE_FRACTION = 0.10
 AGREEMENT_MIN = 0.85
+RECALL_MIN = 0.80
+MIN_AUTHOR_YES = 10
 POOL_SAMPLE_MD = CACHE_FILE.with_name("pool_sample.md")  # la muestra ciega del autor
 POOL_CLAUDE_MD = CACHE_FILE.with_name("pool_claude.md")  # las marcas de Claude, sin tocar
 AGREEMENT_FILE = CACHE_FILE.with_name("pool_agreement.json")
@@ -525,18 +529,23 @@ def seal_sample(text: str, keys: list[tuple[str, str]], claude_exists: bool) -> 
         raise ValueError(
             f"Ya existe {POOL_CLAUDE_MD.name}: la muestra se sella antes de la pre-anotación"
         )
-    if missing := _unmarked(parse_marks(text), keys):
+    marks = parse_marks(text)
+    if missing := _unmarked(marks, keys):
         raise ValueError("Muestra sin marcar: " + "; ".join(missing))
+    yes = sum(marks[k] for k in keys)
     return {
         "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
         "n": len(keys),
+        "yes": yes,
+        "no": len(keys) - yes,
         "sealed_at": datetime.now(UTC).isoformat(timespec="seconds"),
     }
 
 
 def agreement(author: dict, claude: dict, keys: list[tuple[str, str]]) -> dict:
     """Coincidencia sí/no entre el autor y Claude en la muestra ciega. Una dudosa de Claude
-    cuenta como desacuerdo; el kappa de Cohen se calcula sobre las que Claude decidió."""
+    cuenta como desacuerdo, y sobre un «sí» del autor, como «sí» no encontrado. El kappa de
+    Cohen se calcula sobre las que Claude decidió."""
     if missing := _unmarked(author, keys) + _unmarked(claude, keys):
         raise ValueError("Faltan marcas: " + "; ".join(missing))
     pairs = [(author[k], claude[k]) for k in keys]
@@ -549,6 +558,10 @@ def agreement(author: dict, claude: dict, keys: list[tuple[str, str]]) -> dict:
         pe = pa * pc + (1 - pa) * (1 - pc)
         kappa = round((po - pe) / (1 - pe), 4) if pe < 1 else None
     pct = round(agree / len(pairs), 4)
+    author_yes = sum(a for a, _ in pairs)
+    found = sum(a and c is True for a, c in pairs)
+    evaluable = author_yes >= MIN_AUTHOR_YES
+    recall = round(found / author_yes, 4) if author_yes else None
     return {
         "n": len(pairs),
         "agree": agree,
@@ -556,8 +569,12 @@ def agreement(author: dict, claude: dict, keys: list[tuple[str, str]]) -> dict:
         "wrong": len(sure) - agree,
         "pct": pct,
         "kappa": kappa,
-        "threshold": AGREEMENT_MIN,
-        "use_preannotation": pct >= AGREEMENT_MIN,
+        "author_yes": author_yes,
+        "recall_found": found,
+        "recall_yes": recall,
+        "recall_evaluable": evaluable,
+        "thresholds": {"agreement": AGREEMENT_MIN, "recall": RECALL_MIN, "min_yes": MIN_AUTHOR_YES},
+        "use_preannotation": pct >= AGREEMENT_MIN and evaluable and recall >= RECALL_MIN,
     }
 
 
@@ -659,14 +676,20 @@ def measure_agreement() -> None:
     every = [(qid, c["id"]) for qid, cs in pool_data["questions"].items() for c in cs]
     if missing := _unmarked(claude, every):
         raise ValueError(f"Claude no ha marcado {len(missing)} candidatos: {missing[:5]}")
-    result = agreement(parse_marks(text), claude, [tuple(k) for k in pool_data["sample"]])
+    author = parse_marks(text)
+    keys = [tuple(k) for k in pool_data["sample"]]
+    if (yes := sum(author[k] for k in keys)) != seal_data["yes"]:
+        raise ValueError(f"La muestra tiene {yes} «sí» y el sello dice {seal_data['yes']}")
+    result = agreement(author, claude, keys)
     result |= {"sample_sha256": seal_data["sha256"], "claude_sha256": hashlib.sha256(
         POOL_CLAUDE_MD.read_bytes()).hexdigest()}  # fmt: skip
     AGREEMENT_FILE.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     verdict = "se usa la pre-anotación" if result["use_preannotation"] else "se descarta"
     print(
         f"Acuerdo {result['agree']}/{result['n']} ({result['pct']:.1%}), dudosas {result['unsure']}, "
-        f"kappa {result['kappa']}. Umbral {AGREEMENT_MIN:.0%}: {verdict}"
+        f"kappa {result['kappa']}; «sí» del autor encontrados {result['recall_found']}/"
+        f"{result['author_yes']}. Umbrales {AGREEMENT_MIN:.0%}, {RECALL_MIN:.0%} y "
+        f"{MIN_AUTHOR_YES} «sí»: {verdict}"
     )
 
 
