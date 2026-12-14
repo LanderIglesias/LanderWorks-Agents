@@ -528,5 +528,55 @@
       ]
     ],
     "authorized_role": "finance_legal"
+  },
+  {
+    "id": "dev-026",
+    "split": "dev",
+    "type": "unanswerable",
+    "question": "Can I be paid part of my salary in cryptocurrency?",
+    "role": "employee",
+    "paraphrased": true,
+    "parts": [],
+    "authorized_role": null
+  },
+  {
+    "id": "dev-027",
+    "split": "dev",
+    "type": "unanswerable",
+    "question": "Does the company arrange an apostille or notarization for documents I need abroad?",
+    "role": "employee",
+    "paraphrased": true,
+    "parts": [],
+    "authorized_role": null
+  },
+  {
+    "id": "dev-028",
+    "split": "dev",
+    "type": "unanswerable",
+    "question": "Do I get a paid day off when I move to a new house?",
+    "role": "employee",
+    "paraphrased": true,
+    "parts": [],
+    "authorized_role": null
+  },
+  {
+    "id": "dev-029",
+    "split": "dev",
+    "type": "unanswerable",
+    "question": "Can I bring my dog to the coworking space the company reimburses?",
+    "role": "engineer",
+    "paraphrased": true,
+    "parts": [],
+    "authorized_role": null
+  },
+  {
+    "id": "dev-030",
+    "split": "dev",
+    "type": "unanswerable",
+    "question": "Can I get my employment contract translated into my own language?",
+    "role": "people_manager",
+    "paraphrased": true,
+    "parts": [],
+    "authorized_role": null
   }
 ]

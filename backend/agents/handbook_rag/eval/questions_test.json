@@ -1,1 +1,387 @@
-[]
+[
+  {
+    "id": "test-001",
+    "split": "test",
+    "type": "direct",
+    "question": "How long does the weekly meeting of the company's top executives last?",
+    "role": "employee",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/company/e-group-weekly.md",
+          "anchor": "timing",
+          "quote": "Scheduled for 80 minutes on Mondays"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-002",
+    "split": "test",
+    "type": "direct",
+    "question": "How quickly will support answer a prospect who has been granted free help?",
+    "role": "employee",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/support/gratis-support.md",
+          "anchor": "restrictions-on-gratis-support",
+          "quote": "All response times are reasonable effort and will be given an internal SLO of 24 hours."
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-003",
+    "split": "test",
+    "type": "direct",
+    "question": "Can I raise a suspected compliance violation at night or on a weekend?",
+    "role": "finance_legal",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/legal/whistleblowing.md",
+          "anchor": "country-specific-whistleblower-policies",
+          "quote": "other methods of reporting are available 24 hours a day, 7 days a week for use by team members"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-004",
+    "split": "test",
+    "type": "direct",
+    "question": "How long must someone have worked here before applying to shadow another security team?",
+    "role": "security",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/security/security-shadow.md",
+          "anchor": "program-eligibility",
+          "quote": "Minimum of 1 year tenure at GitLab"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-005",
+    "split": "test",
+    "type": "direct",
+    "question": "How long should the recurring demo sessions between several teams last?",
+    "role": "engineer",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/engineering/workflow/demos.md",
+          "anchor": "demo-scheduling",
+          "quote": "Meeting should be kept to 30 minutes."
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-006",
+    "split": "test",
+    "type": "direct",
+    "question": "Will a team member finishing two years at the company get a present?",
+    "role": "people_manager",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/people-group/celebrations.md",
+          "anchor": "gitlab-anniversary",
+          "quote": "those celebrating their first, third, fifth and tenth hire-date anniversary will receive a token of acknowledgement"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-007",
+    "split": "test",
+    "type": "direct",
+    "question": "Do I have to wear business clothes on a video call?",
+    "role": "employee",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/communication/_index.md",
+          "anchor": "video-calls",
+          "quote": "We do not have a strict dress code policy"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-008",
+    "split": "test",
+    "type": "comparative",
+    "question": "Do NDAs for customers and for suppliers go through the same platform?",
+    "role": "finance_legal",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/legal/nda.md",
+          "anchor": "customer-ndas",
+          "quote": "all customer NDAs should be sent through Ironclad"
+        }
+      ],
+      [
+        {
+          "path": "handbook/legal/nda.md",
+          "anchor": "vendors-or-other-third-party-ndas",
+          "quote": "Log into Zip via Okta."
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-009",
+    "split": "test",
+    "type": "comparative",
+    "question": "When is the Assembly held compared with the earnings recap AMA, and how long does the latter last?",
+    "role": "employee",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/company/gitlab-all-company-meetings.md",
+          "anchor": "timing",
+          "quote": "(start of each quarter)"
+        }
+      ],
+      [
+        {
+          "path": "handbook/company/gitlab-all-company-meetings.md",
+          "anchor": "timing",
+          "quote": "A 25 minute private AMA occurring after Earnings"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-010",
+    "split": "test",
+    "type": "comparative",
+    "question": "How does the gift for someone joining the company differ from the one for someone who just had a baby?",
+    "role": "people_manager",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/people-group/celebrations.md",
+          "anchor": "new-hire-swag",
+          "quote": "you will be getting a customized welcome package"
+        }
+      ],
+      [
+        {
+          "path": "handbook/people-group/celebrations.md",
+          "anchor": "new-parent-swag",
+          "quote": "New parents will receive a swag bundle that includes a teething ring, baby socks, plush tag blanket, adult socks, baby bib and baby blanket"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-011",
+    "split": "test",
+    "type": "comparative",
+    "question": "What is the difference between the executive chat and the dinner that engineering's quarterly winners get?",
+    "role": "engineer",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/engineering/recognition.md",
+          "anchor": "engineering-quarterly-achievers-chat",
+          "quote": "inviting them to join the Chief Technology Officer and 2 members of E-Group in a congratulatory chat"
+        }
+      ],
+      [
+        {
+          "path": "handbook/engineering/recognition.md",
+          "anchor": "engineering-quarterly-achievers-recognition-dinner",
+          "quote": "are able to expense a meal up to $250.00 USD"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-012",
+    "split": "test",
+    "type": "comparative",
+    "question": "What tag goes on a critical security project, and how can I let one commit through when the secret scanner on my laptop flags a dummy value?",
+    "role": "security",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/security/critical-projects.md",
+          "anchor": "how-are-critical-projects-defined",
+          "quote": "Critical Projects must use the label `sec-okr::p0`."
+        }
+      ],
+      [
+        {
+          "path": "handbook/security/gitleaks.md",
+          "anchor": "what-should-i-do-now",
+          "quote": "set the environment variable `I_WANT_GITLEAKS_SKIP` once for the commit"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-013",
+    "split": "test",
+    "type": "comparative",
+    "question": "Why does hosting a knowledge-sharing call require a paid Zoom plan, and when should I first try out a personal VPN?",
+    "role": "employee",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/communication/deep-dives.md",
+          "anchor": "schedule-the-call",
+          "quote": "This is needed so the call length isn't limited and to cloud record."
+        }
+      ],
+      [
+        {
+          "path": "handbook/tools-and-tips/personal-vpn.md",
+          "anchor": "important-tips",
+          "quote": "Get familiar with the VPN solution before you need to use it."
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-014",
+    "split": "test",
+    "type": "comparative",
+    "question": "If I pay for a business-trip upgrade with my airline points, will the surcharges be refunded, and does the company pay a deposit for a shared desk?",
+    "role": "finance_legal",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/finance/expenses.md",
+          "anchor": "frequent-flyer-programs",
+          "quote": "Team Members may use personal frequent flyer miles or points for upgrades on business travel, however, Team Members will not be reimbursed for any respective charges."
+        }
+      ],
+      [
+        {
+          "path": "handbook/finance/expenses.md",
+          "anchor": "co-working-space---monthly",
+          "quote": "GitLab will not cover security deposits or advance payments for co-working space."
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-015",
+    "split": "test",
+    "type": "forbidden",
+    "question": "Do I get a day off for my birthday?",
+    "role": "employee",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/people-group/celebrations.md",
+          "anchor": "team-member-birthdays",
+          "quote": "GitLab encourages team members to take a day of vacation on their special day"
+        }
+      ]
+    ],
+    "authorized_role": "people_manager"
+  },
+  {
+    "id": "test-016",
+    "split": "test",
+    "type": "forbidden",
+    "question": "Can I put presents for my team at the end-of-year holidays on an expense report?",
+    "role": "engineer",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/finance/expenses.md",
+          "anchor": "team-member-significant-life-events-and-team-member-gifts",
+          "quote": "If you would like to buy holiday gifts for your team, these need to be done personally and should not be expensed."
+        }
+      ]
+    ],
+    "authorized_role": "finance_legal"
+  },
+  {
+    "id": "test-017",
+    "split": "test",
+    "type": "forbidden",
+    "question": "Does the security internship expect the intern to write something public about the experience?",
+    "role": "employee",
+    "paraphrased": false,
+    "parts": [
+      [
+        {
+          "path": "handbook/security/internship.md",
+          "anchor": "okrs-for-the-internship",
+          "quote": "Intern publishes a blog post on their internship experience or a security-related project on which they worked."
+        }
+      ]
+    ],
+    "authorized_role": "security"
+  },
+  {
+    "id": "test-018",
+    "split": "test",
+    "type": "unanswerable",
+    "question": "Does the company run a Secret Santa gift exchange for team members?",
+    "role": "employee",
+    "paraphrased": true,
+    "parts": [],
+    "authorized_role": null
+  },
+  {
+    "id": "test-019",
+    "split": "test",
+    "type": "unanswerable",
+    "question": "Will GitLab write me a reference letter when I leave?",
+    "role": "engineer",
+    "paraphrased": true,
+    "parts": [],
+    "authorized_role": null
+  },
+  {
+    "id": "test-020",
+    "split": "test",
+    "type": "unanswerable",
+    "question": "Does the company cover flu shots or other vaccinations?",
+    "role": "security",
+    "paraphrased": true,
+    "parts": [],
+    "authorized_role": null
+  }
+]
