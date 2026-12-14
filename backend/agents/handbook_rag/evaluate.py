@@ -29,8 +29,8 @@ from .evalset import Question, check, load_questions
 from .measure import CONTENT_DIR, load_probes
 from .metrics import bootstrap_ci, first_rank, paired_diff, question_scores
 from .rerank import RERANK_DEPTH, RERANK_MODEL
-from .retrieve import CONFIGS, DIMS, check_index, retrieve
-from .search import CANDIDATES, Hit, rrf, search
+from .retrieve import CONFIGS, DIMS, LEXICAL, check_index, retrieve
+from .search import CANDIDATES, COMMON_SHARE, Hit, Lexical, question_terms, rrf, search
 from .splitter import DETECTOR_VERSION, OLLAMA_URL, PROMPT, SPLIT_MODEL, needs_split, split
 
 EVAL_DIR = Path(__file__).with_name("eval")
@@ -41,6 +41,7 @@ URL_VARS = {"sections": "HANDBOOK_EVAL_DATABASE_URL", "windows": "HANDBOOK_EVAL_
 LIMIT = 10  # MRR@10; Hit@8 mira los 8 primeros
 PAIRS = [("C1", "C0"), ("C3", "C1"), ("C3", "C2"), ("C4", "C3"), ("C5", "C3"), ("C6", "C3")]
 METRICS = ("hit8", "rr10", "full8")
+VARIANTS: tuple[Lexical, ...] = ("websearch", "or", "or_rare")
 
 
 def questions_file(split: str) -> Path:
@@ -110,8 +111,8 @@ def split_rate(questions: list[Question], divided: dict[str, tuple[list[str], bo
     return {t: dict(c) for t, c in out.items()}
 
 
-def summarize(rows: list[dict], configs: list[str]) -> dict:
-    """Media e intervalo por tipo y configuración, y diferencias pareadas de PAIRS."""
+def summarize(rows: list[dict], configs: list[str], pairs: list[tuple[str, str]]) -> dict:
+    """Media e intervalo por tipo y configuración, y diferencias pareadas a - b."""
     scored = [r for r in rows if r["scored"]]
     groups = {"all": scored} | {
         t: [r for r in scored if r["type"] == t] for t in dict.fromkeys(r["type"] for r in scored)
@@ -126,9 +127,9 @@ def summarize(rows: list[dict], configs: list[str]) -> dict:
                     lo, hi = bootstrap_ci(values)
                     by_config[c][m] = {"mean": fmean(values), "lo": lo, "hi": hi}
         diffs = {}
-        for a, b in PAIRS:
+        for a, b in pairs:
             if a in configs and b in configs:
-                diffs[f"{a}-{b}"] = {
+                diffs[f"{a} - {b}"] = {
                     m: paired_diff(
                         [r["configs"][a][m] for r in rs if m in r["configs"][a]],
                         [r["configs"][b][m] for r in rs if m in r["configs"][b]],
@@ -138,6 +139,63 @@ def summarize(rows: list[dict], configs: list[str]) -> dict:
                 }
         summary[name] = {"configs": by_config, "paired_diff": diffs}
     return summary
+
+
+def runs(configs: list[str], variants: list[str]) -> list[tuple[str, str, str | None]]:
+    """(clave, configuración, variante léxica). Las densas no tienen variante: una sola fila."""
+    return [
+        (c, c, None) if CONFIGS[c].mode == "dense" or not variants else (f"{c}/{v}", c, v)
+        for c in configs
+        for v in ([None] if CONFIGS[c].mode == "dense" or not variants else variants)
+    ]
+
+
+def run_pairs(keys: list[str]) -> list[tuple[str, str]]:
+    """PAIRS con la misma variante a los dos lados, y cada variante de C2 y C3 frente a websearch."""
+
+    def same(c: str, variant: str) -> str:
+        return next((k for k in keys if k in (c, f"{c}/{variant}")), "")
+
+    variants = sorted({k.split("/")[1] for k in keys if "/" in k}) or [""]
+    out = [(same(a, v), same(b, v)) for a, b in PAIRS for v in variants]
+    out += [
+        (f"{c}/{v}", f"{c}/websearch") for c in ("C2", "C3") for v in variants if v != "websearch"
+    ]
+    return [(a, b) for a, b in dict.fromkeys(out) if a in keys and b in keys]
+
+
+def choose_lexical(summary: dict, latency: dict, variants: list[str]) -> str:
+    """Regla fijada antes de ejecutar (plan, Task 8, Step 3b): C3 con todas las puntuadas.
+    Si la mejor y la peor distan menos de 0,04 en Hit@8, or_rare; si no, mayor Hit@8,
+    desempate por MRR@10 y después por p95 (menor es mejor)."""
+    c3 = summary["all"]["configs"]
+    hit = {v: c3[f"C3/{v}"]["hit8"]["mean"] for v in variants}
+    if max(hit.values()) - min(hit.values()) < 0.04 - 1e-9:
+        return "or_rare"
+    return max(
+        variants,
+        key=lambda v: (hit[v], c3[f"C3/{v}"]["rr10"]["mean"], -latency[f"C3/{v}"]["p95"]),
+    )
+
+
+def or_rare_terms(conn, questions: list[Question]) -> dict:
+    """Cuántos términos de cada pregunta descarta or_rare con COMMON_SHARE. Si los descarta
+    todos, search() vuelve a usarlos todos."""
+    per_question = {}
+    for q in questions:
+        terms = question_terms(conn, q.question)
+        per_question[q.id] = {
+            "terms": len(terms),
+            "dropped": sum(share > COMMON_SHARE for _, share in terms),
+        }
+    counts = list(per_question.values())
+    return {
+        "common_share": COMMON_SHARE,
+        "dropped_share": sum(c["dropped"] for c in counts)
+        / max(sum(c["terms"] for c in counts), 1),
+        "all_dropped": sum(c["terms"] > 0 and c["dropped"] == c["terms"] for c in counts),
+        "per_question": per_question,
+    }
 
 
 def percentile(values: list[float], q: float) -> float:
@@ -234,7 +292,7 @@ def run_params(conns: dict, configs: list[str]) -> dict:
     }
 
 
-def run(split_name: str, configs: list[str], max_usd: float) -> None:
+def run(split_name: str, configs: list[str], max_usd: float, variants: list[str]) -> None:
     if split_name == "test" and not FREEZE_FILE.exists():
         raise SystemExit("El test no está congelado: falta eval/freeze.json (Task 9)")
     questions = load_questions(questions_file(split_name))
@@ -256,20 +314,22 @@ def run(split_name: str, configs: list[str], max_usd: float) -> None:
         score = cross_encoder_scorer()
         score([("warm up", "warm up")])  # la primera llamada a CUDA no cuenta en la latencia
 
+    plan = runs(configs, variants)
+    keys = [k for k, _, _ in plan]
     rows = []
     for q, role, scored in jobs(questions):
         row = {"id": q.id, "type": q.type, "role": role, "scored": scored, "configs": {}}
-        for c in configs:
+        for key, c, lexical in plan:
             start = time.perf_counter()
             r = retrieve(
                 conns, q.question, role, c,
-                embed=embed, complete=raw.__getitem__, score=score, limit=LIMIT,
+                embed=embed, complete=raw.__getitem__, score=score, limit=LIMIT, lexical=lexical,
             )  # fmt: skip
             latency = time.perf_counter() - start
             if CONFIGS[c].split:
                 latency += split_seconds.get(q.question, 0.0)
             if bad := leaks(r.hits, role):
-                print(f"FUGA: {q.id} con {c} y rol {role} devuelve {bad}", file=sys.stderr)
+                print(f"FUGA: {q.id} con {key} y rol {role} devuelve {bad}", file=sys.stderr)
                 sys.exit(2)
             results = [(h.path, h.body) for h in r.hits]
             entry = {
@@ -279,17 +339,22 @@ def run(split_name: str, configs: list[str], max_usd: float) -> None:
                 "latency_s": round(latency, 4),
                 "hits": [f"{h.path}#{h.anchor}" for h in r.hits],
             }
-            row["configs"][c] = entry | (question_scores(results, q) if scored else {})
+            row["configs"][key] = entry | (question_scores(results, q) if scored else {})
         rows.append(row)
 
     latency = {
-        c: {
-            "p50": percentile([r["configs"][c]["latency_s"] for r in rows], 0.5),
-            "p95": percentile([r["configs"][c]["latency_s"] for r in rows], 0.95),
+        k: {
+            "p50": percentile([r["configs"][k]["latency_s"] for r in rows], 0.5),
+            "p95": percentile([r["configs"][k]["latency_s"] for r in rows], 0.95),
         }
-        for c in configs
+        for k in keys
     }
-    summary = summarize(rows, configs)
+    summary = summarize(rows, keys, run_pairs(keys))
+    chosen = (
+        choose_lexical(summary, latency, variants)
+        if "C3" in configs and len(variants) > 1
+        else None
+    )
     out = RESULTS_DIR / f"eval_{split_name}.json"
     report = {
         "split": split_name,
@@ -298,17 +363,23 @@ def run(split_name: str, configs: list[str], max_usd: float) -> None:
         "embedding_usd": spent,
         "leaks": 0,
         "split_rate": split_rate(questions, divided),
+        "lexical": {"variants": variants, "chosen_by_rule": chosen, "in_configs": LEXICAL},
+        "or_rare_terms": (
+            or_rare_terms(conns["sections"], questions) if "sections" in conns else None
+        ),
         "latency_s": latency,
         "summary": summary,
         "questions": rows,
     }
     out.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    for c in configs:
-        s = summary["all"]["configs"][c]
+    for k in keys:
+        s = summary["all"]["configs"][k]
         print(
-            f"{c}: Hit@8 {s['hit8']['mean']:.2f}  MRR@10 {s['rr10']['mean']:.2f}"
-            f"  p50 {latency[c]['p50']:.2f} s  p95 {latency[c]['p95']:.2f} s"
+            f"{k}: Hit@8 {s['hit8']['mean']:.2f}  MRR@10 {s['rr10']['mean']:.2f}"
+            f"  p50 {latency[k]['p50']:.2f} s  p95 {latency[k]['p95']:.2f} s"
         )
+    if chosen:
+        print(f"Variante léxica según la regla: {chosen} (en CONFIGS: {LEXICAL})")
     print(f"Fugas: 0. Resultados en {out}")
 
 
@@ -321,6 +392,7 @@ def main() -> None:
     p_run.add_argument("--split", choices=["dev", "test"], required=True)
     p_run.add_argument("--configs", default=",".join(CONFIGS))
     p_run.add_argument("--max-usd", type=float, default=0.05, help="tope de los embeddings")
+    p_run.add_argument("--lexical", default=",".join(VARIANTS), help="variantes léxicas a comparar")
     args = parser.parse_args()
 
     if args.command == "check":
@@ -336,7 +408,10 @@ def main() -> None:
         configs = args.configs.split(",")
         if unknown := [c for c in configs if c not in CONFIGS]:
             parser.error(f"configuraciones desconocidas: {unknown}")
-        run(args.split, configs, args.max_usd)
+        variants = args.lexical.split(",")
+        if bad := [v for v in variants if v not in VARIANTS]:
+            parser.error(f"variantes léxicas desconocidas: {bad}")
+        run(args.split, configs, args.max_usd, variants)
 
 
 if __name__ == "__main__":

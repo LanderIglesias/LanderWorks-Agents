@@ -93,9 +93,10 @@ def load_decoys(conn, config):
     return {CONFIGS[config].index: conn}
 
 
+@pytest.mark.parametrize("lexical", ["websearch", "or", "or_rare"])
 @pytest.mark.parametrize("config", list(CONFIGS))
 @pytest.mark.parametrize("role", ROLES)
-def test_no_role_sees_forbidden_decoys_in_any_config(conn, role, config):
+def test_no_role_sees_forbidden_decoys_in_any_config(conn, role, config, lexical):
     out = retrieve(
         load_decoys(conn, config),
         SPLIT_QUESTION if CONFIGS[config].split else "decoyword",
@@ -105,6 +106,7 @@ def test_no_role_sees_forbidden_decoys_in_any_config(conn, role, config):
         complete=split_into("decoyword", "decoyword secret"),
         score=reversed_score,
         limit=50,
+        lexical=lexical,
     )
     seen = {
         g for g in [*ALL_GROUPS, "unassigned"] if any(f"SECRET-{g}" in h.body for h in out.hits)

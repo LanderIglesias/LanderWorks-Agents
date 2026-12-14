@@ -9,10 +9,11 @@ import psycopg
 from .db import read_meta
 from .embeddings import MODEL
 from .rerank import RERANK_DEPTH, Scorer, rerank
-from .search import Hit, Mode, search
+from .search import Hit, Lexical, Mode, search
 from .splitter import needs_split, split
 
 DIMS = 768
+LEXICAL: Lexical = "websearch"  # Task 8, Step 3b: la elige choose_lexical con desarrollo
 
 
 @dataclass(frozen=True)
@@ -21,6 +22,7 @@ class Config:
     mode: Mode
     split: bool
     rerank: bool
+    lexical: Lexical = LEXICAL  # sin efecto en las densas
 
 
 CONFIGS = {
@@ -58,6 +60,7 @@ def retrieve(
     complete=None,
     score: Scorer | None = None,
     limit: int = 10,
+    lexical: Lexical | None = None,  # para comparar variantes sin tocar CONFIGS
 ) -> Retrieval:
     cfg = CONFIGS[config]
     conn = conns[cfg.index]
@@ -68,7 +71,9 @@ def retrieve(
     depth = max(RERANK_DEPTH, limit) if cfg.rerank else limit
     lists = []
     for sub in subquestions:
-        hits = search(conn, sub, role, embed=embed, mode=cfg.mode, limit=depth)
+        hits = search(
+            conn, sub, role, embed=embed, mode=cfg.mode, lexical=lexical or cfg.lexical, limit=depth
+        )
         lists.append(rerank(sub, hits, score) if cfg.rerank else hits)
     return Retrieval(interleave(lists, limit), subquestions, fallback)
 
