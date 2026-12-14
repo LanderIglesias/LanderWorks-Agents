@@ -115,7 +115,17 @@ La primera ejecución con las preguntas de desarrollo dio a la búsqueda por pal
 
 La sospecha era que los sondeos de la fase 1 habían elegido `websearch` por ser consultas de palabras clave. Con preguntas en lenguaje natural la elección se mantiene: OR trae tantos fragmentos con palabras comunes que, al combinarlos con RRF, desplaza a los buenos de la lista semántica, y la híbrida empeora de forma demostrable frente a la semántica sola (C3 con OR frente a C1: −0,20 en Hit@8, intervalo del 95 % de −0,36 a −0,04). Con `websearch` la parte de palabras casi no devuelve nada y la híbrida queda igual que la semántica (C3 = C1). El reordenado iguala las tres variantes. OR sin comunes descarta el 19 % de los términos de las preguntas, con el umbral de 0,10 sin cambiar, y no se queda nunca sin ninguno. Resultados completos en `results/eval_dev.json`.
 
+**La híbrida no se presenta como mejora.** La construimos y la medimos: en este corpus es neutra con `websearch` y perjudicial con OR. Se mantiene porque es neutra y el diseño la prometía, pero no afirmamos que mejore a la semántica sola. El test de la fase 2 (50 preguntas puntuadas) dirá si alguna diferencia es real.
+
+| Hipótesis | Resultado con desarrollo | Decisión |
+|---|---|---|
+| Los sondeos de la fase 1 eran de palabras clave y por eso eligieron `websearch`; con lenguaje natural ganaría OR | Falsa: OR empeora la híbrida (−0,20 en Hit@8 frente a C1) | Se mantiene `websearch`, elegida por una regla escrita antes de ejecutar |
+| La híbrida mejora a la semántica | No se ve: C3 = C1 (0,84) | Se mantiene, sin decir que mejora |
+| El reordenado mejora la búsqueda | Solo cuando la primera etapa es ruidosa (con OR: +0,24 en Hit@8). Con `websearch`, +0,04 sin diferencia demostrable | Se mide en el test; la demo no lo usa |
+
 ## Limitaciones
+
+- **Cobertura completa en las comparativas:** con desarrollo, solo en 4 a 6 de cada 10 comparativas salen todas las partes entre los 8 primeros, incluso en C6 (0,4). El reordenado la baja: C3 da 0,6 y C5 0,3 (−0,3, intervalo de −0,6 a 0,0, sin diferencia demostrable pero en mala dirección), porque puntúa cada fragmento contra la pregunta entera y favorece una de las partes. Es la limitación más seria de la búsqueda.
 
 - **Shortcodes de Hugo:** de los que envuelven texto se conserva el texto. Los que insertan datos que no están en el `.md` se pierden: **1.539** en el commit fijado. Los más frecuentes son `include` (293, cuyo texto vive fuera de `content/`), `engineering/design-document-header` (265), `member-by-name` (243) y `youtube` (131).
 - **Anclas:** la regla imita la de Hugo y acierta en 50 de 50 enlaces comprobados, pero no es la de Hugo. Hay 33 fragmentos (24 anclas distintas) con caracteres no ASCII en el ancla, por ejemplo `façade`, y no se ha comprobado ninguno.
