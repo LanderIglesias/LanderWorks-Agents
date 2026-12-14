@@ -21,6 +21,7 @@ from backend.agents.handbook_rag.evaluate import (
     runs,
     split_rate,
     summarize,
+    table,
 )
 from backend.agents.handbook_rag.search import Hit
 
@@ -281,3 +282,29 @@ def test_unmarked_candidate_or_answered_unanswerable_is_refused():
         pooling_summary(
             pool, {("test-001", "c01"): True}, [q("test-001", "unanswerable", parts=[])]
         )
+
+
+def test_table_lists_every_run_marks_the_demo_and_shows_verdicts():
+    ci = {"mean": 0.5, "lo": 0.25, "hi": 0.75}
+    configs = {k: {"n": 2, "hit8": ci, "rr10": ci} for k in ("C1", "C4/websearch", "C4/or")}
+    configs["C4/or"]["full8"] = ci
+    diff = {"mean": -0.1, "lo": -0.3, "hi": 0.1, "verdict": "sin diferencia demostrable"}
+    report = {
+        "split": "test",
+        "run_at": "2026-12-30T10:00:00+00:00",
+        "params": {"git_commit": "abcdef123456"},
+        "embedding_usd": 0.0001,
+        "leaks": 0,
+        "lexical": {"in_configs": "websearch"},
+        "split_rate": {"comparative": {"n": 2, "detected": 2, "divided": 1, "fallback": 1}},
+        "latency_s": {k: {"p50": 0.02, "p95": 0.5} for k in configs},
+        "summary": {
+            "all": {"configs": configs, "paired_diff": {"C4/or - C1": {"hit8": diff}}},
+            "comparative": {"configs": configs, "paired_diff": {}},
+        },
+    }
+    text = table(report)
+    assert "| C4/websearch (demo, sin medir contra Groq) |" in text
+    assert "| C4/or |" in text and "| C1 |" in text
+    assert "0,50 [0,25–0,75]" in text and "−0,10 [−0,30, +0,10] sin diferencia demostrable" in text
+    assert "Fugas: 0" in text and "| comparative | 2 | 2 | 1 | 1 |" in text

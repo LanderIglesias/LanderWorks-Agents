@@ -4,6 +4,7 @@ python -m backend.agents.handbook_rag.evaluate check [--split dev|test]
 python -m backend.agents.handbook_rag.evaluate run --split dev|test [--configs C0,...,C6]
 python -m backend.agents.handbook_rag.evaluate pool [--lexical websearch]   # una vez, antes de congelar
 python -m backend.agents.handbook_rag.evaluate freeze [--correct MOTIVO]
+python -m backend.agents.handbook_rag.evaluate table --split dev|test
 """
 
 import argparse
@@ -665,6 +666,77 @@ def run(split_name: str, configs: list[str], max_usd: float, variants: list[str]
     print(f"Fugas: 0. Resultados en {out}")
 
 
+# --- tabla (Task 10) ---------------------------------------------------------
+
+METRIC_NAMES = {"hit8": "Hit@8", "rr10": "MRR@10", "full8": "Cobertura completa"}
+
+
+def _num(x: float, signed: bool = False) -> str:
+    text = f"{x:+.2f}" if signed else f"{x:.2f}"
+    return text.replace(".", ",").replace("-", "−")
+
+
+def table(report: dict) -> str:
+    """El informe de run en Markdown: métricas con intervalo por tipo, latencia, diferencias
+    pareadas con veredicto, fugas y fallbacks de la división."""
+    demo = f"C4/{report['lexical']['in_configs']}"
+    out = [
+        f"## Resultados con {report['split']} ({report['run_at'][:10]}, "
+        f"commit {report['params']['git_commit'][:8]})",
+        "",
+        f"Fugas: {report['leaks']}. Gasto en embeddings: "
+        + f"{report['embedding_usd']:.4f}".replace(".", ",")
+        + " $.",
+        "",
+        "Intervalos del 95 % por bootstrap. La cobertura completa solo existe en las "
+        "comparativas: en «Todas las puntuadas» se calcula sobre ellas, no sobre n.",
+    ]
+    for group, block in report["summary"].items():
+        configs = block["configs"]
+        n = next(iter(configs.values()))["n"]
+        latency = group == "all"
+        head = ["Configuración", *METRIC_NAMES.values()] + (
+            ["p50 (s)", "p95 (s)"] if latency else []
+        )
+        out += ["", f"### {'Todas las puntuadas' if group == 'all' else group} (n = {n})", ""]
+        out += ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
+        for key, values in configs.items():
+            cells = [
+                (
+                    f"{_num(v['mean'])} [{_num(v['lo'])}–{_num(v['hi'])}]"
+                    if (v := values.get(m))
+                    else "—"
+                )
+                for m in METRIC_NAMES
+            ]
+            if latency:
+                cells += [_num(report["latency_s"][key][p]) for p in ("p50", "p95")]
+            name = f"{key} (demo, sin medir contra Groq)" if key == demo else key
+            out.append(f"| {name} | " + " | ".join(cells) + " |")
+    diffs = report["summary"]["all"]["paired_diff"]
+    out += ["", "### Diferencias pareadas (todas las puntuadas)", ""]
+    out += ["| Comparación | " + " | ".join(METRIC_NAMES.values()) + " |", "|---|---|---|---|"]
+    for pair, metrics in diffs.items():
+        cells = [
+            f"{_num(d['mean'], True)} [{_num(d['lo'], True)}, {_num(d['hi'], True)}] {d['verdict']}"
+            if (d := metrics.get(m)) else "—"
+            for m in METRIC_NAMES
+        ]  # fmt: skip
+        out.append(f"| {pair} | " + " | ".join(cells) + " |")
+    out += [
+        "",
+        "### División",
+        "",
+        "| Tipo | n | detectadas | divididas | fallback |",
+        "|---|---|---|---|---|",
+    ]
+    out += [
+        f"| {t} | {c['n']} | {c['detected']} | {c['divided']} | {c['fallback']} |"
+        for t, c in report["split_rate"].items()
+    ]
+    return "\n".join(out) + "\n"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="evaluate")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -678,6 +750,8 @@ def main() -> None:
     p_pool = sub.add_parser("pool", help="pooling ciego del test: una sola vez, antes de congelar")
     p_pool.add_argument("--max-usd", type=float, default=0.05, help="tope de los embeddings")
     p_pool.add_argument("--lexical", default=LEXICAL, help="variantes léxicas que entran al pool")
+    p_table = sub.add_parser("table", help="imprime results/eval_<split>.json en Markdown")
+    p_table.add_argument("--split", choices=["dev", "test"], required=True)
     p_freeze = sub.add_parser("freeze", help="congela las preguntas de test tras el pooling")
     p_freeze.add_argument("--correct", metavar="MOTIVO", help="anota una corrección posterior")
     args = parser.parse_args()
@@ -688,6 +762,11 @@ def main() -> None:
         for problem in problems:
             print(problem)
         sys.exit(1 if problems else 0)
+    if args.command == "table":
+        report = json.loads((RESULTS_DIR / f"eval_{args.split}.json").read_text(encoding="utf-8"))
+        sys.stdout.reconfigure(encoding="utf-8")
+        print(table(report), end="")
+        return
     from dotenv import load_dotenv
 
     load_dotenv()
