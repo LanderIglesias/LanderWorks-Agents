@@ -314,6 +314,21 @@ Necesita el lote 1 revisado (Task 2), C0 indexado (Task 3), Ollama arrancado y l
     - También guarda, por cada evidencia aceptada, cuántas configuraciones la encontraron, sin decir cuáles.
     - El sha256 cubre el JSON de preguntas, que ya incluye las evidencias, más los parámetros.
   - `check_frozen(questions_path, freeze_path, params) -> None`. Lanza ValueError si el sha256 o los parámetros no coinciden. Un sha256 nuevo solo vale si la última corrección lo declara, con su `reason`.
+  - **Implementado el 2026-12-14, antes de los lotes 3 y 4.** Concreciones respecto a lo de arriba:
+    - Las marcas se escriben en `data/pool_test.md` (`Marca: sí|no`). La correspondencia oculta (candidato, `found_by`) va en `data/pool_test.json`. Ninguno de los dos se versiona.
+    - El pool incluye también las preguntas sin respuesta, con su rol. Un «sí» en una de ellas impide congelar, porque la pregunta tiene respuesta y hay que cambiarla.
+    - `freeze` se niega:
+      - si falta una marca;
+      - si un candidato aceptado no está ya en `questions_test.json` como evidencia;
+      - si `check --split test` tiene problemas;
+      - si los parámetros han cambiado desde el pooling.
+    - Los parámetros congelados excluyen `git_commit` y `git_dirty`, que cambian con cualquier commit de documentación.
+    - El sha256 se calcula sobre el JSON canonizado, para que los finales de línea de git no lo alteren.
+    - `run --split test` exige las siete configuraciones y comprueba la congelación antes de gastar nada.
+    - Las correcciones posteriores se anotan con `freeze --correct MOTIVO`.
+    - **Pendiente de decisión del autor:** qué ejecuciones entran al pool. El texto dice «las siete configuraciones», y esa es la opción por defecto (`--lexical websearch`, 7 ejecuciones). La tabla publica las tres variantes léxicas, y lo que solo encuentran `or` u `or_rare` quedaría sin juzgar. Medido con desarrollo:
+      - Con 7 ejecuciones salen 17 candidatos por pregunta de media, unos 1.190 en total con 70 preguntas.
+      - Con las 17 ejecuciones (`--lexical websearch,or,or_rare`) salen 29,8 de media, unos 2.090 en total.
 
 - [ ] **Step 1: Escribir los tests.**
 

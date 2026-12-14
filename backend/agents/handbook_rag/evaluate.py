@@ -2,6 +2,8 @@
 
 python -m backend.agents.handbook_rag.evaluate check [--split dev|test]
 python -m backend.agents.handbook_rag.evaluate run --split dev|test [--configs C0,...,C6]
+python -m backend.agents.handbook_rag.evaluate pool [--lexical websearch]   # una vez, antes de congelar
+python -m backend.agents.handbook_rag.evaluate freeze [--correct MOTIVO]
 """
 
 import argparse
@@ -9,6 +11,7 @@ import hashlib
 import inspect
 import json
 import os
+import random
 import subprocess
 import sys
 import time
@@ -292,12 +295,208 @@ def run_params(conns: dict, configs: list[str]) -> dict:
     }
 
 
-def run(split_name: str, configs: list[str], max_usd: float, variants: list[str]) -> None:
-    if split_name == "test" and not FREEZE_FILE.exists():
-        raise SystemExit("El test no está congelado: falta eval/freeze.json (Task 9)")
-    questions = load_questions(questions_file(split_name))
-    conns = eval_connections({CONFIGS[c].index for c in configs})
+# --- pooling y congelación del test (Task 9) --------------------------------
 
+POOL_DEPTH = 8  # los 8 primeros de cada ejecución, los mismos que mira Hit@8
+POOL_SEED = 20261214
+POOL_JSON = CACHE_FILE.with_name("pool_test.json")  # data/: no se versiona
+POOL_MD = CACHE_FILE.with_name("pool_test.md")
+VOLATILE_PARAMS = ("git_commit", "git_dirty")
+YES, NO = {"sí", "si", "s", "yes", "y"}, {"no", "n"}
+
+
+def frozen_params(params: dict) -> dict:
+    """Los parámetros que fija la congelación. El commit cambia con cada cambio de docs."""
+    return {k: v for k, v in params.items() if k not in VOLATILE_PARAMS}
+
+
+def questions_digest(questions_path: Path, params: dict) -> str:
+    """sha256 del JSON de preguntas (con sus evidencias) y de los parámetros. El JSON se
+    canoniza para que los finales de línea de git no lo cambien."""
+    data = json.loads(questions_path.read_text(encoding="utf-8"))
+    canonical = json.dumps([data, frozen_params(params)], sort_keys=True, ensure_ascii=False)
+    return hashlib.sha256(canonical.encode()).hexdigest()
+
+
+def freeze_record(questions_path: Path, params: dict, pooling: dict) -> dict:
+    return {
+        "questions_sha256": questions_digest(questions_path, params),
+        "frozen_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        "params": frozen_params(params),
+        "pooling": pooling,
+        "corrections": [],
+    }
+
+
+def _same_params(frozen: dict, params: dict) -> None:
+    current = frozen_params(params)
+    if changed := sorted(
+        k for k in frozen.keys() | current.keys() if frozen.get(k) != current.get(k)
+    ):
+        raise ValueError(f"Parámetros distintos de los congelados: {changed}")
+
+
+def check_frozen(questions_path: Path, freeze_path: Path, params: dict) -> None:
+    """Lanza ValueError si las preguntas o los parámetros no son los congelados. Tras una
+    corrección solo vale el sha256 que declara la última, y solo si tiene motivo."""
+    if not freeze_path.exists():
+        raise ValueError(f"El test no está congelado: falta {freeze_path.name} (Task 9)")
+    frozen = json.loads(freeze_path.read_text(encoding="utf-8"))
+    _same_params(frozen["params"], params)
+    corrections = frozen["corrections"]
+    if corrections and not corrections[-1].get("reason", "").strip():
+        raise ValueError("La última corrección de la congelación no tiene motivo")
+    expected = corrections[-1]["sha256"] if corrections else frozen["questions_sha256"]
+    if questions_digest(questions_path, params) != expected:
+        raise ValueError(
+            f"{questions_path.name} no coincide con el sha256 congelado; "
+            "un cambio necesita `evaluate freeze --correct MOTIVO`"
+        )
+
+
+def add_correction(freeze_path: Path, questions_path: Path, params: dict, reason: str) -> None:
+    if not reason.strip():
+        raise ValueError("Una corrección de la congelación necesita motivo")
+    if not freeze_path.exists():
+        raise ValueError(f"No hay congelación que corregir: falta {freeze_path.name}")
+    frozen = json.loads(freeze_path.read_text(encoding="utf-8"))
+    _same_params(frozen["params"], params)
+    frozen["corrections"].append(
+        {
+            "sha256": questions_digest(questions_path, params),
+            "reason": reason.strip(),
+            "at": datetime.now(UTC).isoformat(timespec="seconds"),
+        }
+    )
+    freeze_path.write_text(
+        json.dumps(frozen, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+
+
+def ensure_first_pool(pool_path: Path, freeze_path: Path) -> None:
+    """El pooling se ejecuta una sola vez y antes de congelar."""
+    if freeze_path.exists():
+        raise ValueError(f"El test ya está congelado ({freeze_path.name}): no se repite el pooling")
+    if pool_path.exists():
+        raise ValueError(
+            f"Ya existe un pool anterior ({pool_path}): el pooling se hace una sola vez"
+        )
+
+
+def pool_jobs(questions: list[Question]) -> list[tuple[Question, str]]:
+    """Una búsqueda por pregunta: las sin permiso con el rol autorizado (confirma la sección
+    prohibida objetivo) y las sin respuesta con su rol (comprueba que de verdad no la tienen)."""
+    return [(q, role) for q, role, scored in jobs(questions) if scored or q.type == "unanswerable"]
+
+
+def pool_candidates(question: Question, results: dict[str, list[Hit]]) -> list[dict]:
+    """Los 8 primeros de cada ejecución, sin repetir (path, anchor), sin la evidencia ya
+    conocida y barajados con semilla fija. found_by cuenta ejecuciones, sin decir cuáles."""
+    known = {(e.path, e.anchor) for part in question.parts for e in part}
+    found: dict[tuple[str, str], dict] = {}
+    for hits in results.values():
+        for h in {(h.path, h.anchor): h for h in hits[:POOL_DEPTH]}.values():
+            if (h.path, h.anchor) in known:
+                continue
+            entry = found.setdefault(
+                (h.path, h.anchor),
+                {
+                    "path": h.path,
+                    "anchor": h.anchor,
+                    "heading": h.heading_path or h.title,
+                    "excerpt": " ".join(h.body.split()[:60]),
+                    "found_by": 0,
+                },
+            )
+            entry["found_by"] += 1
+    candidates = sorted(found.values(), key=lambda c: (c["path"], c["anchor"]))
+    random.Random(f"{POOL_SEED}:{question.id}").shuffle(candidates)
+    return [{"id": f"c{i:02d}"} | c for i, c in enumerate(candidates, 1)]
+
+
+def pool_markdown(entries: list[tuple[Question, str, list[dict]]]) -> str:
+    """El archivo que marca el autor: pregunta, título, encabezado y extracto. Nada de
+    configuraciones, posiciones ni puntuaciones."""
+    notes = {
+        "forbidden": "Sin permiso: marca «sí» si la sección es la prohibida objetivo.",
+        "unanswerable": "Sin respuesta: marca «sí» si la sección SÍ responde; entonces la pregunta se cambia.",
+    }  # fmt: skip
+    lines = [
+        "# Pooling ciego del test",
+        "",
+        "Escribe «sí» o «no» tras cada `Marca:`. «No estoy seguro» no se acepta: "
+        "si dudas, abre la página completa y decide.",
+    ]
+    for q, role, candidates in entries:
+        lines += ["", f"## {q.id} · {q.type} · rol {role}", "", f"**{q.question}**"]
+        if q.type in notes:
+            lines += ["", notes[q.type]]
+        for c in candidates:
+            lines += [
+                "",
+                f"### {q.id} · {c['id']}",
+                "",
+                f"{c['heading']} — `{c['path']}#{c['anchor']}`",
+                "",
+                f"> {c['excerpt']}",
+                "",
+                "Marca: ",
+            ]
+    return "\n".join(lines) + "\n"
+
+
+def parse_marks(text: str) -> dict[tuple[str, str], bool]:
+    marks, bad, current = {}, [], None
+    for line in text.splitlines():
+        if line.startswith("### ") and " · " in line:
+            current = tuple(line[4:].strip().split(" · ", 1))
+        elif line.startswith("Marca:") and current:
+            value = line.removeprefix("Marca:").strip().lower()
+            if value in YES | NO:
+                marks[current] = value in YES
+            else:
+                bad.append(f"{current[0]} · {current[1]}: {value!r}")
+            current = None
+    if bad:
+        raise ValueError("Marcas que no son «sí» ni «no»: " + "; ".join(bad))
+    return marks
+
+
+def pooling_summary(pool: dict, marks: dict, questions: list[Question]) -> dict:
+    """Cuántos candidatos se mostraron y aceptaron por pregunta, y cuántas ejecuciones
+    encontraron cada evidencia aceptada. Se niega si falta una marca, si una aceptada no
+    está ya entre las evidencias o si una «sin respuesta» resulta tener respuesta."""
+    by_id = {q.id: q for q in questions}
+    problems, out = [], {}
+    for qid, candidates in pool["questions"].items():
+        q = by_id[qid]
+        evidence = {(e.path, e.anchor) for part in q.parts for e in part}
+        if unmarked := [c["id"] for c in candidates if (qid, c["id"]) not in marks]:
+            problems.append(f"{qid}: candidatos sin marcar {unmarked}")
+            continue
+        accepted = [c for c in candidates if marks[(qid, c["id"])]]
+        if accepted and q.type == "unanswerable":
+            problems.append(f"{qid}: es «sin respuesta» pero {accepted[0]['path']} responde")
+        problems += [
+            f"{qid}: {c['id']} ({c['path']}#{c['anchor']}) aceptado pero no añadido como evidencia"
+            for c in accepted
+            if q.type != "unanswerable" and (c["path"], c["anchor"]) not in evidence
+        ]
+        out[qid] = {
+            "shown": len(candidates),
+            "accepted": len(accepted),
+            "found_by": [c["found_by"] for c in accepted],
+        }
+    if problems:
+        raise ValueError("\n".join(problems))
+    return {"runs": pool["runs"], "questions": out}
+
+
+# --- ejecución -------------------------------------------------------------
+
+
+def retrieval_setup(conns: dict, questions: list[Question], configs: list[str], max_usd: float):
+    """Los dos turnos de GPU. Devuelve lo que necesita retrieve()."""
     # Turno 1: el modelo que divide ocupa casi toda la VRAM; después se descarga
     raw, divided, split_seconds = {}, {}, {}
     if any(CONFIGS[c].split for c in configs):
@@ -313,6 +512,89 @@ def run(split_name: str, configs: list[str], max_usd: float, variants: list[str]
 
         score = cross_encoder_scorer()
         score([("warm up", "warm up")])  # la primera llamada a CUDA no cuenta en la latencia
+    return raw, divided, split_seconds, embed, spent, score
+
+
+def pool(max_usd: float, variants: list[str]) -> None:
+    """Una sola vez, antes de congelar: escribe data/pool_test.md para que lo marque el autor."""
+    ensure_first_pool(POOL_JSON, FREEZE_FILE)
+    questions = load_questions(questions_file("test"))
+    configs = list(CONFIGS)
+    conns = eval_connections({CONFIGS[c].index for c in configs})
+    raw, _, _, embed, spent, score = retrieval_setup(conns, questions, configs, max_usd)
+    plan = runs(configs, variants)
+    entries, hidden = [], {}
+    for q, role in pool_jobs(questions):
+        results = {}
+        for key, c, lexical in plan:
+            r = retrieve(
+                conns, q.question, role, c,
+                embed=embed, complete=raw.__getitem__, score=score, limit=LIMIT, lexical=lexical,
+            )  # fmt: skip
+            if bad := leaks(r.hits, role):
+                print(f"FUGA: {q.id} con {key} y rol {role} devuelve {bad}", file=sys.stderr)
+                sys.exit(2)
+            results[key] = r.hits
+        candidates = pool_candidates(q, results)
+        entries.append((q, role, candidates))
+        hidden[q.id] = candidates
+    report = {
+        "created_at": datetime.now(UTC).isoformat(timespec="seconds"),
+        "params": frozen_params(run_params(conns, configs)),
+        "lexical": variants,
+        "runs": len(plan),
+        "seed": POOL_SEED,
+        "embedding_usd": spent,
+        "questions": hidden,
+    }
+    POOL_JSON.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    POOL_MD.write_text(pool_markdown(entries), encoding="utf-8")
+    shown = sum(len(c) for c in hidden.values())
+    print(
+        f"Pool: {len(hidden)} preguntas, {shown} candidatos, {len(plan)} ejecuciones. Marca {POOL_MD}"
+    )
+
+
+def freeze(correct: str | None) -> None:
+    questions_path = questions_file("test")
+    conns = eval_connections({CONFIGS[c].index for c in CONFIGS})
+    params = run_params(conns, list(CONFIGS))
+    if correct is not None:
+        add_correction(FREEZE_FILE, questions_path, params, correct)
+        print(f"Corrección anotada en {FREEZE_FILE}")
+        return
+    if FREEZE_FILE.exists():
+        raise SystemExit("Ya está congelado: un cambio va con `freeze --correct MOTIVO`")
+    if not POOL_JSON.exists():
+        raise SystemExit(
+            "Falta el pooling: ejecuta antes `evaluate pool` y marca data/pool_test.md"
+        )
+    if problems := check_split("test"):
+        raise SystemExit("check --split test tiene problemas:\n" + "\n".join(problems))
+    pool_data = json.loads(POOL_JSON.read_text(encoding="utf-8"))
+    _same_params(pool_data["params"], params)  # el pooling se hizo con estos parámetros
+    marks = parse_marks(POOL_MD.read_text(encoding="utf-8"))
+    pooling = pooling_summary(pool_data, marks, load_questions(questions_path))
+    record = freeze_record(questions_path, params, pooling)
+    FREEZE_FILE.write_text(
+        json.dumps(record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    print(f"Congelado: {record['questions_sha256'][:12]} en {FREEZE_FILE}")
+
+
+def run(split_name: str, configs: list[str], max_usd: float, variants: list[str]) -> None:
+    if split_name == "test" and configs != list(CONFIGS):
+        raise SystemExit("El test se ejecuta con todas las configuraciones (C0 a C6)")
+    questions = load_questions(questions_file(split_name))
+    conns = eval_connections({CONFIGS[c].index for c in configs})
+    if split_name == "test":  # antes de gastar nada
+        try:
+            check_frozen(questions_file("test"), FREEZE_FILE, run_params(conns, configs))
+        except ValueError as e:
+            raise SystemExit(str(e)) from e
+    raw, divided, split_seconds, embed, spent, score = retrieval_setup(
+        conns, questions, configs, max_usd
+    )
 
     plan = runs(configs, variants)
     keys = [k for k, _, _ in plan]
@@ -393,6 +675,11 @@ def main() -> None:
     p_run.add_argument("--configs", default=",".join(CONFIGS))
     p_run.add_argument("--max-usd", type=float, default=0.05, help="tope de los embeddings")
     p_run.add_argument("--lexical", default=",".join(VARIANTS), help="variantes léxicas a comparar")
+    p_pool = sub.add_parser("pool", help="pooling ciego del test: una sola vez, antes de congelar")
+    p_pool.add_argument("--max-usd", type=float, default=0.05, help="tope de los embeddings")
+    p_pool.add_argument("--lexical", default=LEXICAL, help="variantes léxicas que entran al pool")
+    p_freeze = sub.add_parser("freeze", help="congela las preguntas de test tras el pooling")
+    p_freeze.add_argument("--correct", metavar="MOTIVO", help="anota una corrección posterior")
     args = parser.parse_args()
 
     if args.command == "check":
@@ -401,16 +688,28 @@ def main() -> None:
         for problem in problems:
             print(problem)
         sys.exit(1 if problems else 0)
-    if args.command == "run":
-        from dotenv import load_dotenv
+    from dotenv import load_dotenv
 
-        load_dotenv()
+    load_dotenv()
+    if args.command == "freeze":
+        try:
+            freeze(args.correct)
+        except ValueError as e:
+            raise SystemExit(str(e)) from e
+        return
+    variants = args.lexical.split(",")
+    if bad := [v for v in variants if v not in VARIANTS]:
+        parser.error(f"variantes léxicas desconocidas: {bad}")
+    if args.command == "pool":
+        try:
+            pool(args.max_usd, variants)
+        except ValueError as e:
+            raise SystemExit(str(e)) from e
+        return
+    if args.command == "run":
         configs = args.configs.split(",")
         if unknown := [c for c in configs if c not in CONFIGS]:
             parser.error(f"configuraciones desconocidas: {unknown}")
-        variants = args.lexical.split(",")
-        if bad := [v for v in variants if v not in VARIANTS]:
-            parser.error(f"variantes léxicas desconocidas: {bad}")
         run(args.split, configs, args.max_usd, variants)
 
 

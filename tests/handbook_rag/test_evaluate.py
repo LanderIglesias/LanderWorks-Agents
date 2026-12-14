@@ -1,10 +1,22 @@
 """evaluate run: qué se ejecuta, qué se puntúa y qué cuenta como fuga. Sin base ni modelos."""
 
+import json
+
+import pytest
+
 from backend.agents.handbook_rag.evalset import Evidence, Question
 from backend.agents.handbook_rag.evaluate import (
+    add_correction,
+    check_frozen,
     choose_lexical,
+    ensure_first_pool,
+    freeze_record,
     jobs,
     leaks,
+    parse_marks,
+    pool_candidates,
+    pool_markdown,
+    pooling_summary,
     run_pairs,
     runs,
     split_rate,
@@ -115,3 +127,157 @@ def test_rule_takes_best_hit_then_mrr_then_p95():
     assert choose_lexical(s, lat, V) == "or_rare"
     s, lat = summary_for(d(0.08, 0.92, 0.92), d(0, 0.5, 0.5), d(0, 0.2, 0.3))
     assert choose_lexical(s, lat, V) == "or"
+
+
+# --- pooling y congelación (Task 9) ------------------------------------------
+
+PARAMS = {"git_commit": "abc", "git_dirty": False, "rerank_depth": 30, "rrf_k": 60}
+
+
+def write_questions(path, question="How long is parental leave?"):
+    path.write_text(
+        json.dumps([{"id": "test-001", "question": question, "parts": []}]), encoding="utf-8"
+    )
+    return path
+
+
+def frozen(tmp_path, params=PARAMS):
+    questions = write_questions(tmp_path / "questions_test.json")
+    freeze_file = tmp_path / "freeze.json"
+    freeze_file.write_text(json.dumps(freeze_record(questions, params, {})), encoding="utf-8")
+    return questions, freeze_file
+
+
+def test_run_test_refuses_without_freeze(tmp_path):
+    questions = write_questions(tmp_path / "questions_test.json")
+    with pytest.raises(ValueError, match="congelad"):
+        check_frozen(questions, tmp_path / "freeze.json", PARAMS)
+
+
+def test_frozen_questions_pass_even_on_another_commit(tmp_path):
+    questions, freeze_file = frozen(tmp_path)
+    check_frozen(questions, freeze_file, PARAMS | {"git_commit": "def", "git_dirty": True})
+
+
+def test_run_test_refuses_changed_questions(tmp_path):
+    questions, freeze_file = frozen(tmp_path)
+    write_questions(questions, "How long is parental leavf?")  # un byte
+    with pytest.raises(ValueError, match="sha256"):
+        check_frozen(questions, freeze_file, PARAMS)
+
+
+def test_run_test_refuses_changed_params(tmp_path):
+    questions, freeze_file = frozen(tmp_path)
+    with pytest.raises(ValueError, match="rerank_depth"):
+        check_frozen(questions, freeze_file, PARAMS | {"rerank_depth": 50})
+
+
+def test_correction_needs_a_freeze_first(tmp_path):
+    questions = write_questions(tmp_path / "questions_test.json")
+    with pytest.raises(ValueError, match="congelación"):
+        add_correction(tmp_path / "freeze.json", questions, PARAMS, reason="errata")
+
+
+def test_correction_with_reason_is_accepted(tmp_path):
+    questions, freeze_file = frozen(tmp_path)
+    write_questions(questions, "How long is paid parental leave?")
+    with pytest.raises(ValueError, match="motivo"):
+        add_correction(freeze_file, questions, PARAMS, reason=" ")
+    add_correction(freeze_file, questions, PARAMS, reason="errata en la pregunta")
+    check_frozen(questions, freeze_file, PARAMS)
+    write_questions(questions, "How long is parental leave?")  # la versión anterior ya no vale
+    with pytest.raises(ValueError, match="sha256"):
+        check_frozen(questions, freeze_file, PARAMS)
+
+
+def page_hit(path, anchor, body="Body text."):
+    return Hit(1, path, "Title", "Title > Section", anchor, body, "", None, None, 0.0)
+
+
+A, B, C = "handbook/a.md", "handbook/b.md", "handbook/c.md"
+
+
+def test_pool_dedupes_by_path_anchor_and_drops_known_evidence():
+    question = q("test-001", "direct", parts=[[Evidence(A, "known", "some quote here")]])
+    results = {
+        "C1": [page_hit(A, "known"), page_hit(B, "x"), page_hit(C, "y")],
+        "C3": [page_hit(B, "x"), page_hit(B, "z")] + [page_hit(C, f"n{i}") for i in range(8)],
+    }
+    found = {(c["path"], c["anchor"]): c["found_by"] for c in pool_candidates(question, results)}
+    assert (A, "known") not in found
+    assert found[(B, "x")] == 2 and found[(C, "y")] == 1
+    assert (C, "n6") not in found  # el noveno de C3 queda fuera del top 8
+    assert len(found) == 3 + 6  # B#x, C#y, B#z y seis de C
+
+
+def test_pool_order_is_shuffled_but_reproducible():
+    question = q("test-001", "direct")
+    results = {"C1": [page_hit(B, f"s{i}") for i in range(8)]}
+    first = [c["anchor"] for c in pool_candidates(question, results)]
+    assert first == [c["anchor"] for c in pool_candidates(question, results)]
+    assert first != [f"s{i}" for i in range(8)]
+
+
+def test_pool_output_has_no_ranks_or_configs():
+    question = q("test-001", "direct", question="How long is leave?")
+    results = {"C5": [page_hit(B, "x", "Parents get **16 weeks** of leave.")]}
+    text = pool_markdown([(question, "employee", pool_candidates(question, results))])
+    assert "How long is leave?" in text and "16 weeks" in text and "Marca:" in text
+    for secret in ("C5", "found_by", "rank", "score", "websearch"):
+        assert secret not in text
+
+
+def test_pool_refuses_second_run(tmp_path):
+    ensure_first_pool(tmp_path / "pool.json", tmp_path / "freeze.json")
+    (tmp_path / "pool.json").write_text("{}", encoding="utf-8")
+    with pytest.raises(ValueError, match="pool"):
+        ensure_first_pool(tmp_path / "pool.json", tmp_path / "freeze.json")
+    (tmp_path / "pool.json").unlink()
+    (tmp_path / "freeze.json").write_text("{}", encoding="utf-8")
+    with pytest.raises(ValueError, match="congelad"):
+        ensure_first_pool(tmp_path / "pool.json", tmp_path / "freeze.json")
+
+
+def marks_text(*marks):
+    return "\n".join(
+        f"### test-001 · c{i:02d}\n> extracto\n\nMarca: {m}\n" for i, m in enumerate(marks, 1)
+    )
+
+
+def test_unsure_marks_are_not_accepted():
+    assert parse_marks(marks_text("sí", "no", "Si")) == {
+        ("test-001", "c01"): True,
+        ("test-001", "c02"): False,
+        ("test-001", "c03"): True,
+    }
+    for bad in ("no estoy seguro", "", "?"):
+        with pytest.raises(ValueError, match="c02"):
+            parse_marks(marks_text("sí", bad))
+
+
+def pool_file(*candidates):
+    return {"questions": {"test-001": [dict(c) for c in candidates]}, "runs": 7}
+
+
+def test_accepted_candidates_must_be_added_as_evidence():
+    pool = pool_file({"id": "c01", "path": B, "anchor": "x", "found_by": 3},
+                     {"id": "c02", "path": C, "anchor": "y", "found_by": 1})  # fmt: skip
+    marks = {("test-001", "c01"): True, ("test-001", "c02"): False}
+    question = q("test-001", "direct")
+    with pytest.raises(ValueError, match="test-001"):
+        pooling_summary(pool, marks, [question])
+    added = q("test-001", "direct", parts=[EV[0] + [Evidence(B, "x", "a quote here")]])
+    assert pooling_summary(pool, marks, [added]) == {
+        "runs": 7,
+        "questions": {"test-001": {"shown": 2, "accepted": 1, "found_by": [3]}},
+    }
+
+
+def test_unmarked_candidate_or_answered_unanswerable_is_refused():
+    pool = pool_file({"id": "c01", "path": B, "anchor": "x", "found_by": 1})
+    with pytest.raises(ValueError, match="sin marcar"):
+        pooling_summary(pool, {}, [q("test-001", "direct")])
+    with pytest.raises(ValueError, match="sin respuesta"):
+        pooling_summary(
+            pool, {("test-001", "c01"): True}, [q("test-001", "unanswerable", parts=[])]
+        )
