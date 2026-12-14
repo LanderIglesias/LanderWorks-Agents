@@ -3,6 +3,8 @@
 python -m backend.agents.handbook_rag.evaluate check [--split dev|test]
 python -m backend.agents.handbook_rag.evaluate run --split dev|test [--configs C0,...,C6]
 python -m backend.agents.handbook_rag.evaluate pool   # una vez, antes de congelar; 17 ejecuciones
+python -m backend.agents.handbook_rag.evaluate seal-sample   # muestra ciega marcada, antes de que Claude pre-anote
+python -m backend.agents.handbook_rag.evaluate agreement     # una vez, con data/pool_claude.md
 python -m backend.agents.handbook_rag.evaluate freeze [--correct MOTIVO]
 python -m backend.agents.handbook_rag.evaluate table --split dev|test
 """
@@ -11,6 +13,7 @@ import argparse
 import hashlib
 import inspect
 import json
+import math
 import os
 import random
 import subprocess
@@ -304,6 +307,15 @@ POOL_JSON = CACHE_FILE.with_name("pool_test.json")  # data/: no se versiona
 POOL_MD = CACHE_FILE.with_name("pool_test.md")
 VOLATILE_PARAMS = ("git_commit", "git_dirty")
 YES, NO = {"sí", "si", "s", "yes", "y"}, {"no", "n"}
+UNSURE = {"dudoso", "duda", "?"}  # solo en la pre-anotación de Claude, nunca en las del autor
+# Pre-anotación de Claude (decisión del autor, 2026-12-14). El autor marca primero a ciegas una
+# muestra; si Claude coincide en al menos AGREEMENT_MIN, Claude pre-marca el resto y el autor
+# revisa todas las marcas. Umbral fijado antes de ver ningún acuerdo.
+SAMPLE_FRACTION = 0.10
+AGREEMENT_MIN = 0.85
+POOL_SAMPLE_MD = CACHE_FILE.with_name("pool_sample.md")  # la muestra ciega del autor
+POOL_CLAUDE_MD = CACHE_FILE.with_name("pool_claude.md")  # las marcas de Claude, sin tocar
+AGREEMENT_FILE = CACHE_FILE.with_name("pool_agreement.json")
 
 
 def frozen_params(params: dict) -> dict:
@@ -446,7 +458,8 @@ def pool_markdown(entries: list[tuple[Question, str, list[dict]]]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def parse_marks(text: str) -> dict[tuple[str, str], bool]:
+def parse_marks(text: str, unsure: bool = False) -> dict[tuple[str, str], bool | None]:
+    """Las marcas del archivo. Con unsure=True (solo para Claude) «dudoso» vale y da None."""
     marks, bad, current = {}, [], None
     for line in text.splitlines():
         if line.startswith("### ") and " · " in line:
@@ -455,6 +468,8 @@ def parse_marks(text: str) -> dict[tuple[str, str], bool]:
             value = line.removeprefix("Marca:").strip().lower()
             if value in YES | NO:
                 marks[current] = value in YES
+            elif unsure and value in UNSURE:
+                marks[current] = None
             else:
                 bad.append(f"{current[0]} · {current[1]}: {value!r}")
             current = None
@@ -491,6 +506,59 @@ def pooling_summary(pool: dict, marks: dict, questions: list[Question]) -> dict:
     if problems:
         raise ValueError("\n".join(problems))
     return {"runs": pool["runs"], "questions": out}
+
+
+def pool_sample(hidden: dict[str, list[dict]]) -> list[tuple[str, str]]:
+    """El 10 % de los candidatos, al azar con semilla fija: la muestra que el autor marca a
+    ciegas antes de ver ninguna marca de Claude."""
+    keys = sorted((qid, c["id"]) for qid, candidates in hidden.items() for c in candidates)
+    return sorted(random.Random(POOL_SEED).sample(keys, math.ceil(len(keys) * SAMPLE_FRACTION)))
+
+
+def _unmarked(marks: dict, keys: list[tuple[str, str]]) -> list[str]:
+    return [f"{qid} · {cid}" for qid, cid in keys if (qid, cid) not in marks]
+
+
+def seal_sample(text: str, keys: list[tuple[str, str]], claude_exists: bool) -> dict:
+    """Sella la muestra ciega: completa y antes de que exista ninguna marca de Claude."""
+    if claude_exists:
+        raise ValueError(
+            f"Ya existe {POOL_CLAUDE_MD.name}: la muestra se sella antes de la pre-anotación"
+        )
+    if missing := _unmarked(parse_marks(text), keys):
+        raise ValueError("Muestra sin marcar: " + "; ".join(missing))
+    return {
+        "sha256": hashlib.sha256(text.encode("utf-8")).hexdigest(),
+        "n": len(keys),
+        "sealed_at": datetime.now(UTC).isoformat(timespec="seconds"),
+    }
+
+
+def agreement(author: dict, claude: dict, keys: list[tuple[str, str]]) -> dict:
+    """Coincidencia sí/no entre el autor y Claude en la muestra ciega. Una dudosa de Claude
+    cuenta como desacuerdo; el kappa de Cohen se calcula sobre las que Claude decidió."""
+    if missing := _unmarked(author, keys) + _unmarked(claude, keys):
+        raise ValueError("Faltan marcas: " + "; ".join(missing))
+    pairs = [(author[k], claude[k]) for k in keys]
+    sure = [(a, c) for a, c in pairs if c is not None]
+    agree = sum(a == c for a, c in pairs)
+    kappa = None
+    if sure:
+        po = fmean(a == c for a, c in sure)
+        pa, pc = fmean(a for a, _ in sure), fmean(c for _, c in sure)
+        pe = pa * pc + (1 - pa) * (1 - pc)
+        kappa = round((po - pe) / (1 - pe), 4) if pe < 1 else None
+    pct = round(agree / len(pairs), 4)
+    return {
+        "n": len(pairs),
+        "agree": agree,
+        "unsure": len(pairs) - len(sure),
+        "wrong": len(sure) - agree,
+        "pct": pct,
+        "kappa": kappa,
+        "threshold": AGREEMENT_MIN,
+        "use_preannotation": pct >= AGREEMENT_MIN,
+    }
 
 
 # --- ejecución -------------------------------------------------------------
@@ -548,12 +616,57 @@ def pool(max_usd: float, variants: list[str]) -> None:
         "seed": POOL_SEED,
         "embedding_usd": spent,
         "questions": hidden,
+        "sample": pool_sample(hidden),
     }
+    sample = set(map(tuple, report["sample"]))
+    sample_entries = [
+        (q, role, [c for c in cs if (q.id, c["id"]) in sample]) for q, role, cs in entries
+    ]
     POOL_JSON.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     POOL_MD.write_text(pool_markdown(entries), encoding="utf-8")
+    POOL_SAMPLE_MD.write_text(pool_markdown([e for e in sample_entries if e[2]]), encoding="utf-8")
     shown = sum(len(c) for c in hidden.values())
     print(
-        f"Pool: {len(hidden)} preguntas, {shown} candidatos, {len(plan)} ejecuciones. Marca {POOL_MD}"
+        f"Pool: {len(hidden)} preguntas, {shown} candidatos, {len(plan)} ejecuciones. "
+        f"Primero, la muestra ciega: {len(sample)} candidatos en {POOL_SAMPLE_MD}"
+    )
+
+
+def seal() -> None:
+    pool_data = json.loads(POOL_JSON.read_text(encoding="utf-8"))
+    keys = [tuple(k) for k in pool_data["sample"]]
+    if "sample_seal" in pool_data:
+        raise ValueError("La muestra ya está sellada")
+    text = POOL_SAMPLE_MD.read_text(encoding="utf-8")
+    pool_data["sample_seal"] = seal_sample(text, keys, POOL_CLAUDE_MD.exists())
+    POOL_JSON.write_text(
+        json.dumps(pool_data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
+    print(f"Muestra sellada: {pool_data['sample_seal']['sha256'][:12]}. Ya puede pre-anotar Claude")
+
+
+def measure_agreement() -> None:
+    pool_data = json.loads(POOL_JSON.read_text(encoding="utf-8"))
+    seal_data = pool_data.get("sample_seal")
+    if not seal_data:
+        raise ValueError("La muestra no está sellada: `evaluate seal-sample` antes de pre-anotar")
+    text = POOL_SAMPLE_MD.read_text(encoding="utf-8")
+    if hashlib.sha256(text.encode("utf-8")).hexdigest() != seal_data["sha256"]:
+        raise ValueError(f"{POOL_SAMPLE_MD.name} ha cambiado después de sellarla")
+    if AGREEMENT_FILE.exists():
+        raise ValueError("El acuerdo ya está medido: se mide una sola vez")
+    claude = parse_marks(POOL_CLAUDE_MD.read_text(encoding="utf-8"), unsure=True)
+    every = [(qid, c["id"]) for qid, cs in pool_data["questions"].items() for c in cs]
+    if missing := _unmarked(claude, every):
+        raise ValueError(f"Claude no ha marcado {len(missing)} candidatos: {missing[:5]}")
+    result = agreement(parse_marks(text), claude, [tuple(k) for k in pool_data["sample"]])
+    result |= {"sample_sha256": seal_data["sha256"], "claude_sha256": hashlib.sha256(
+        POOL_CLAUDE_MD.read_bytes()).hexdigest()}  # fmt: skip
+    AGREEMENT_FILE.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    verdict = "se usa la pre-anotación" if result["use_preannotation"] else "se descarta"
+    print(
+        f"Acuerdo {result['agree']}/{result['n']} ({result['pct']:.1%}), dudosas {result['unsure']}, "
+        f"kappa {result['kappa']}. Umbral {AGREEMENT_MIN:.0%}: {verdict}"
     )
 
 
@@ -575,8 +688,12 @@ def freeze(correct: str | None) -> None:
         raise SystemExit("check --split test tiene problemas:\n" + "\n".join(problems))
     pool_data = json.loads(POOL_JSON.read_text(encoding="utf-8"))
     _same_params(pool_data["params"], params)  # el pooling se hizo con estos parámetros
+    if POOL_CLAUDE_MD.exists() and not AGREEMENT_FILE.exists():
+        raise SystemExit("Hay pre-anotación de Claude sin acuerdo medido: `evaluate agreement`")
     marks = parse_marks(POOL_MD.read_text(encoding="utf-8"))
     pooling = pooling_summary(pool_data, marks, load_questions(questions_path))
+    if AGREEMENT_FILE.exists():
+        pooling["preannotation"] = json.loads(AGREEMENT_FILE.read_text(encoding="utf-8"))
     record = freeze_record(questions_path, params, pooling)
     FREEZE_FILE.write_text(
         json.dumps(record, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
@@ -750,6 +867,8 @@ def main() -> None:
     p_run.add_argument("--lexical", default=",".join(VARIANTS), help="variantes léxicas a comparar")
     p_pool = sub.add_parser("pool", help="pooling ciego del test: una sola vez, antes de congelar")
     p_pool.add_argument("--max-usd", type=float, default=0.05, help="tope de los embeddings")
+    sub.add_parser("seal-sample", help="sella la muestra ciega del autor, antes de pre-anotar")
+    sub.add_parser("agreement", help="mide una vez el acuerdo autor-Claude en la muestra ciega")
     p_table = sub.add_parser("table", help="imprime results/eval_<split>.json en Markdown")
     p_table.add_argument("--split", choices=["dev", "test"], required=True)
     p_freeze = sub.add_parser("freeze", help="congela las preguntas de test tras el pooling")
@@ -773,6 +892,16 @@ def main() -> None:
     if args.command == "freeze":
         try:
             freeze(args.correct)
+        except ValueError as e:
+            raise SystemExit(str(e)) from e
+        return
+    if args.command in ("seal-sample", "agreement"):
+        try:
+            seal() if args.command == "seal-sample" else measure_agreement()
+        except FileNotFoundError as e:
+            raise SystemExit(
+                f"Falta {Path(e.filename).name} (orden: pool, seal-sample, agreement)"
+            ) from e
         except ValueError as e:
             raise SystemExit(str(e)) from e
         return

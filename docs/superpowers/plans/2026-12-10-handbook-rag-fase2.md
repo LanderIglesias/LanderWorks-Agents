@@ -329,7 +329,16 @@ Necesita el lote 1 revisado (Task 2), C0 indexado (Task 3), Ollama arrancado y l
     - **Decisión del autor (2026-12-14): entran las 17 ejecuciones.** C2 a C6 con las tres variantes léxicas, más C0 y C1. La tabla publica las tres variantes. Un pool que solo cubriera `websearch` daría por fallo los documentos relevantes que solo encuentran `or` u `or_rare`, y la comparación entre variantes quedaría sesgada. `pool` ya no acepta `--lexical`. La opción de 7 ejecuciones con una nota en el README se descartó: sería publicar una comparación inválida.
       - Medido con desarrollo (unión por pregunta, sin repetidos ni evidencia conocida): con 7 ejecuciones salen 17 candidatos de media; con 17 salen 29,8 (mediana 32, máximo 43). Con 70 preguntas serían unos 1.190 y unos 2.090.
       - La cifra real del test solo la da el propio `pool`. Medirla antes exigiría ejecutar las preguntas de test, y el pooling se ejecuta una sola vez. Con la cifra real se decide si hace falta recortar el test.
-      - Pre-anotación de Claude: el diseño no la prevé. Si se usa, se decide y se documenta antes de ejecutar `pool`.
+      - **Pre-anotación de Claude: aprobada por el autor el 2026-12-14, con control.** El umbral queda fijado aquí antes de ver ningún acuerdo:
+        1. `pool` escribe también `data/pool_sample.md`: el 10 % de los candidatos (unos 200), al azar con `POOL_SEED`.
+        2. El autor marca esa muestra a ciegas, sin haber visto ninguna marca de Claude, ni el orden en que Claude los procesó.
+        3. `evaluate seal-sample` sella la muestra (sha256 y hora). Se niega si está incompleta o si ya existe `data/pool_claude.md`.
+        4. Claude marca todos los candidatos en `data/pool_claude.md` con «sí», «no» o «dudoso». Ese archivo no se edita después.
+        5. `evaluate agreement` mide el acuerdo una sola vez. Se niega si la muestra no está sellada o ha cambiado. Compara sí/no marca a marca, y una «dudosa» de Claude cuenta como desacuerdo. Da el porcentaje, las dudosas y los errores claros por separado, y el kappa de Cohen sobre las marcas que Claude decidió.
+        6. Si el acuerdo es de al menos el 85 % (`AGREEMENT_MIN`), las marcas de Claude se copian como propuesta a `data/pool_test.md`. Las de la muestra se quedan como las marcó el autor, y el autor revisa todas las marcas, no solo las dudosas. Si es menor, se descarta la pre-anotación y el autor marca todo.
+        7. `freeze` se niega si hay pre-anotación sin acuerdo medido, y guarda el acuerdo en el registro de la congelación.
+        8. El README publica que Claude pre-anotó, el acuerdo con sus dudosas y errores, el kappa, el umbral, el resultado, y que la decisión final de cada marca es del autor.
+      - Si hace falta recortar el test, se recorta al azar con semilla dentro de cada tipo, con la regla fijada antes de ver el pool. Nunca según cuántos candidatos tiene cada pregunta.
 
 - [ ] **Step 1: Escribir los tests.**
 

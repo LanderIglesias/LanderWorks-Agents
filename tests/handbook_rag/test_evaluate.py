@@ -6,7 +6,9 @@ import pytest
 
 from backend.agents.handbook_rag.evalset import Evidence, Question
 from backend.agents.handbook_rag.evaluate import (
+    AGREEMENT_MIN,
     add_correction,
+    agreement,
     check_frozen,
     choose_lexical,
     ensure_first_pool,
@@ -16,9 +18,11 @@ from backend.agents.handbook_rag.evaluate import (
     parse_marks,
     pool_candidates,
     pool_markdown,
+    pool_sample,
     pooling_summary,
     run_pairs,
     runs,
+    seal_sample,
     split_rate,
     summarize,
     table,
@@ -308,3 +312,49 @@ def test_table_lists_every_run_marks_the_demo_and_shows_verdicts():
     assert "| C4/or |" in text and "| C1 |" in text
     assert "0,50 [0,25–0,75]" in text and "−0,10 [−0,30, +0,10] sin diferencia demostrable" in text
     assert "Fugas: 0" in text and "| comparative | 2 | 2 | 1 | 1 |" in text
+
+
+def test_blind_sample_is_ten_percent_reproducible_and_spread():
+    hidden = {f"test-{q:03d}": [{"id": f"c{i:02d}"} for i in range(1, 31)] for q in range(1, 71)}
+    sample = pool_sample(hidden)
+    assert len(sample) == 210 and sample == pool_sample(hidden)
+    assert len({qid for qid, _ in sample}) > 50  # no se concentra en unas pocas preguntas
+
+
+def test_claude_may_mark_unsure_but_the_author_may_not():
+    assert parse_marks(marks_text("sí", "dudoso"), unsure=True) == {
+        ("test-001", "c01"): True,
+        ("test-001", "c02"): None,
+    }
+    with pytest.raises(ValueError, match="c02"):
+        parse_marks(marks_text("sí", "dudoso"))
+
+
+def test_agreement_counts_unsure_as_disagreement_and_applies_the_threshold():
+    keys = [("q", f"c{i}") for i in range(20)]
+    author = {k: i < 4 for i, k in enumerate(keys)}
+    claude = dict(author) | {keys[0]: None, keys[10]: True}  # una dudosa, un error claro
+    result = agreement(author, claude, keys)
+    assert (result["n"], result["agree"], result["unsure"], result["wrong"]) == (20, 18, 1, 1)
+    assert result["pct"] == 0.9 and result["use_preannotation"] is True
+    assert result["threshold"] == AGREEMENT_MIN == 0.85
+    assert 0 < result["kappa"] < 1  # sobre las 19 que Claude no dejó dudosas
+    claude |= {keys[11]: True, keys[12]: True}
+    assert agreement(author, claude, keys)["use_preannotation"] is False  # 16/20 = 0,80
+
+
+def test_agreement_refuses_missing_marks():
+    keys = [("q", "c1"), ("q", "c2")]
+    with pytest.raises(ValueError, match="c2"):
+        agreement({keys[0]: True}, {keys[0]: True, keys[1]: False}, keys)
+
+
+def test_sample_is_sealed_only_complete_and_before_any_claude_mark():
+    keys = [("test-001", "c01"), ("test-001", "c02")]
+    text = marks_text("sí", "no")
+    seal = seal_sample(text, keys, claude_exists=False)
+    assert len(seal["sha256"]) == 64 and seal["n"] == 2
+    with pytest.raises(ValueError, match="pre-anotación"):
+        seal_sample(text, keys, claude_exists=True)
+    with pytest.raises(ValueError, match="c02"):
+        seal_sample(marks_text("sí"), keys, claude_exists=False)
