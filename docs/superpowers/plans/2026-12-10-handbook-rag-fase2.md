@@ -69,7 +69,7 @@
   - `Question(id, split: Literal["dev","test"], type: Literal["direct","comparative","unanswerable","forbidden"], question: str, role: str, paraphrased: bool, parts: list[list[Evidence]], authorized_role: str | None)`. Cada parte es una lista de evidencias alternativas: vale cualquiera.
   - `load_questions(path: Path) -> list[Question]` (ValueError con el id si el esquema falla).
   - `normalize(text: str) -> str` (espacios colapsados y minúsculas).
-  - `is_hit(path: str, body: str, ev: Evidence) -> bool`.
+  - `is_hit(path: str, body: str, ev: Evidence) -> bool`. Revisado el 2026-12-14 (lote 2): compara texto plano con `plain_text()` (Markdown sin énfasis, enlaces, código ni HTML), para que una cita valga aunque en el `.md` cruce un marcador. Con las 65 evidencias de los lotes 1 y 2, los fragmentos que dan acierto fueron los mismos antes y después.
   - `check(questions, chunks_by_path, windows_by_path, probe_questions) -> list[str]`, con un problema legible por línea y una lista vacía si todo está bien.
 
 - [ ] **Step 1: Escribir los tests.** Usar un manual inventado de dos páginas, creado con `chunk_markdown` sobre textos del propio test.

@@ -10,6 +10,7 @@ from backend.agents.handbook_rag.evalset import (
     is_hit,
     load_questions,
     normalize,
+    plain_text,
 )
 
 PEOPLE = "handbook/people-group/leave.md"  # grupo people
@@ -152,3 +153,11 @@ def test_is_hit_ignores_case_and_whitespace_only():
     assert not is_hit(COMPANY, body, LEAVE)
     assert not is_hit(PEOPLE, "16 weeks of unpaid leave", LEAVE)
     assert normalize("  A\n\tB  ") == "a b"
+
+
+def test_is_hit_compares_text_not_markdown():
+    assert is_hit(PEOPLE, "Parents get **16 weeks** of [paid](/x) leave.", LEAVE)
+    assert is_hit(PEOPLE, "**Parents get 16 weeks of paid leave.*", LEAVE)  # negrita mal cerrada
+    assert plain_text(
+        "`a` *b* <span>c</span> [d](/e)\n\n- f\n\n| g | h |\n|---|---|\n| i | j |"
+    ) == ("a b c d f g h i j")

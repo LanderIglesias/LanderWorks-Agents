@@ -148,7 +148,7 @@ Cinco grupos de acceso, asignados por carpeta en un archivo versionado (`access.
 | Sin respuesta en el manual | 5 | 10 |
 | Sin permiso (cada una se hace también con un rol autorizado) | 5 | 10 |
 
-- Cada evidencia es una página, una sección y una cita literal corta. Un test comprueba que la cita está en esa sección. Un acierto es un fragmento de esa página que contiene la cita, sin depender de cómo se corte el texto.
+- Cada evidencia es una página, una sección y una cita literal corta. Un test comprueba que la cita está en esa sección. Un acierto es un fragmento de esa página que contiene la cita, sin depender de cómo se corte el texto. La comparación es de texto plano, no de Markdown: la negrita, los enlaces o el código no impiden el acierto (revisión de la fase 2, 2026-12-14).
 - Al menos la mitad de las preguntas se formulan con palabras distintas a las del manual. Si no, la búsqueda por palabras tendría ventaja artificial.
 - Si el mismo dato está en varios sitios, se aceptan todos. Para encontrarlos se revisan los primeros resultados de todas las configuraciones.
 - La evidencia tiene que estar en el texto del archivo `.md`. No se pregunta por datos que solo aparecen al ejecutar un shortcode: esa limitación se documenta aparte.

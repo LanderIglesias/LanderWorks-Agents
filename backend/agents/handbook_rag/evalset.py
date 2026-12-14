@@ -1,12 +1,18 @@
 """Preguntas de evaluación: formato, carga y comprobación contra el manual. Sin E/S salvo load."""
 
 import json
+import re
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
+from markdown_it import MarkdownIt
+
 from .access import UnknownRole, group_for_path, groups_for_role
 from .chunker import Chunk
+
+_md = MarkdownIt("commonmark").enable("table")
 
 SPLITS = ("dev", "test")
 TYPES = ("direct", "comparative", "unanswerable", "forbidden")
@@ -36,8 +42,29 @@ def normalize(text: str) -> str:
     return " ".join(text.split()).lower()
 
 
+@lru_cache(maxsize=65536)
+def plain_text(markdown: str) -> str:
+    """Markdown a texto plano normalizado: sin énfasis, enlaces, código ni etiquetas HTML."""
+    parts = []
+    for tok in _md.parse(markdown):
+        if tok.type == "inline":
+            parts.append(
+                "".join(
+                    " " if c.type in ("softbreak", "hardbreak") else c.content
+                    for c in tok.children or []
+                    if c.type in ("text", "code_inline", "softbreak", "hardbreak")
+                )
+            )
+        elif tok.type in ("code_block", "fence"):
+            parts.append(tok.content)
+        elif tok.type == "html_block":
+            parts.append(re.sub(r"<[^>]+>", " ", tok.content))
+    return normalize(" ".join(parts))
+
+
 def is_hit(path: str, body: str, ev: Evidence) -> bool:
-    return path == ev.path and normalize(ev.quote) in normalize(body)
+    """Compara texto con texto: una cita es acierto aunque en el fragmento cruce un marcador."""
+    return path == ev.path and plain_text(ev.quote) in plain_text(body)
 
 
 def load_questions(path: Path) -> list[Question]:
