@@ -48,6 +48,21 @@
           "path": "handbook/legal/whistleblowing.md",
           "anchor": "country-specific-whistleblower-policies",
           "quote": "other methods of reporting are available 24 hours a day, 7 days a week for use by team members"
+        },
+        {
+          "path": "handbook/legal/anti-fraud-policy.md",
+          "anchor": "team-member-and-director-responsibility--reporting",
+          "quote": "Ethico's toll free numbers and other methods of reporting are available 24 hours a day, 7 days a week"
+        },
+        {
+          "path": "handbook/legal/ethics-compliance-program/_index.md",
+          "anchor": "reporting-misconduct-anonymously-or-non-anonymously",
+          "quote": "Ethico's hotline, which is available 24 hours a day, 365 days a year"
+        },
+        {
+          "path": "handbook/legal/esg/fy23-esg-report.md",
+          "anchor": "business-ethics",
+          "quote": "EthicsPoint toll-free numbers and other reporting methods are available 24 hours a day, 7 days a week"
         }
       ]
     ],
@@ -93,15 +108,15 @@
     "id": "test-006",
     "split": "test",
     "type": "direct",
-    "question": "Will a team member finishing two years at the company get a present?",
+    "question": "What happens to a request to give someone a one-off bonus if nobody acts on it for three months?",
     "role": "people_manager",
     "paraphrased": true,
     "parts": [
       [
         {
-          "path": "handbook/people-group/celebrations.md",
-          "anchor": "gitlab-anniversary",
-          "quote": "those celebrating their first, third, fifth and tenth hire-date anniversary will receive a token of acknowledgement"
+          "path": "handbook/total-rewards/incentives.md",
+          "anchor": "nomination-process",
+          "quote": "Nominations idle for 90+ days are automatically canceled."
         }
       ]
     ],
@@ -162,7 +177,12 @@
         {
           "path": "handbook/company/gitlab-all-company-meetings.md",
           "anchor": "timing",
-          "quote": "(start of each quarter)"
+          "quote": "[Assembly](/handbook/people-group/employment-branding/people-communications/#gitlab-assembly) (start of each quarter)"
+        },
+        {
+          "path": "handbook/company/gitlab-all-company-meetings.md",
+          "anchor": "gitlab-assembly",
+          "quote": "GitLab Assembly is our quarterly all-company meeting"
         }
       ],
       [
@@ -378,7 +398,7 @@
     "id": "test-020",
     "split": "test",
     "type": "unanswerable",
-    "question": "Does the company cover flu shots or other vaccinations?",
+    "question": "Does the company pay for self-defense classes for team members?",
     "role": "security",
     "paraphrased": true,
     "parts": [],

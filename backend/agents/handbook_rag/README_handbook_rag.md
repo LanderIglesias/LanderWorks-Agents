@@ -125,6 +125,10 @@ La sospecha era que los sondeos de la fase 1 habían elegido `websearch` por ser
 | La híbrida mejora a la semántica | No se ve: C3 = C1 (0,84) | Se mantiene, sin decir que mejora |
 | El reordenado mejora la búsqueda | Solo cuando la primera etapa es ruidosa (con OR: +0,24 en Hit@8). Con `websearch`, +0,04 sin diferencia demostrable | Se mide en el test; la demo no lo usa |
 
+### Preguntas de test (fase 2, en redacción)
+
+Las preguntas comparativas del test incluyen comparaciones entre aspectos relacionados (test-008 a test-011) y preguntas de dos partes no relacionadas entre sí (test-012 a test-014), para probar que la división funciona en ambos casos.
+
 ## Limitaciones
 
 - **Cobertura completa en las comparativas:** con desarrollo, solo en 4 a 6 de cada 10 comparativas salen todas las partes entre los 8 primeros, incluso en C6 (0,4). El reordenado la baja: C3 da 0,6 y C5 0,3 (−0,3, intervalo de −0,6 a 0,0, sin diferencia demostrable pero en mala dirección), porque puntúa cada fragmento contra la pregunta entera y favorece una de las partes. Es la limitación más seria de la búsqueda.
