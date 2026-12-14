@@ -34,7 +34,7 @@
 
 ## Global Constraints
 
-- Ajustes (marcadores del detector, prompt de división, profundidades) **solo con desarrollo**. Ninguna tarea abre resultados de test antes de la Task 10, salvo el pooling ciego de la Task 9.
+- Ajustes (marcadores del detector, prompt de división, profundidades y variante léxica) **solo con desarrollo**. Ninguna tarea abre resultados de test antes de la Task 10, salvo el pooling ciego de la Task 9.
 - Test congelado antes de su primera ejecución: `eval/freeze.json` guarda el sha256 de `questions_test.json` y los parámetros. `evaluate run --split test` se niega si algo no coincide. Una corrección posterior solo cambia una respuesta esperada errónea frente al manual y se anota con su motivo.
 - Los resultados guardan todos los parámetros: commit, modelo y dimensiones de embeddings, `CHUNKER_VERSION`, `MAX_WORDS`, ventanas de C0, `CANDIDATES`, k de RRF, profundidad del reordenado, modelo y sha256 del prompt de división, versión del detector.
 - Umbral único: **cero fugas**. Cualquier fragmento devuelto de un grupo que el rol no ve hace fallar la ejecución.
@@ -286,6 +286,12 @@ Necesita el lote 1 revisado (Task 2), C0 indexado (Task 3), Ollama arrancado y l
 - [ ] **Step 1: Ejecutar.** Comando: `python -m backend.agents.handbook_rag.evaluate run --split dev`. Debe salir con código 0 y cero fugas.
 - [ ] **Step 2: Evaluar el detector con desarrollo.** Calcular cuántas comparativas detecta y cuántas directas divide sin necesidad, y añadirlo a `results/eval_dev.json` como `detector`.
 - [ ] **Step 3: Ajustar si hace falta.** Solo los marcadores del detector, `PROMPT` y `RERANK_DEPTH`, con un máximo de dos rondas. Cada cambio sube `DETECTOR_VERSION` o cambia el sha256 del prompt, y se anota en el ledger con los números de antes y después. Si nada mejora claramente, se deja como está el diseño.
+- [ ] **Step 3b: Variante léxica, con regla escrita antes de ejecutar (añadido 2026-12-14).** La primera ejecución con desarrollo dio a C2 (`websearch`, une con AND) Hit@8 0,08, y la mitad léxica de C3-C6 no aportaba: C3 = C1. Los sondeos de la fase 1 eligieron `websearch` con consultas de palabras clave, no con preguntas en lenguaje natural. Decisión del autor:
+  - C2-C6 se ejecutan con las tres variantes, `websearch`, `or` y `or_rare`, con `COMMON_SHARE = 0,10` sin cambiar. C0 y C1 no tienen parte léxica. En total, 17 filas.
+  - **Regla de selección, fijada antes de ver los resultados:** se mira C3 con todas las preguntas puntuadas de desarrollo. Si entre la mejor y la peor de las tres hay menos de 0,04 en Hit@8, gana `or_rare` por ser más selectiva. Si no, gana la de mayor Hit@8, con desempate por MRR@10 y después por p95. `choose_lexical` la implementa con un test, y la ejecución se hace una sola vez.
+  - La variante elegida pasa a ser la de `CONFIGS`. La tabla de desarrollo y la de test publican las tres, no solo la elegida.
+  - Se mide cuántos términos descarta `or_rare` por pregunta. El umbral no se cambia en esta ronda, porque cambiarlo después de mirar sería elegir con los resultados. Si la tasa sale degenerada, se anota como limitación.
+  - Las pruebas de fuga por configuración cubren las tres variantes.
 - [ ] **Step 4: Commit.** Incluir `results/eval_dev.json` y los ajustes. Mensaje: `eval(handbook-rag): resultados de desarrollo y ajustes`.
 
 ### Task 9: Lotes 2-4 de test, pooling y congelación
@@ -332,7 +338,7 @@ def test_unsure_marks_are_not_accepted()
 
 - [ ] **Step 1: Ejecutar.** Comando: `python -m backend.agents.handbook_rag.evaluate run --split test`. Debe salir con código 0, cero fugas y la congelación comprobada.
 - [ ] **Step 2: Generar la tabla.** Ejecutar `evaluate table --split test`, que imprime en Markdown:
-  - Hit@8, MRR@10 y cobertura completa por configuración y tipo, con su intervalo.
+  - Hit@8, MRR@10 y cobertura completa por configuración y tipo, con su intervalo. C2-C6 aparecen con las tres variantes léxicas (Task 8, Step 3b).
   - Latencia p50 y p95.
   - Las diferencias pareadas con su veredicto.
   - Las fugas (0).
