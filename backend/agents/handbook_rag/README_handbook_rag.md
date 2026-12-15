@@ -127,7 +127,9 @@ La sospecha era que los sondeos de la fase 1 habían elegido `websearch` por ser
 
 ### Preguntas de test (fase 2, en redacción)
 
-Las preguntas comparativas del test incluyen comparaciones entre aspectos relacionados (test-008 a test-011) y preguntas de dos partes no relacionadas entre sí (test-012 a test-014), para probar que la división funciona en ambos casos.
+Las preguntas comparativas del test incluyen comparaciones entre aspectos relacionados (test-008 a test-011, test-030 a test-034 y test-055 a test-059) y preguntas de dos partes no relacionadas entre sí (test-012 a test-014, test-035 a test-038 y test-060 a test-063), para probar que la división funciona en ambos casos.
+
+En las preguntas sin respuesta, una respuesta que dice que el manual no recoge eso en concreto cuenta como negativa correcta, aunque remita a una política general cercana (por ejemplo, el tiempo libre flexible en test-070 o el seguro de mascotas en test-068). Si afirma que eso en concreto existe, es incorrecta. El criterio se fijó antes de congelar el test.
 
 ## Limitaciones
 
