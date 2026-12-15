@@ -831,15 +831,15 @@
     "id": "test-041",
     "split": "test",
     "type": "forbidden",
-    "question": "Where should I ask a question about what a mandatory compliance course covers?",
+    "question": "How long do I have to upload the receipt after paying with a company card?",
     "role": "security",
     "paraphrased": true,
     "parts": [
       [
         {
-          "path": "handbook/legal/ethics-compliance-program/compliance-training.md",
-          "anchor": "levelup-and-support",
-          "quote": "If you have questions about course content or requirements, reach out in the #compliance-training Slack channel"
+          "path": "handbook/finance/accounts-payable/corp-credit-cards.md",
+          "anchor": "2-general-guidelines",
+          "quote": "Receipts must be uploaded into Navan within 30 days of the transaction date."
         }
       ]
     ],
@@ -859,7 +859,7 @@
     "id": "test-043",
     "split": "test",
     "type": "unanswerable",
-    "question": "Can I switch to a four-day work week and keep my full salary?",
+    "question": "Will the company pay for driving lessons?",
     "role": "engineer",
     "paraphrased": true,
     "parts": [],

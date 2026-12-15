@@ -361,7 +361,7 @@ def test_unsure_marks_are_not_accepted()
 ```
 
 - [ ] **Step 2: Comprobar que fallan, implementar y comprobar que pasan.** Ejecutar `pytest tests/handbook_rag/test_evaluate.py -q`.
-- [ ] **Step 3: Redactar y revisar los lotes 2, 3 y 4.** Cada lote se redacta, pasa `check --split test` y se hace commit como borrador. Después hay **PARADA** para la revisión del autor y commit como revisado. Sin espera fija entre lotes (decisión del autor, 2026-12-15).
+- [ ] **Step 3: Redactar y revisar los lotes 2, 3 y 4.** Cada lote se redacta, pasa `check --split test` y se hace commit como borrador. Después hay **PARADA** para la revisión del autor y commit como revisado. Sin espera fija entre lotes (decisión del autor, 2026-12-15), con dos condiciones: el lote anterior está commiteado como revisado antes de presentar el siguiente, que no llega el mismo día; y cada lote se revisa en una sesión aparte, nunca 50 preguntas seguidas. Si alguna no se cumple, el lote 4 vuelve al 28-12. Las decisiones y su porqué van en el ledger versionado, `docs/superpowers/ledgers/2026-12-10-handbook-rag-fase2.md`.
   - Antes de terminar el lote 4, si el autor da la revisión por atascada, se recorta a 80. Las de desarrollo no se tocan y el test queda en 18 directas, 18 comparativas, 7 sin respuesta y 7 sin permiso, con el reparto 28/28/12/12 del total que el autor dejó para esta fase.
 - [ ] **Step 4: Pooling.** Ejecutar `evaluate pool`. **PARADA:** el autor marca qué secciones responden cada pregunta, se añaden como evidencias alternativas y se repite `check --split test`, que debe dar 0 problemas.
 - [ ] **Step 5: Congelar.** Ejecutar `evaluate freeze`. Hacer commit de `questions_test.json` y `freeze.json` con el mensaje `eval(handbook-rag): preguntas de test congeladas`.
