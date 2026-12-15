@@ -114,3 +114,4 @@ Task 9 (2026-12-14): lote 2 en borrador, commit 4b94f83f. Redactado por agente s
 - Lote 3 REVISADO por el autor, commit b2dce25f. Cambios: test-041 y test-043 (ver arriba). check --split test sin problemas; tests/handbook_rag 390 passed con Postgres. El commit del borrador no llegó a entrar (el hook se paró a mano); el borrador solo difería en 041 y 043.
 - conftest de handbook_rag: antes de conectar, un sondeo TCP de 0,2 s, cacheado para toda la sesión. Sin Postgres, tests/handbook_rag pasa de más de 30 min a 4,3 s (157 passed, 235 skipped); en CI sigue fallando. Con Postgres, 392 passed. Lo pidió el revisor del lote 3.
 - Siguiente: lote 4 (9 directas, 9 comparativas, 3 sin respuesta y 4 sin permiso), no antes del 2026-12-16 y revisado en una sesión aparte.
+- 2026-12-15 Plan: antes de `evaluate freeze` es obligatorio ejecutar la suite completa del repo (unos 25 min), no solo tests/handbook_rag. Lo pidió el revisor tras cerrar el lote 3.
