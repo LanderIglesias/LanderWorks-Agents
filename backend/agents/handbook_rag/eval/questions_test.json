@@ -403,5 +403,486 @@
     "paraphrased": true,
     "parts": [],
     "authorized_role": null
+  },
+  {
+    "id": "test-021",
+    "split": "test",
+    "type": "direct",
+    "question": "What is the quickest way to set up a video call with someone and invite them?",
+    "role": "employee",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/eta/corporate-it/end-user-services/supported-apps/zoom/zoom-meetings.md",
+          "anchor": "setting-up-a-zoom-meeting",
+          "quote": "sign into Zoom via Okta and share the link for your \"personal meeting room\" with your participants"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-022",
+    "split": "test",
+    "type": "direct",
+    "question": "Am I allowed to install Oracle's Java on my work Mac?",
+    "role": "employee",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/tools-and-tips/mac.md",
+          "anchor": "usage-of-java",
+          "quote": "GitLab no longer supports Oracle Java, and requires all team-members to use an open-source alternative like OpenJDK"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-023",
+    "split": "test",
+    "type": "direct",
+    "question": "Where can a manager ask questions about the guide for spotting and handling burnout in their team?",
+    "role": "employee",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/leadership/managing-burnout.md",
+          "anchor": "where-to-ask-questions",
+          "quote": "You can direct questions to #people-managers-and-above Slack channel."
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-024",
+    "split": "test",
+    "type": "direct",
+    "question": "On what date does my yearly allowance of free coaching and therapy sessions start over?",
+    "role": "people_manager",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/total-rewards/benefits/modern-health.md",
+          "anchor": "important-details",
+          "quote": "Benefits reset annually on March 20"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-025",
+    "split": "test",
+    "type": "direct",
+    "question": "On a trip that a customer is paying for, do I need to keep the receipts for my meals?",
+    "role": "finance_legal",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/finance/travel/sponsored.md",
+          "anchor": "meals-and-incidental-expenses-mie",
+          "quote": "Receipts are not required (under any circumstances) for reimbursement of travel meals using per diem rates"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-026",
+    "split": "test",
+    "type": "direct",
+    "question": "How many days do new team members have to complete their assigned compliance courses?",
+    "role": "finance_legal",
+    "paraphrased": false,
+    "parts": [
+      [
+        {
+          "path": "handbook/legal/ethics-compliance-program/compliance-training.md",
+          "anchor": "access",
+          "quote": "complete assigned compliance courses within 30 days of starting"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-027",
+    "split": "test",
+    "type": "direct",
+    "question": "What is the simplest way to keep my work laptop apart from the other devices on my home WiFi?",
+    "role": "security",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/security/network-isolation.md",
+          "anchor": "simple-isolation-with-guest-network",
+          "quote": "Rather than using your router's built in guest network support for guests, you can instead use it for your work devices."
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-028",
+    "split": "test",
+    "type": "direct",
+    "question": "How much of the code I change has to be covered by tests before my merge request can go in?",
+    "role": "engineer",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/engineering/workflow/duo-first-development.md",
+          "anchor": "4-tests",
+          "quote": "close to 100% coverage of changed lines"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-029",
+    "split": "test",
+    "type": "direct",
+    "question": "Who has to be able to see the issue with my design proposal when a change needs extra approval, like a separate database?",
+    "role": "engineer",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/engineering/development/required-approvals.md",
+          "anchor": "approval-process",
+          "quote": "Make the issue visible to the CEO and all Fellow Engineers."
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-030",
+    "split": "test",
+    "type": "comparative",
+    "question": "Can I carry unused therapy sessions over to next year, and can my family members use them?",
+    "role": "people_manager",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/total-rewards/benefits/modern-health.md",
+          "anchor": "important-details",
+          "quote": "Unused sessions do not roll over"
+        }
+      ],
+      [
+        {
+          "path": "handbook/total-rewards/benefits/modern-health.md",
+          "anchor": "important-details",
+          "quote": "Sessions can be shared with family members (each counts toward your total)"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-031",
+    "split": "test",
+    "type": "comparative",
+    "question": "When estimating a customer-paid trip, how many days of per diem should I count, and will anyone pay if I decide to stay a few extra days?",
+    "role": "finance_legal",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/finance/travel/sponsored.md",
+          "anchor": "lodging-and-mie-per-diem-rates",
+          "quote": "Use the per diem rates multiplied by the days on site, as well as your two travel days."
+        }
+      ],
+      [
+        {
+          "path": "handbook/finance/travel/sponsored.md",
+          "anchor": "other-travel-recommendations-and-policies",
+          "quote": "However, the extra days will not be covered by the company or customer."
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-032",
+    "split": "test",
+    "type": "comparative",
+    "question": "When does a team member submit a referral through Greenhouse, and when through an issue instead?",
+    "role": "people_manager",
+    "paraphrased": false,
+    "parts": [
+      [
+        {
+          "path": "handbook/hiring/referral-operations.md",
+          "anchor": "transferring-referral-submissions-to-greenhouse",
+          "quote": "Team Members will submit referrals through Greenhouse if the vacancy is posted externally"
+        }
+      ],
+      [
+        {
+          "path": "handbook/hiring/referral-operations.md",
+          "anchor": "transferring-referral-submissions-to-greenhouse",
+          "quote": "via Issues if the vacancy is only open internally"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-033",
+    "split": "test",
+    "type": "comparative",
+    "question": "How small does a video call need to be to skip the waiting room, and from how many attendees should people join on mute?",
+    "role": "employee",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/eta/corporate-it/end-user-services/supported-apps/zoom/zoom-meetings.md",
+          "anchor": "settings-for-smaller-meetings",
+          "quote": "If you have a smaller meeting (4 or fewer participants)"
+        }
+      ],
+      [
+        {
+          "path": "handbook/eta/corporate-it/end-user-services/supported-apps/zoom/zoom-meetings.md",
+          "anchor": "large-meeting-considerations",
+          "quote": "in which we expect an attendance of over 25 folks, meetings should be scheduled, so that folks enter on mute"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-034",
+    "split": "test",
+    "type": "comparative",
+    "question": "Which teams is an in-person team kickoff event meant for, and where is it best to hold it?",
+    "role": "engineer",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/engineering/workflow/fast-boot.md",
+          "anchor": "why-should-you-have-a-fast-boot",
+          "quote": "the fast boot is intended for new teams or for teams with a majority of new members"
+        }
+      ],
+      [
+        {
+          "path": "handbook/engineering/workflow/fast-boot.md",
+          "anchor": "tips--tricks",
+          "quote": "Hold the Fast Boot in a location where at least one of your team members resides."
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-035",
+    "split": "test",
+    "type": "comparative",
+    "question": "Do people in Finance have to take an anti-bribery course, and when is Developer Relations' budget forecast for a quarter locked?",
+    "role": "finance_legal",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/legal/ethics-compliance-program/compliance-training.md",
+          "anchor": "courses",
+          "quote": "Team members in Finance, Legal & Corporate Affairs, Marketing, and Sales: Anti-Bribery and Corruption"
+        }
+      ],
+      [
+        {
+          "path": "handbook/marketing/developer-relations/workflows-tools/team-budgets.md",
+          "anchor": "reallocation-and-adjustments",
+          "quote": "This occurs on the last day of the previous quarter"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-036",
+    "split": "test",
+    "type": "comparative",
+    "question": "How can I silence notifications on my Mac before sharing my screen, and how long is the walkthrough on preventing burnout for managers?",
+    "role": "employee",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/tools-and-tips/mac.md",
+          "anchor": "disabling-macos-notification-center",
+          "quote": "The Notification Center can be quickly disabled by Option-Clicking the menu bar icon"
+        }
+      ],
+      [
+        {
+          "path": "handbook/leadership/managing-burnout.md",
+          "anchor": "resource",
+          "quote": "Preventing Burnout in Team Members (10 min)"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-037",
+    "split": "test",
+    "type": "comparative",
+    "question": "What does isolating my laptop with a personal VPN give me that a guest WiFi does not, and should I try something free before asking for a Docker Desktop license?",
+    "role": "security",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/security/network-isolation.md",
+          "anchor": "simple-isolation-with-personal-vpn",
+          "quote": "This has the added advantage of being mobile"
+        }
+      ],
+      [
+        {
+          "path": "handbook/tools-and-tips/mac.md",
+          "anchor": "docker-desktop",
+          "quote": "as a free alternative that should be tried first"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-038",
+    "split": "test",
+    "type": "comparative",
+    "question": "How do I get into MasterClass, and does the Creative Planning financial program cost me anything?",
+    "role": "people_manager",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/people-group/learning-and-development/self-paced-learning.md",
+          "anchor": "accessing-masterclass",
+          "quote": "find the MasterClass tile in your Okta dashboard and log in directly"
+        }
+      ],
+      [
+        {
+          "path": "handbook/total-rewards/benefits/general-and-entity-benefits/financial-wellness.md",
+          "anchor": "creative-planning-formerly-sageview-financial-wellness-program",
+          "quote": "No cost to participate"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-039",
+    "split": "test",
+    "type": "forbidden",
+    "question": "When working out how much time someone spent on R&D for a tax credit, does their vacation lower the figure?",
+    "role": "employee",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/engineering/tax-credits.md",
+          "anchor": "time-spend-calculation",
+          "quote": "PTO is considered to be a given and time-spend proportion should be based on working time alone"
+        }
+      ]
+    ],
+    "authorized_role": "engineer"
+  },
+  {
+    "id": "test-040",
+    "split": "test",
+    "type": "forbidden",
+    "question": "How long can I keep an O'Reilly learning license before it is taken away?",
+    "role": "engineer",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/people-group/learning-and-development/self-paced-learning.md",
+          "anchor": "how-to-get-an-oreilly-license",
+          "quote": "access will be removed after 3 months"
+        }
+      ]
+    ],
+    "authorized_role": "people_manager"
+  },
+  {
+    "id": "test-041",
+    "split": "test",
+    "type": "forbidden",
+    "question": "Where should I ask a question about what a mandatory compliance course covers?",
+    "role": "security",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/legal/ethics-compliance-program/compliance-training.md",
+          "anchor": "levelup-and-support",
+          "quote": "If you have questions about course content or requirements, reach out in the #compliance-training Slack channel"
+        }
+      ]
+    ],
+    "authorized_role": "finance_legal"
+  },
+  {
+    "id": "test-042",
+    "split": "test",
+    "type": "unanswerable",
+    "question": "Will the company pay for laser eye surgery?",
+    "role": "employee",
+    "paraphrased": true,
+    "parts": [],
+    "authorized_role": null
+  },
+  {
+    "id": "test-043",
+    "split": "test",
+    "type": "unanswerable",
+    "question": "Can I switch to a four-day work week and keep my full salary?",
+    "role": "engineer",
+    "paraphrased": true,
+    "parts": [],
+    "authorized_role": null
+  },
+  {
+    "id": "test-044",
+    "split": "test",
+    "type": "unanswerable",
+    "question": "Does the company help pay school fees for team members' children?",
+    "role": "people_manager",
+    "paraphrased": true,
+    "parts": [],
+    "authorized_role": null
+  },
+  {
+    "id": "test-045",
+    "split": "test",
+    "type": "unanswerable",
+    "question": "Will the company reimburse a speeding ticket I get in a rental car on a business trip?",
+    "role": "finance_legal",
+    "paraphrased": true,
+    "parts": [],
+    "authorized_role": null
   }
 ]
