@@ -23,7 +23,13 @@ docker compose -f docker-compose.handbook.yml exec db createdb -U handbook handb
 docker compose -f docker-compose.handbook.yml exec db createdb -U handbook handbook_eval_c0  # fase 2: ventanas C0
 
 export HANDBOOK_DATABASE_URL=postgresql://handbook:handbook@127.0.0.1:5437/handbook_dev
-# OPENAI_API_KEY en .env
+# OPENAI_API_KEY en .env (index, measure y evaluate lo cargan)
+
+# evaluate run/pool (fase 2) usan sus propias URL, no HANDBOOK_DATABASE_URL, y Ollama
+# en localhost:11434 con gpt-oss:20b. Exportarlas o ponerlas en .env; sin ellas, salen
+# sin gastar ni escribir.
+export HANDBOOK_EVAL_DATABASE_URL=postgresql://handbook:handbook@127.0.0.1:5437/handbook_eval
+export HANDBOOK_EVAL_C0_DATABASE_URL=postgresql://handbook:handbook@127.0.0.1:5437/handbook_eval_c0
 
 python -m backend.agents.handbook_rag.index --sample 5000   # muestra: 0,019 $
 python -m backend.agents.handbook_rag.index                 # completo: 0,196 $, 21 min
