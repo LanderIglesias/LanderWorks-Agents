@@ -111,3 +111,6 @@ Task 9 (2026-12-14): lote 2 en borrador, commit 4b94f83f. Redactado por agente s
 - test-034: paráfrasis fuerte («in-person team kickoff event» por «Fast Boot»). Un fallo de recuperación ahí puede deberse al vocabulario y no al sistema.
 - test-023: managing-burnout está en handbook/leadership, que es general, así que employee la ve.
 - Commit del borrador: el hook ejecuta tests/handbook_rag y, con Docker parado, cada test que pide Postgres espera el connect_timeout de 5 s antes de saltarse (unos 7 s por test). La suite tarda decenas de minutos; se paró a mano tras 30 min. No es un cuelgue.
+- Lote 3 REVISADO por el autor, commit b2dce25f. Cambios: test-041 y test-043 (ver arriba). check --split test sin problemas; tests/handbook_rag 390 passed con Postgres. El commit del borrador no llegó a entrar (el hook se paró a mano); el borrador solo difería en 041 y 043.
+- conftest de handbook_rag: antes de conectar, un sondeo TCP de 0,2 s, cacheado para toda la sesión. Sin Postgres, tests/handbook_rag pasa de más de 30 min a 4,3 s (157 passed, 235 skipped); en CI sigue fallando. Con Postgres, 392 passed. Lo pidió el revisor del lote 3.
+- Siguiente: lote 4 (9 directas, 9 comparativas, 3 sin respuesta y 4 sin permiso), no antes del 2026-12-16 y revisado en una sesión aparte.
