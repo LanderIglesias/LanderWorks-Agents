@@ -137,6 +137,8 @@ Las preguntas comparativas del test incluyen comparaciones entre aspectos relaci
 
 En las preguntas sin respuesta, una respuesta que dice que el manual no recoge eso en concreto cuenta como negativa correcta, aunque remita a una política general cercana (por ejemplo, el tiempo libre flexible en test-070 o el seguro de mascotas en test-068). Si afirma que eso en concreto existe, es incorrecta. El criterio se fijó antes de congelar el test.
 
+Pooling: 17 ejecuciones, 1943 candidatos en las 70 preguntas. La muestra ciega tenía 5 positivos; la regla pre-registrada de muestra suficiente (≥10) descartó la pre-anotación y el autor marcó los 1943 candidatos a mano. La regla funcionó como estaba prevista.
+
 ## Limitaciones
 
 - **Cobertura completa en las comparativas:** con desarrollo, solo en 4 a 6 de cada 10 comparativas salen todas las partes entre los 8 primeros, incluso en C6 (0,4). El reordenado la baja: C3 da 0,6 y C5 0,3 (−0,3, intervalo de −0,6 a 0,0, sin diferencia demostrable pero en mala dirección), porque puntúa cada fragmento contra la pregunta entera y favorece una de las partes. Es la limitación más seria de la búsqueda.
