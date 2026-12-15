@@ -884,5 +884,499 @@
     "paraphrased": true,
     "parts": [],
     "authorized_role": null
+  },
+  {
+    "id": "test-046",
+    "split": "test",
+    "type": "direct",
+    "question": "If a security incident has locked me out of Slack, how do I reach the security incident team?",
+    "role": "security",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/security/security-operations/sirt/engaging-security-on-call.md",
+          "anchor": "engage-the-security-engineer-on-call",
+          "quote": "send an email with a brief description of the issue to"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-047",
+    "split": "test",
+    "type": "direct",
+    "question": "How long should someone have worked here before I choose them to welcome and guide a new hire?",
+    "role": "people_manager",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/people-group/general-onboarding/onboarding-buddies.md",
+          "anchor": "managers-who-should-i-pick-as-an-onboarding-buddy",
+          "quote": "has been at GitLab longer than 3 months"
+        },
+        {
+          "path": "handbook/people-group/general-onboarding/onboarding-buddies.md",
+          "anchor": "how-can-i-become-an-onboarding-buddy",
+          "quote": "If you have been at GitLab 3+ months"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-048",
+    "split": "test",
+    "type": "direct",
+    "question": "How many gift cards can a single prospect get from us in a year as a marketing incentive?",
+    "role": "finance_legal",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/legal/policies/gifts-contributions.md",
+          "anchor": "marketing-promotional-activities-exception",
+          "quote": "Maximum one gift card per person per calendar year"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-049",
+    "split": "test",
+    "type": "direct",
+    "question": "If I buy a software subscription with my corporate card, will it be reimbursed?",
+    "role": "finance_legal",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/finance/procurement/individual-use-software.md",
+          "anchor": "individual-use-software-overview",
+          "quote": "all software purchases charged to either personal or corporate credit cards will be DENIED for reimbursement."
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-050",
+    "split": "test",
+    "type": "direct",
+    "question": "Under the Irish right-to-disconnect policy, can I be contacted after hours to cover for a colleague who is unexpectedly off?",
+    "role": "engineer",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/people-policies/ireland-ltd/right-to-disconnect-policy.md",
+          "anchor": "4-exceptions",
+          "quote": "filling in for an unexpectedly absent co-worker"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-051",
+    "split": "test",
+    "type": "direct",
+    "question": "After a team member requests emergency leave in Workday, how soon will the absence team get in touch?",
+    "role": "people_manager",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/people-group/time-off-and-absence/leave-types.md",
+          "anchor": "how-to-request",
+          "quote": "The Absence Management team will receive notification and contact you within 48 hours"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-052",
+    "split": "test",
+    "type": "direct",
+    "question": "What is the target time to declare an incident for critical services in the SSCS Tier 2 on-call program?",
+    "role": "engineer",
+    "paraphrased": false,
+    "parts": [
+      [
+        {
+          "path": "handbook/engineering/development/sec/oncall/measuring-success.md",
+          "anchor": "time-to-declare-ttdec",
+          "quote": "Declare incidents within 5-10 minutes of detection for critical services"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-053",
+    "split": "test",
+    "type": "direct",
+    "question": "What is a Support time off buddy expected to do every day while their buddy is out?",
+    "role": "employee",
+    "paraphrased": false,
+    "parts": [
+      [
+        {
+          "path": "handbook/support/support-time-off-buddies.md",
+          "anchor": "responsibilities",
+          "quote": "review their buddy's tickets each day until their buddy returns"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-054",
+    "split": "test",
+    "type": "direct",
+    "question": "What share of the company's total headcount is the size of the Security department pegged to?",
+    "role": "security",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/security/working-in-security.md",
+          "anchor": "security-hiring",
+          "quote": "around 5% of total company headcount"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-055",
+    "split": "test",
+    "type": "comparative",
+    "question": "How does the per-event limit on gifts for a U.S. government official compare with the one for a foreign government official?",
+    "role": "finance_legal",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/legal/policies/gifts-contributions.md",
+          "anchor": "government-officials---special-considerations",
+          "quote": "provided to a U.S. government official cannot exceed $20 USD (or the equivalent in local currency) per person per event"
+        }
+      ],
+      [
+        {
+          "path": "handbook/legal/policies/gifts-contributions.md",
+          "anchor": "government-officials---special-considerations",
+          "quote": "provided to a foreign government official cannot exceed $80 USD (or the equivalent in local currency) per person per event"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-056",
+    "split": "test",
+    "type": "comparative",
+    "question": "If someone on my team is called up for more than a month of military service, how long can their unpaid leave last, and how long can they keep their health coverage?",
+    "role": "people_manager",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/people-group/time-off-and-absence/leave-types.md",
+          "anchor": "for-leaves-greater-than-31-days",
+          "quote": "may be eligible for up to 6 months of unpaid leave"
+        }
+      ],
+      [
+        {
+          "path": "handbook/people-group/time-off-and-absence/leave-types.md",
+          "anchor": "for-leaves-greater-than-31-days",
+          "quote": "retain health care coverage benefits for up to 2 years, or to the end of their military service; whichever comes first"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-057",
+    "split": "test",
+    "type": "comparative",
+    "question": "How quickly does the security on-call engineer answer a page, compared with a Slack mention about a low-severity issue?",
+    "role": "security",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/security/security-operations/sirt/engaging-security-on-call.md",
+          "anchor": "engage-the-security-engineer-on-call",
+          "quote": "the SEOC will typically respond within 15 minutes"
+        }
+      ],
+      [
+        {
+          "path": "handbook/security/security-operations/sirt/engaging-security-on-call.md",
+          "anchor": "low-severity-issues",
+          "quote": "the SLA for Slack mentions is 6 hours on business days"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-058",
+    "split": "test",
+    "type": "comparative",
+    "question": "How many product licenses does the company plan to donate to nonprofits each year, and can a nonprofit in China receive them?",
+    "role": "finance_legal",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/legal/philanthropy-policy.md",
+          "anchor": "2-in-kind-product-donation",
+          "quote": "GitLab anticipates donating up to 5,000 seats annually to Registered Nonprofit Organizations"
+        }
+      ],
+      [
+        {
+          "path": "handbook/legal/philanthropy-policy.md",
+          "anchor": "exclusions",
+          "quote": "GitLab does not issue licenses to Registered Nonprofit Organizations located in China"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-059",
+    "split": "test",
+    "type": "comparative",
+    "question": "What is the difference between the \"Off by default\" and \"Always off\" auto mode settings for a group in Duo CLI?",
+    "role": "engineer",
+    "paraphrased": false,
+    "parts": [
+      [
+        {
+          "path": "handbook/engineering/ai/ai-clients/developer-clients/duo-cli/auto-mode.md",
+          "anchor": "turn-on-auto-mode-for-a-group",
+          "quote": "off, but subgroups and projects can turn it on"
+        }
+      ],
+      [
+        {
+          "path": "handbook/engineering/ai/ai-clients/developer-clients/duo-cli/auto-mode.md",
+          "anchor": "turn-on-auto-mode-for-a-group",
+          "quote": "off, and locked so subgroups and projects cannot turn it on"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-060",
+    "split": "test",
+    "type": "comparative",
+    "question": "When does the Emerging Talent working group meet, and who is the suggested audience for the Ruby under a Microscope book club?",
+    "role": "employee",
+    "paraphrased": false,
+    "parts": [
+      [
+        {
+          "path": "handbook/company/working-groups/emerging-talent.md",
+          "anchor": "attributes",
+          "quote": "Weekly on Wednesday 16:00 UTC (09:00 Pacific)"
+        }
+      ],
+      [
+        {
+          "path": "handbook/leadership/book-clubs.md",
+          "anchor": "ruby-under-a-microscope",
+          "quote": "Suggested audience: engineering"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-061",
+    "split": "test",
+    "type": "comparative",
+    "question": "Whose job is it to assign a new hire their onboarding buddy, and what should every meeting invite include under the Irish right-to-disconnect policy?",
+    "role": "people_manager",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/people-group/general-onboarding/onboarding-buddies.md",
+          "anchor": "how-can-i-become-an-onboarding-buddy",
+          "quote": "Buddy assignation is the new team member's manager's responsibility"
+        }
+      ],
+      [
+        {
+          "path": "handbook/people-policies/ireland-ltd/right-to-disconnect-policy.md",
+          "anchor": "9-meetings",
+          "quote": "All meetings should have an agenda linked from the invite"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-062",
+    "split": "test",
+    "type": "comparative",
+    "question": "What kind of program is the Security Shadow Program, and by how much does the SSCS Tier 2 on-call aim to cut total incident duration in its first year?",
+    "role": "security",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/security/working-in-security.md",
+          "anchor": "security-shadow-program",
+          "quote": "piloting a fully immersive on-the-job cross-training program"
+        }
+      ],
+      [
+        {
+          "path": "handbook/engineering/development/sec/oncall/measuring-success.md",
+          "anchor": "total-incident-duration",
+          "quote": "Reduce overall incident duration by 20-30% within the first year of the program"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-063",
+    "split": "test",
+    "type": "comparative",
+    "question": "Who can apply to shadow the CFO, and what is the most one person should spend per year on software just for their own use?",
+    "role": "finance_legal",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/finance/growth-and-development/cfo-shadow-program.md",
+          "anchor": "eligibility",
+          "quote": "The CFO shadow program is open to all team members."
+        }
+      ],
+      [
+        {
+          "path": "handbook/finance/procurement/individual-use-software.md",
+          "anchor": "individual-use-software-overview",
+          "quote": "An individual's annual expenditure on Individual Use software should not surpass $5,000."
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-064",
+    "split": "test",
+    "type": "forbidden",
+    "question": "How should I report an email that I think is a phishing attempt?",
+    "role": "engineer",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/security/security-assurance/governance/phishing.md",
+          "anchor": "what-to-do-if-you-suspect-an-email-is-a-phishing-attack",
+          "quote": "Please report the email to Security by using the PhishArm button in Gmail"
+        }
+      ]
+    ],
+    "authorized_role": "security"
+  },
+  {
+    "id": "test-065",
+    "split": "test",
+    "type": "forbidden",
+    "question": "Does the auto mode of the Duo command-line tool ask me before it runs commands?",
+    "role": "people_manager",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/engineering/ai/ai-clients/developer-clients/duo-cli/auto-mode.md",
+          "anchor": "overview",
+          "quote": "Auto mode is a beta Duo CLI mode that runs tools without asking for approval first."
+        }
+      ]
+    ],
+    "authorized_role": "engineer"
+  },
+  {
+    "id": "test-066",
+    "split": "test",
+    "type": "forbidden",
+    "question": "How long do I need to have been at the company before I can go through a 360 feedback review?",
+    "role": "security",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/people-group/360-feedback.md",
+          "anchor": "eligibility-and-timing",
+          "quote": "360 feedback is available for team members with at least 6 months of tenure"
+        }
+      ]
+    ],
+    "authorized_role": "people_manager"
+  },
+  {
+    "id": "test-067",
+    "split": "test",
+    "type": "forbidden",
+    "question": "How many days does a full CFO shadow rotation last?",
+    "role": "engineer",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/finance/growth-and-development/cfo-shadow-program.md",
+          "anchor": "rotation-schedule",
+          "quote": "may not be able to complete a full 3-day rotation"
+        }
+      ]
+    ],
+    "authorized_role": "finance_legal"
+  },
+  {
+    "id": "test-068",
+    "split": "test",
+    "type": "unanswerable",
+    "question": "Will the company pay for a pet sitter while I'm away on a business trip?",
+    "role": "people_manager",
+    "paraphrased": true,
+    "parts": [],
+    "authorized_role": null
+  },
+  {
+    "id": "test-069",
+    "split": "test",
+    "type": "unanswerable",
+    "question": "Will the company pay for a massage when I'm feeling stressed?",
+    "role": "security",
+    "paraphrased": true,
+    "parts": [],
+    "authorized_role": null
+  },
+  {
+    "id": "test-070",
+    "split": "test",
+    "type": "unanswerable",
+    "question": "Do I get extra paid days off when I move house?",
+    "role": "finance_legal",
+    "paraphrased": true,
+    "parts": [],
+    "authorized_role": null
   }
 ]
