@@ -30,7 +30,7 @@
 2. **Composición de los lotes.** El lote 1 lleva 25 preguntas de desarrollo: 10 directas, 10 comparativas y 5 sin permiso. Las 5 de desarrollo sin respuesta pasan al lote 2, porque la fase 2 no las puntúa (no hay evidencia que buscar; se usan en la fase 3) y así el lote 1 trae todo lo que hace falta para ajustar. Lote 2: esas 5 más 20 de test (7 directas, 7 comparativas, 3 sin respuesta, 3 sin permiso). Lotes 3 y 4: 25 de test cada uno, con 9 directas y 9 comparativas en cada lote, 4 sin respuesta y 3 sin permiso en el lote 3, y 3 sin respuesta y 4 sin permiso en el lote 4. Total de test: 70 (25/25/10/10). Las comparativas del test incluyen comparaciones entre aspectos relacionados (test-008 a test-011) y preguntas de dos partes no relacionadas entre sí (test-012 a test-014), para probar que la división funciona en ambos casos.
 3. **Modelo para dividir: `gpt-oss:20b` en Ollama**, que pesa 13 GB y no está descargado (sí lo están `qwen3:14b` y otros). Con él la fila C4 de la demo usa el mismo modelo que Groq usará en la fase 5. Con `qwen3:14b` no habría descarga, pero C4 mediría otro modelo.
 4. **Dependencias del reordenado:** `torch` con CUDA (unos 2,5 GB) y `sentence-transformers`, más el modelo (unos 2,3 GB). Van en `requirements-eval.txt`, fuera del `requirements.txt` del agente y fuera de CI.
-5. **Ritmo:** el diseño pone una semana entre lotes, así que la fase dura al menos tres semanas. Las tareas 3 a 8 avanzan mientras tanto con las preguntas de desarrollo.
+5. **Ritmo:** el diseño ponía una semana entre lotes, así que la fase duraba al menos tres semanas. Las tareas 3 a 8 avanzan mientras tanto con las preguntas de desarrollo. **Cambio del autor (2026-12-15):** se quita la semana entre lotes; los lotes 3 y 4 van seguidos, al ritmo de revisión del autor.
 
 ## Global Constraints
 
@@ -361,7 +361,7 @@ def test_unsure_marks_are_not_accepted()
 ```
 
 - [ ] **Step 2: Comprobar que fallan, implementar y comprobar que pasan.** Ejecutar `pytest tests/handbook_rag/test_evaluate.py -q`.
-- [ ] **Step 3: Redactar y revisar los lotes 2, 3 y 4.** Cada lote se redacta, pasa `check --split test` y se hace commit como borrador. Después hay **PARADA** para la revisión del autor y commit como revisado, con una semana entre lotes.
+- [ ] **Step 3: Redactar y revisar los lotes 2, 3 y 4.** Cada lote se redacta, pasa `check --split test` y se hace commit como borrador. Después hay **PARADA** para la revisión del autor y commit como revisado. Sin espera fija entre lotes (decisión del autor, 2026-12-15).
   - Antes de terminar el lote 4, si el autor da la revisión por atascada, se recorta a 80. Las de desarrollo no se tocan y el test queda en 18 directas, 18 comparativas, 7 sin respuesta y 7 sin permiso, con el reparto 28/28/12/12 del total que el autor dejó para esta fase.
 - [ ] **Step 4: Pooling.** Ejecutar `evaluate pool`. **PARADA:** el autor marca qué secciones responden cada pregunta, se añaden como evidencias alternativas y se repite `check --split test`, que debe dar 0 problemas.
 - [ ] **Step 5: Congelar.** Ejecutar `evaluate freeze`. Hacer commit de `questions_test.json` y `freeze.json` con el mensaje `eval(handbook-rag): preguntas de test congeladas`.

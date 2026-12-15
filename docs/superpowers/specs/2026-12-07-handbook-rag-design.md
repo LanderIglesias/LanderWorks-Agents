@@ -139,7 +139,7 @@ Cinco grupos de acceso, asignados por carpeta en un archivo versionado (`access.
 
 **Versión fija:** el commit indicado arriba, en una base de datos local solo para evaluar, distinta de la de desarrollo. La sincronización nunca la toca: `sync` se niega a ejecutarse si el nombre de la base contiene `eval`. `access.yml` se cierra antes de redactar las preguntas sin permiso. Antes de ejecutar el test se congelan también las dimensiones, la forma de cortar y los demás parámetros, y los resultados guardan todos esos valores.
 
-**Preguntas:** 100, en inglés. Claude redacta borradores y el autor revisa todas, en lotes de 25 con una semana entre lotes. Las de desarrollo van primero, para poder avanzar mientras se revisa el resto. Si la revisión se atasca, se recorta a 80 antes de congelar el test. Reparto del recorte, por confirmar en la fase 2: 20 por tipo (autor) o 28 directas, 28 comparativas, 12 sin respuesta y 12 sin permiso (propuesta, porque 20 por tipo quitaría sobre todo comparativas, que es lo que más interesa medir).
+**Preguntas:** 100, en inglés. Claude redacta borradores y el autor revisa todas, en lotes de 25, al ritmo que marque el autor (la semana entre lotes se quitó el 2026-12-15: solo repartía la carga de revisión y no afecta al método). Las de desarrollo van primero, para poder avanzar mientras se revisa el resto. Si la revisión se atasca, se recorta a 80 antes de congelar el test. Reparto del recorte, por confirmar en la fase 2: 20 por tipo (autor) o 28 directas, 28 comparativas, 12 sin respuesta y 12 sin permiso (propuesta, porque 20 por tipo quitaría sobre todo comparativas, que es lo que más interesa medir).
 
 | Tipo | Desarrollo | Test |
 |---|---|---|
