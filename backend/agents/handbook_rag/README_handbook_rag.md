@@ -143,6 +143,8 @@ Pooling: 17 ejecuciones, 1943 candidatos en las 70 preguntas. La muestra ciega t
 
 - **Cobertura completa en las comparativas:** con desarrollo, solo en 4 a 6 de cada 10 comparativas salen todas las partes entre los 8 primeros, incluso en C6 (0,4). El reordenado la baja: C3 da 0,6 y C5 0,3 (−0,3, intervalo de −0,6 a 0,0, sin diferencia demostrable pero en mala dirección), porque puntúa cada fragmento contra la pregunta entera y favorece una de las partes. Es la limitación más seria de la búsqueda.
 
+- **El manual se contradice:** para los NDA con proveedores, `legal/nda.md` dice Zip y `legal/procurement-guide-collaborating-with-gitlab-legal.md` dice DocuSign. La evaluación toma como referencia la evidencia original (Zip) y no acepta la otra como alternativa en test-008.
+
 - **Shortcodes de Hugo:** de los que envuelven texto se conserva el texto. Los que insertan datos que no están en el `.md` se pierden: **1.539** en el commit fijado. Los más frecuentes son `include` (293, cuyo texto vive fuera de `content/`), `engineering/design-document-header` (265), `member-by-name` (243) y `youtube` (131).
 - **Anclas:** la regla imita la de Hugo y acierta en 50 de 50 enlaces comprobados, pero no es la de Hugo. Hay 33 fragmentos (24 anclas distintas) con caracteres no ASCII en el ancla, por ejemplo `façade`, y no se ha comprobado ninguno.
 - 109 fragmentos tienen el mismo texto que otro (páginas casi duplicadas). Se indexan los dos y se paga uno.
