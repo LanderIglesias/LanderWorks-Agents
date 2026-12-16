@@ -1365,6 +1365,11 @@
           "path": "handbook/security/security-assurance/governance/phishing.md",
           "anchor": "manual-submission-of-phishing-email-to-phishinggitlabcom",
           "quote": "Send it to phishing@gitlab.com"
+        },
+        {
+          "path": "handbook/security/security-assurance/governance/phishing.md",
+          "anchor": "simulation-result-outcomes",
+          "quote": "Submitted email via PhishArm or directly to phishing@gitlab.com"
         }
       ]
     ],
