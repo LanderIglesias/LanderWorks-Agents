@@ -1,0 +1,487 @@
+{
+  "questions_sha256": "fc756bf0cf37975a1f70b449fbe7b8fdd4d506c008ca6cdc0023270c138f76ce",
+  "frozen_at": "2026-12-16T11:37:13+00:00",
+  "params": {
+    "indexes": {
+      "sections": {
+        "dims": 768,
+        "model": "text-embedding-3-small",
+        "chunks": 57571,
+        "commit": "dc714adfd5f8060ec9c70b10bb0dfb75e65464ce",
+        "sample": null,
+        "chunking": "sections",
+        "max_words": 350,
+        "indexed_at": "2026-12-11T14:12:25+00:00",
+        "total_chunks": 57571,
+        "chunker_version": 1,
+        "permissions_sha256": "91ca518e6c43853bea2ca480b2c0feadecbe44cad300fe0615a6978cbe331a49"
+      },
+      "windows": {
+        "dims": 768,
+        "model": "text-embedding-3-small",
+        "chunks": 15395,
+        "commit": "dc714adfd5f8060ec9c70b10bb0dfb75e65464ce",
+        "sample": null,
+        "chunking": "windows",
+        "max_words": 350,
+        "indexed_at": "2026-12-11T14:24:30+00:00",
+        "total_chunks": 15395,
+        "window_words": 500,
+        "window_overlap": 50,
+        "chunker_version": 1,
+        "permissions_sha256": "91ca518e6c43853bea2ca480b2c0feadecbe44cad300fe0615a6978cbe331a49"
+      }
+    },
+    "configs": {
+      "C0": {
+        "index": "windows",
+        "mode": "dense",
+        "split": false,
+        "rerank": false,
+        "lexical": "websearch"
+      },
+      "C1": {
+        "index": "sections",
+        "mode": "dense",
+        "split": false,
+        "rerank": false,
+        "lexical": "websearch"
+      },
+      "C2": {
+        "index": "sections",
+        "mode": "lexical",
+        "split": false,
+        "rerank": false,
+        "lexical": "websearch"
+      },
+      "C3": {
+        "index": "sections",
+        "mode": "hybrid",
+        "split": false,
+        "rerank": false,
+        "lexical": "websearch"
+      },
+      "C4": {
+        "index": "sections",
+        "mode": "hybrid",
+        "split": true,
+        "rerank": false,
+        "lexical": "websearch"
+      },
+      "C5": {
+        "index": "sections",
+        "mode": "hybrid",
+        "split": false,
+        "rerank": true,
+        "lexical": "websearch"
+      },
+      "C6": {
+        "index": "sections",
+        "mode": "hybrid",
+        "split": true,
+        "rerank": true,
+        "lexical": "websearch"
+      }
+    },
+    "candidates": 50,
+    "rrf_k": 60,
+    "lexical": "websearch",
+    "limit": 10,
+    "rerank_model": "BAAI/bge-reranker-v2-m3",
+    "rerank_depth": 30,
+    "split_model": "gpt-oss:20b",
+    "prompt_sha256": "7ae8d5cfecf488f80906e96ed0fc8de71a28e3e4b4baf9f664d8c679bca297c4",
+    "detector_version": 1
+  },
+  "pooling": {
+    "runs": 17,
+    "questions": {
+      "test-001": {
+        "shown": 30,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-002": {
+        "shown": 28,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-003": {
+        "shown": 36,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-004": {
+        "shown": 36,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-005": {
+        "shown": 35,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-006": {
+        "shown": 31,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-007": {
+        "shown": 19,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-008": {
+        "shown": 30,
+        "accepted": 1,
+        "found_by": [
+          3
+        ]
+      },
+      "test-009": {
+        "shown": 23,
+        "accepted": 2,
+        "found_by": [
+          15,
+          5
+        ]
+      },
+      "test-010": {
+        "shown": 27,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-011": {
+        "shown": 40,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-012": {
+        "shown": 46,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-013": {
+        "shown": 31,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-014": {
+        "shown": 33,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-015": {
+        "shown": 30,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-016": {
+        "shown": 26,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-017": {
+        "shown": 29,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-018": {
+        "shown": 35,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-019": {
+        "shown": 33,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-020": {
+        "shown": 39,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-021": {
+        "shown": 29,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-022": {
+        "shown": 25,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-023": {
+        "shown": 24,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-024": {
+        "shown": 23,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-025": {
+        "shown": 35,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-026": {
+        "shown": 33,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-027": {
+        "shown": 14,
+        "accepted": 1,
+        "found_by": [
+          15
+        ]
+      },
+      "test-028": {
+        "shown": 34,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-029": {
+        "shown": 31,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-030": {
+        "shown": 43,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-031": {
+        "shown": 29,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-032": {
+        "shown": 17,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-033": {
+        "shown": 19,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-034": {
+        "shown": 35,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-035": {
+        "shown": 32,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-036": {
+        "shown": 34,
+        "accepted": 1,
+        "found_by": [
+          10
+        ]
+      },
+      "test-037": {
+        "shown": 24,
+        "accepted": 1,
+        "found_by": [
+          4
+        ]
+      },
+      "test-038": {
+        "shown": 26,
+        "accepted": 1,
+        "found_by": [
+          12
+        ]
+      },
+      "test-039": {
+        "shown": 18,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-040": {
+        "shown": 28,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-041": {
+        "shown": 26,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-042": {
+        "shown": 26,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-043": {
+        "shown": 29,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-044": {
+        "shown": 37,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-045": {
+        "shown": 22,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-046": {
+        "shown": 33,
+        "accepted": 1,
+        "found_by": [
+          14
+        ]
+      },
+      "test-047": {
+        "shown": 26,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-048": {
+        "shown": 24,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-049": {
+        "shown": 23,
+        "accepted": 2,
+        "found_by": [
+          13,
+          7
+        ]
+      },
+      "test-050": {
+        "shown": 19,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-051": {
+        "shown": 30,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-052": {
+        "shown": 24,
+        "accepted": 1,
+        "found_by": [
+          14
+        ]
+      },
+      "test-053": {
+        "shown": 28,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-054": {
+        "shown": 34,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-055": {
+        "shown": 25,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-056": {
+        "shown": 20,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-057": {
+        "shown": 24,
+        "accepted": 1,
+        "found_by": [
+          12
+        ]
+      },
+      "test-058": {
+        "shown": 31,
+        "accepted": 1,
+        "found_by": [
+          13
+        ]
+      },
+      "test-059": {
+        "shown": 14,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-060": {
+        "shown": 31,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-061": {
+        "shown": 27,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-062": {
+        "shown": 24,
+        "accepted": 1,
+        "found_by": [
+          5
+        ]
+      },
+      "test-063": {
+        "shown": 24,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-064": {
+        "shown": 21,
+        "accepted": 1,
+        "found_by": [
+          6
+        ]
+      },
+      "test-065": {
+        "shown": 18,
+        "accepted": 3,
+        "found_by": [
+          14,
+          15,
+          6
+        ]
+      },
+      "test-066": {
+        "shown": 15,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-067": {
+        "shown": 18,
+        "accepted": 2,
+        "found_by": [
+          15,
+          7
+        ]
+      },
+      "test-068": {
+        "shown": 26,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-069": {
+        "shown": 28,
+        "accepted": 0,
+        "found_by": []
+      },
+      "test-070": {
+        "shown": 25,
+        "accepted": 0,
+        "found_by": []
+      }
+    }
+  },
+  "corrections": []
+}
