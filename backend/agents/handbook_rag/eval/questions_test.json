@@ -153,6 +153,11 @@
           "path": "handbook/legal/nda.md",
           "anchor": "customer-ndas",
           "quote": "all customer NDAs should be sent through Ironclad"
+        },
+        {
+          "path": "handbook/legal/customer-negotiations.md",
+          "anchor": "non-disclosure-agreement-nda",
+          "quote": "Ironclad Process Guide for Requesters"
         }
       ],
       [
@@ -183,6 +188,11 @@
           "path": "handbook/company/gitlab-all-company-meetings.md",
           "anchor": "gitlab-assembly",
           "quote": "GitLab Assembly is our quarterly all-company meeting"
+        },
+        {
+          "path": "handbook/company/gitlab-all-company-meetings.md",
+          "anchor": "overview",
+          "quote": "followed by 1x per quarter company-wide Assembly meetings"
         }
       ],
       [
@@ -190,6 +200,11 @@
           "path": "handbook/company/gitlab-all-company-meetings.md",
           "anchor": "timing",
           "quote": "A 25 minute private AMA occurring after Earnings"
+        },
+        {
+          "path": "handbook/company/gitlab-all-company-meetings.md",
+          "anchor": "post-earnings-recap--ama",
+          "quote": "Held the week of our quarterly Earnings Call"
         }
       ]
     ],
@@ -525,6 +540,11 @@
           "path": "handbook/security/network-isolation.md",
           "anchor": "simple-isolation-with-guest-network",
           "quote": "Rather than using your router's built in guest network support for guests, you can instead use it for your work devices."
+        },
+        {
+          "path": "handbook/security/network-isolation.md",
+          "anchor": "how",
+          "quote": "setting up an isolated WiFi specifically for your work laptop"
         }
       ]
     ],
@@ -729,6 +749,11 @@
           "path": "handbook/tools-and-tips/mac.md",
           "anchor": "disabling-macos-notification-center",
           "quote": "The Notification Center can be quickly disabled by Option-Clicking the menu bar icon"
+        },
+        {
+          "path": "handbook/marketing/product-and-technical-marketing/product-and-solution-marketing/demo/i2p.md",
+          "anchor": "preparation",
+          "quote": "Disable desktop notifications (on a Mac, top-right corner, option click)"
         }
       ],
       [
@@ -761,6 +786,11 @@
           "path": "handbook/tools-and-tips/mac.md",
           "anchor": "docker-desktop",
           "quote": "as a free alternative that should be tried first"
+        },
+        {
+          "path": "handbook/support/workflows/test_env.md",
+          "anchor": "docker",
+          "quote": "consider using a Cloud or local VM"
         }
       ]
     ],
@@ -779,6 +809,11 @@
           "path": "handbook/people-group/learning-and-development/self-paced-learning.md",
           "anchor": "accessing-masterclass",
           "quote": "find the MasterClass tile in your Okta dashboard and log in directly"
+        },
+        {
+          "path": "handbook/people-group/learning-and-development/self-paced-learning.md",
+          "anchor": "masterclass",
+          "quote": "just log in and start learning"
         }
       ],
       [
@@ -898,6 +933,11 @@
           "path": "handbook/security/security-operations/sirt/engaging-security-on-call.md",
           "anchor": "engage-the-security-engineer-on-call",
           "quote": "send an email with a brief description of the issue to"
+        },
+        {
+          "path": "handbook/security/_index.md",
+          "anchor": "reporting-an-incident",
+          "quote": "email address for team members to use in situations when Slack is inaccessible"
         }
       ]
     ],
@@ -957,6 +997,16 @@
           "path": "handbook/finance/procurement/individual-use-software.md",
           "anchor": "individual-use-software-overview",
           "quote": "all software purchases charged to either personal or corporate credit cards will be DENIED for reimbursement."
+        },
+        {
+          "path": "handbook/finance/expenses.md",
+          "anchor": "software",
+          "quote": "No software subscriptions are reimbursable."
+        },
+        {
+          "path": "handbook/finance/accounts-payable/corp-credit-cards.md",
+          "anchor": "software-subscriptions",
+          "quote": "Of any kind are not permitted"
         }
       ]
     ],
@@ -1011,6 +1061,11 @@
           "path": "handbook/engineering/development/sec/oncall/measuring-success.md",
           "anchor": "time-to-declare-ttdec",
           "quote": "Declare incidents within 5-10 minutes of detection for critical services"
+        },
+        {
+          "path": "handbook/engineering/development/sec/oncall/rotation-leader.md",
+          "anchor": "tracking-incident-response-quality",
+          "quote": "Aim for declaration within 5-10 minutes"
         }
       ]
     ],
@@ -1115,6 +1170,11 @@
           "path": "handbook/security/security-operations/sirt/engaging-security-on-call.md",
           "anchor": "engage-the-security-engineer-on-call",
           "quote": "the SEOC will typically respond within 15 minutes"
+        },
+        {
+          "path": "handbook/engineering/infrastructure-platforms/incident-management/on-call/_index.md",
+          "anchor": "security-managers",
+          "quote": "if the SecOps on-call page isn't answered within 15 minutes"
         }
       ],
       [
@@ -1140,6 +1200,11 @@
           "path": "handbook/legal/philanthropy-policy.md",
           "anchor": "2-in-kind-product-donation",
           "quote": "GitLab anticipates donating up to 5,000 seats annually to Registered Nonprofit Organizations"
+        },
+        {
+          "path": "handbook/legal/esg/_index.md",
+          "anchor": "gitlab-for-non-profits",
+          "quote": "annual donation of 5,000 seats"
         }
       ],
       [
@@ -1240,6 +1305,11 @@
           "path": "handbook/security/working-in-security.md",
           "anchor": "security-shadow-program",
           "quote": "piloting a fully immersive on-the-job cross-training program"
+        },
+        {
+          "path": "handbook/security/security-shadow.md",
+          "anchor": "",
+          "quote": "designed to provide hands-on experience with the different functional areas of security"
         }
       ],
       [
@@ -1281,15 +1351,20 @@
     "id": "test-064",
     "split": "test",
     "type": "forbidden",
-    "question": "How should I report an email that I think is a phishing attempt?",
+    "question": "If I can't use PhishArm, which address do I forward a suspected phishing email to?",
     "role": "engineer",
-    "paraphrased": true,
+    "paraphrased": false,
     "parts": [
       [
         {
           "path": "handbook/security/security-assurance/governance/phishing.md",
           "anchor": "what-to-do-if-you-suspect-an-email-is-a-phishing-attack",
-          "quote": "Please report the email to Security by using the PhishArm button in Gmail"
+          "quote": "you may manually submit the phishing email by forwarding it to phishing@gitlab.com"
+        },
+        {
+          "path": "handbook/security/security-assurance/governance/phishing.md",
+          "anchor": "manual-submission-of-phishing-email-to-phishinggitlabcom",
+          "quote": "Send it to phishing@gitlab.com"
         }
       ]
     ],
@@ -1308,6 +1383,21 @@
           "path": "handbook/engineering/ai/ai-clients/developer-clients/duo-cli/auto-mode.md",
           "anchor": "overview",
           "quote": "Auto mode is a beta Duo CLI mode that runs tools without asking for approval first."
+        },
+        {
+          "path": "handbook/engineering/architecture/design-documents/duo_workflow/decisions/010_auto_mode.md",
+          "anchor": "2-user-experience",
+          "quote": "auto mode additionally pre-approves commands, git operations, GitLab writes, MCP tools, and sub-flow starts"
+        },
+        {
+          "path": "handbook/engineering/architecture/design-documents/duo_workflow/decisions/010_auto_mode.md",
+          "anchor": "1-what-auto-mode-is",
+          "quote": "Selecting it lets the agent run its tool calls without stopping for per-call approval"
+        },
+        {
+          "path": "handbook/engineering/architecture/design-documents/duo_workflow/decisions/010_auto_mode.md",
+          "anchor": "3-how-it-works",
+          "quote": "Auto mode today is a client-driven pre-approval, enforced server-side"
         }
       ]
     ],
@@ -1344,6 +1434,16 @@
           "path": "handbook/finance/growth-and-development/cfo-shadow-program.md",
           "anchor": "rotation-schedule",
           "quote": "may not be able to complete a full 3-day rotation"
+        },
+        {
+          "path": "handbook/finance/growth-and-development/cfo-shadow-program.md",
+          "anchor": "what-to-expect",
+          "quote": "attends nearly all meetings with the CFO on Tuesday, Wednesday, and Thursday typically"
+        },
+        {
+          "path": "handbook/finance/growth-and-development/_index.md",
+          "anchor": "",
+          "quote": "attending meetings with the CFO for 3 days per week"
         }
       ]
     ],
