@@ -123,7 +123,7 @@ La sospecha era que los sondeos de la fase 1 habían elegido `websearch` por ser
 
 **Por qué combina mal** (diagnóstico con desarrollo, sin elegir nada con él): `websearch` exige todas las palabras y en 22 de las 25 preguntas puntuadas no devuelve ningún fragmento, así que la híbrida se queda con la lista semántica sola. No la refuerza, simplemente no participa. OR y OR sin comunes devuelven siempre los 50 candidatos, pero con poca precisión (la evidencia está en sus 8 primeros en 6 y 8 de 25 preguntas) y casi sin coincidir con la semántica (1,5 fragmentos comunes de media entre los 10 primeros de cada lista). RRF da el mismo peso a las dos listas, así que esos candidatos ruidosos desplazan a los buenos de la semántica. OR sin comunes es mejor búsqueda por palabras que `websearch`; lo que hace mal es combinarse con la semántica por RRF.
 
-**La híbrida no se presenta como mejora.** La construimos y la medimos: en este corpus es neutra con `websearch` y perjudicial con OR. Se mantiene porque es neutra y el diseño la prometía, pero no afirmamos que mejore a la semántica sola. El test de la fase 2 (60 preguntas puntuadas; 43 si se recorta a 80 en total) dirá si alguna diferencia es real.
+**La híbrida no se presenta como mejora.** La construimos y la medimos: en este corpus es neutra con `websearch` y perjudicial con OR. Se mantiene porque es neutra y el diseño la prometía, pero no afirmamos que mejore a la semántica sola. El test de la fase 2 lo confirma con 60 preguntas puntuadas (ver «Resultados con test»).
 
 | Hipótesis | Resultado con desarrollo | Decisión |
 |---|---|---|
@@ -131,17 +131,66 @@ La sospecha era que los sondeos de la fase 1 habían elegido `websearch` por ser
 | La híbrida mejora a la semántica | No se ve: C3 = C1 (0,84) | Se mantiene, sin decir que mejora |
 | El reordenado mejora la búsqueda | Solo cuando la primera etapa es ruidosa (con OR: +0,24 en Hit@8). Con `websearch`, +0,04 sin diferencia demostrable | Se mide en el test; la demo no lo usa |
 
-### Preguntas de test (fase 2, en redacción)
+### Preguntas de test (fase 2, congeladas el 2026-12-16)
 
 Las preguntas comparativas del test incluyen comparaciones entre aspectos relacionados (test-008 a test-011, test-030 a test-034 y test-055 a test-059) y preguntas de dos partes no relacionadas entre sí (test-012 a test-014, test-035 a test-038 y test-060 a test-063), para probar que la división funciona en ambos casos.
 
 En las preguntas sin respuesta, una respuesta que dice que el manual no recoge eso en concreto cuenta como negativa correcta, aunque remita a una política general cercana (por ejemplo, el tiempo libre flexible en test-070 o el seguro de mascotas en test-068). Si afirma que eso en concreto existe, es incorrecta. El criterio se fijó antes de congelar el test.
 
-Pooling: 17 ejecuciones, 1943 candidatos en las 70 preguntas. La muestra ciega tenía 5 positivos; la regla pre-registrada de muestra suficiente (≥10) descartó la pre-anotación y el autor marcó los 1943 candidatos a mano. La regla funcionó como estaba prevista.
+Pooling: 17 ejecuciones, 1943 candidatos en las 70 preguntas. La muestra ciega tenía 5 positivos; la regla pre-registrada de muestra suficiente (≥10) descartó la pre-anotación y el autor marcó los 1943 candidatos a mano. La regla funcionó como estaba prevista. Tras el pooling, test-064 se reformuló, porque una página general respondía a la original, y se volvió a hacer el pooling solo para ella con las 17 configuraciones: en total quedan 1942 candidatos marcados. Los 20 aceptados se añadieron como evidencias alternativas. El test se congeló con huella `fc756bf0cf37` (`eval/freeze.json`).
+
+## Resultados con test (fase 2, 2026-12-16)
+
+Una sola ejecución, autorizada por el autor, sobre el commit `00bb6811` y con el test ya congelado. Nada se ajustó después de ver los resultados. Datos completos en `results/eval_test.json`; la tabla se regenera con `evaluate table --split test`.
+
+- **60 preguntas puntuadas:** 25 directas, 25 comparativas y 10 sin permiso con el rol autorizado. Las 10 sin permiso con su propio rol solo comprueban fugas. Las 10 sin respuesta no se puntúan en esta fase.
+- **17 filas, 1360 búsquedas, 0 fugas.** La ejecución se para si hay una. Además se recomprobaron después las 1360 listas guardadas contra `access.yml`, incluidas las 10 sin permiso con su propio rol en las 17 filas.
+- **Gasto: 0,0000 $.** 110 textos de embeddings y 1 fuera de la caché. Duración: 448 s.
+- **Mide la búsqueda, no la respuesta.** gpt-oss:20b solo divide las preguntas en C4 y C6. Respuestas, citas y negativas son de la fase 3.
+
+| Configuración (60 puntuadas) | Hit@8 | MRR@10 | Cobertura completa (25 comparativas) | p50 (s) | p95 (s) |
+|---|---|---|---|---|---|
+| C0 ventanas, semántica | **0,95** [0,88–1,00] | 0,71 [0,62–0,80] | 0,68 [0,48–0,84] | 0,02 | 0,02 |
+| C1 secciones, semántica | 0,93 [0,87–0,98] | 0,73 [0,63–0,82] | 0,84 [0,68–0,96] | 0,03 | 0,03 |
+| C2/websearch, palabras | 0,02 [0,00–0,05] | 0,02 [0,00–0,05] | 0,00 | 0,01 | 0,01 |
+| C2/or | 0,38 [0,27–0,52] | 0,23 [0,14–0,32] | 0,20 [0,04–0,36] | 0,16 | 0,34 |
+| C2/or_rare | 0,40 [0,28–0,52] | 0,20 [0,12–0,29] | 0,16 [0,04–0,32] | 0,06 | 0,14 |
+| C3/websearch, híbrida | 0,92 [0,85–0,98] | 0,72 [0,62–0,81] | 0,84 [0,68–0,96] | 0,03 | 0,03 |
+| C3/or | 0,77 [0,65–0,87] | 0,47 [0,37–0,57] | 0,60 [0,40–0,80] | 0,17 | 0,33 |
+| C3/or_rare | 0,82 [0,72–0,90] | 0,45 [0,36–0,55] | 0,60 [0,40–0,80] | 0,08 | 0,16 |
+| C4/websearch, híbrida + división (demo, sin medir contra Groq) | 0,93 [0,87–0,98] | 0,72 [0,63–0,81] | **0,88** [0,76–1,00] | 0,03 | 3,48 |
+| C4/or | 0,80 [0,70–0,90] | 0,50 [0,40–0,60] | 0,64 [0,44–0,80] | 0,18 | 3,68 |
+| C4/or_rare | 0,83 [0,73–0,92] | 0,50 [0,40–0,59] | 0,68 [0,48–0,84] | 0,09 | 3,58 |
+| C5/websearch, híbrida + reordenado | 0,93 [0,87–0,98] | **0,86** [0,78–0,93] | 0,84 [0,68–0,96] | 0,21 | 0,35 |
+| C5/or | 0,92 [0,83–0,98] | **0,86** [0,78–0,93] | **0,88** [0,76–1,00] | 0,47 | 0,84 |
+| C5/or_rare | 0,92 [0,83–0,98] | **0,86** [0,78–0,93] | **0,88** [0,76–1,00] | 0,35 | 0,61 |
+| C6/websearch, todo | 0,92 [0,83–0,98] | 0,82 [0,74–0,90] | 0,84 [0,68–0,96] | 0,23 | 4,13 |
+| C6/or | 0,92 [0,83–0,98] | 0,82 [0,74–0,90] | **0,88** [0,76–1,00] | 0,50 | 4,35 |
+| C6/or_rare | 0,92 [0,83–0,98] | 0,82 [0,74–0,90] | **0,88** [0,76–1,00] | 0,41 | 4,36 |
+
+Intervalos del 95 % por bootstrap. Las diferencias de abajo son pareadas (las mismas preguntas en las dos configuraciones). «Sin diferencia demostrable» significa que el intervalo de la diferencia contiene el 0. Con n = 60, y 25 en la cobertura, los intervalos son anchos: diferencias de 0,05 en Hit@8 no se pueden distinguir.
+
+**Lo que dicen los datos:**
+
+- **Secciones frente a ventanas (C1 − C0):** solo mejora de forma demostrable la cobertura completa: +0,16 [+0,04, +0,32]. En Hit@8 (−0,02) y MRR@10 (+0,02) no hay diferencia demostrable. C0 tiene el Hit@8 más alto de la tabla. Las ventanas de 500 palabras encuentran la evidencia tan bien como las secciones, pero cuando la pregunta necesita dos evidencias, las secciones traen las dos más a menudo.
+- **La híbrida no aporta en este corpus, y con OR perjudica.** Con `websearch`, C3 = C1: Hit@8 −0,02 [−0,05, +0,00], sin diferencia, porque la búsqueda por palabras casi no devuelve nada (C2/websearch 0,02). Con OR y OR sin comunes, C3 empeora frente a C1: Hit@8 −0,17 [−0,27, −0,08] y −0,12 [−0,20, −0,05]. Es lo mismo que con desarrollo, y la regla léxica vuelve a elegir `websearch`.
+- **Dividir la pregunta no mejora la búsqueda (C4 − C3):** no hay diferencia demostrable en ninguna variante ni en ninguna métrica. En cobertura con `websearch`, +0,04 [−0,12, +0,20]. Sube el p95 a unos 3,5 s por la llamada a gpt-oss. Es un resultado negativo y se publica.
+- **El reordenado mejora el orden, no lo que se encuentra (C5 − C3):** con `websearch`, MRR@10 +0,14 [+0,04, +0,24], demostrable. Hit@8 +0,02 y cobertura +0,00, sin diferencia. Con OR compensa el ruido de la primera etapa: Hit@8 +0,15 y MRR@10 +0,39, demostrables. Con reordenado las tres variantes quedan casi iguales.
+- **Añadir la división al reordenado no ayuda (C6).** Frente a C3/websearch, sin diferencia demostrable en ninguna métrica (MRR@10 +0,10 [−0,00, +0,21]). Frente a C5, MRR@10 −0,04 [−0,08, −0,01] en las tres variantes: empeora poco, pero de forma demostrable. Hit@8 y cobertura, sin diferencia. Este último par (C6 − C5) no estaba entre los pre-registrados: se calculó después de ver la tabla, con la misma función. C6 no es la configuración «completa y mejor».
+- **Cuál elegir:** con n = 60 ninguna configuración gana en todo. C5 es la mejor en orden (MRR@10 0,86, demostrable frente a C3 y frente a C6). En cobertura, C4, C5 y C6 llegan a 0,88 y C1 a 0,84, sin diferencias demostrables entre ellas. Si hay que recomendar una para un despliegue con GPU, C5/websearch: mejor orden y p95 de 0,35 s. La demo usa C4/websearch porque el reordenador no cabe en Render (ver diseño); sus números no son los de la demo hasta medirla contra Groq en la fase 5.
+- **Latencia (p95):** C0 a C3 ≤ 0,34 s. C5, con el reordenador local en GPU, 0,35–0,84 s. C4 y C6, con la división, 3,5–4,4 s.
+
+**De desarrollo a test suben casi todas.** C0 pasa de 0,68 a 0,95 en Hit@8; en MRR@10, C5/websearch pasa de 0,64 a 0,86 y C3/websearch de 0,56 a 0,72. La excepción es C2/websearch: 0,08 → 0,02 en Hit@8. No es algo solo del reordenado: el test, tal como está anotado, resulta más fácil para todas. Hay dos diferencias conocidas que pueden explicarlo en parte, y ninguna está medida por separado:
+- desarrollo puntúa 25 preguntas (10 directas, 10 comparativas y 5 sin permiso) y test 60 (25, 25 y 10), con preguntas y páginas distintas;
+- en el test se añadieron como evidencias alternativas las 20 secciones que el pooling encontró con estas mismas 17 configuraciones. Desarrollo no tuvo pooling.
+
+No se ajustó nada por esta diferencia.
+
+**Tests:** la suite completa del repo da 1767 pasan, 16 saltados y 0 fallos. Los 16 saltados son tests de humo *live* de `taller_mecanico`, opcionales a propósito: necesitan `TALLER_MECANICO_RUN_LIVE_TESTS=1` y `ANTHROPIC_API_KEY`. Ninguno es de handbook_rag: `tests/handbook_rag` da 392 pasan y 0 saltados, y las pruebas de fugas se ejecutan todas.
 
 ## Limitaciones
 
-- **Cobertura completa en las comparativas:** con desarrollo, solo en 4 a 6 de cada 10 comparativas salen todas las partes entre los 8 primeros, incluso en C6 (0,4). El reordenado la baja: C3 da 0,6 y C5 0,3 (−0,3, intervalo de −0,6 a 0,0, sin diferencia demostrable pero en mala dirección), porque puntúa cada fragmento contra la pregunta entera y favorece una de las partes. Es la limitación más seria de la búsqueda.
+- **Cobertura completa en las comparativas:** con desarrollo, solo en 4 a 6 de cada 10 comparativas salen todas las partes entre los 8 primeros, incluso en C6 (0,4). El reordenado la baja: C3 da 0,6 y C5 0,3 (−0,3, intervalo de −0,6 a 0,0, sin diferencia demostrable pero en mala dirección), porque puntúa cada fragmento contra la pregunta entera y favorece una de las partes. Con test (25 comparativas) es mejor, pero sigue siendo el punto débil: con `websearch`, 0,84 en C1, C3, C5 y C6 y 0,88 en C4, sin diferencias demostrables; con OR, C3 baja a 0,60 (C5/websearch − C3/websearch: +0,00 [−0,16, +0,16]). Es la limitación más seria de la búsqueda.
 
 - **El manual se contradice:** para los NDA con proveedores, `legal/nda.md` dice Zip y `legal/procurement-guide-collaborating-with-gitlab-legal.md` dice DocuSign. La evaluación toma como referencia la evidencia original (Zip) y no acepta la otra como alternativa en test-008.
 
@@ -151,7 +200,7 @@ Pooling: 17 ejecuciones, 1943 candidatos en las 70 preguntas. La muestra ciega t
 - **OR sin términos comunes:** las frecuencias se cuentan con todo el índice, incluidos los grupos restringidos, así que el orden de los resultados permitidos puede variar según lo que haya en grupos que el rol no ve. No filtra nada que no deba, y como el valor por defecto es `websearch` no afecta a la evaluación de la fase 2. Se corregirá si algún día se adopta esa variante.
 - **Corte por palabras y caracteres, no por tokens:** un fragmento muy denso en chino o japonés podría pasar del límite de 8.191 tokens del modelo. En este manual no ocurre.
 - **Comprobación de enlaces:** la expresión que busca el ancla también acepta `data-id=`, así que un ancla mal calculada podría contarse como "sección cambiada". No ha pasado en los 50 enlaces; se endurecerá en la fase 4.
-- La calidad de la búsqueda no está evaluada. Con una pregunta real (`"What should I do if I find a security vulnerability or suspect an incident?"`), los primeros resultados son a menudo páginas que mencionan las palabras sin ser la respuesta. Para eso están la evaluación y las mejoras de la fase 2.
+- La búsqueda está evaluada con 60 preguntas de test (ver «Resultados con test»), escritas por una sola persona, el autor, y con evidencias ampliadas por un pooling de las mismas 17 configuraciones. Una sección que ninguna configuración trajo no pudo entrar como evidencia. La calidad de las respuestas aún no está evaluada: es la fase 3.
 
 ## Fuente y licencia
 
