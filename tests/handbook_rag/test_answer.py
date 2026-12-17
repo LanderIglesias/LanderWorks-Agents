@@ -1,11 +1,17 @@
 import pytest
 
 from backend.agents.handbook_rag.answer import (
+    ANSWER_PROMPT,
+    REFUSAL,
+    Generation,
+    LeakError,
     apply_citations,
     build_context,
     count_tokens,
     render_context,
+    respond,
 )
+from backend.agents.handbook_rag.retrieve import Retrieval
 from backend.agents.handbook_rag.search import Hit
 
 
@@ -98,3 +104,83 @@ def test_dropping_a_citation_keeps_markdown_indentation():
 
 def test_count_tokens_uses_o200k():
     assert count_tokens("hello world") == 2
+
+
+# --- Task 3: respond() --------------------------------------------------------
+
+
+def retrieval(*hits):
+    return Retrieval(list(hits), ["q"], False)
+
+
+class FakeModel:
+    def __init__(self, text, finish_reason="stop"):
+        self.result = Generation(text, finish_reason, 100, 20, 0.5)
+        self.calls = []
+
+    def __call__(self, system, user):
+        self.calls.append((system, user))
+        return self.result
+
+
+def run(text, *hits, finish_reason="stop"):
+    model = FakeModel(text, finish_reason)
+    hits = hits or (hit(1), hit(2))
+    return respond("How long?", "employee", retrieval(*hits), generate=model, count=words), model
+
+
+def test_answer_with_valid_citation_keeps_text():
+    a, model = run("Leave is 16 weeks [1].")
+    assert (a.text, a.refused, a.flags) == ("Leave is 16 weeks [1].", False, [])
+    assert [c.n for c in a.citations] == [1]
+    assert len(a.context) == 2
+    system, user = model.calls[0]
+    assert system == ANSWER_PROMPT
+    assert "<handbook>" in user and "How long?" in user
+
+
+def test_no_citation_becomes_literal_refusal():
+    a, _ = run("Leave is 16 weeks.")
+    assert (a.text, a.refused) == (REFUSAL, True)
+    assert a.flags == ["no_valid_citation", "no_citations"]
+    assert a.raw == "Leave is 16 weeks."
+
+
+def test_only_invalid_citations_becomes_refusal():
+    a, _ = run("Leave is 16 weeks [7].")
+    assert a.text == REFUSAL
+    assert a.flags == ["no_valid_citation", "all_citations_invalid"]
+    assert a.citations == []
+
+
+def test_model_refusal_in_other_words_is_normalized():
+    a, _ = run("Sorry, not in the docs.")
+    assert a.text == REFUSAL
+
+
+def test_empty_and_truncated_are_flagged_not_retried():
+    a, model = run("")
+    assert "empty" in a.flags and a.text == REFUSAL
+    assert len(model.calls) == 1
+    a, _ = run("Leave is [1", finish_reason="length")
+    assert "truncated" in a.flags and a.refused
+
+
+def test_no_hits_does_not_call_the_model_with_empty_context():
+    model = FakeModel("Leave is 16 weeks [1].")
+    a = respond("How long?", "employee", retrieval(), generate=model, count=words)
+    assert model.calls == []
+    assert (a.text, a.flags, a.context) == (REFUSAL, ["no_valid_citation", "no_citations"], [])
+    assert (a.generation.input_tokens, a.generation.output_tokens) == (0, 0)
+
+
+@pytest.mark.parametrize("path", ["handbook/hiring/x.md", "nowhere/x.md"])
+def test_leaked_context_raises(path):
+    model = FakeModel("x [1]")
+    with pytest.raises(LeakError):
+        respond("q", "employee", retrieval(hit(1), hit(2, path=path)), generate=model)
+    assert model.calls == []
+
+
+def test_prompt_carries_the_literal_refusal():
+    assert REFUSAL in ANSWER_PROMPT
