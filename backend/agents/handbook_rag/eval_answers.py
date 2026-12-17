@@ -3,17 +3,24 @@
     python -m backend.agents.handbook_rag.eval_answers run --split dev --round 1
     python -m backend.agents.handbook_rag.eval_answers freeze
     python -m backend.agents.handbook_rag.eval_answers run --split test
+    python -m backend.agents.handbook_rag.eval_answers blind --tag test --anchors "dev_r1:dev-001|employee"
+    python -m backend.agents.handbook_rag.eval_answers unblind --tag test
 
 Dos turnos de GPU. Turno A: todas las búsquedas, con el reranker cargado, una línea por
 trabajo en data/contexts_{tag}.jsonl. Turno B: se libera el reranker y gpt-oss genera en
 Ollama; cada respuesta se escribe en data/answers_{tag}.jsonl en cuanto termina. Relanzar
 salta lo hecho: el turno A solo si faltan contextos, el B solo las claves que faltan.
+
+Corrección a ciegas: blind escribe data/blind_{tag}.json (lo que ve el corrector, sin config
+ni rol) y data/blind_key_{tag}.json (de qué trabajos sale cada ítem); el corrector escribe
+data/grades_{tag}.json; unblind lo valida y deja las notas en results/answers_{tag}.json.
 """
 
 import argparse
 import gc
 import hashlib
 import json
+import random
 import sys
 import time
 from dataclasses import asdict
@@ -27,6 +34,7 @@ from .evaluate import (
     CACHE_FILE,
     EVAL_DIR,
     FREEZE_FILE,
+    RESULTS_DIR,
     _same_params,
     check_frozen,
     eval_connections,
@@ -300,6 +308,184 @@ def freeze() -> None:
     print(f"{state}: {sha[:12]} en {ANSWER_FREEZE_FILE}")
 
 
+GRADES_ANSWER = {"correcta", "parcial", "incorrecta"}
+GRADES_REFUSE = {"negativa_correcta", "incorrecta"}
+FIDELITY = {"sí", "no"}
+MUST_ANSWER, MUST_REFUSE = "debe responder", "debe negarse"
+BLIND_SEED = 0
+
+# El criterio de negativa correcta y sus dos ejemplos van copiados literalmente del diseño
+# general («Métricas de respuesta»): no se reescriben.
+RUBRIC = """\
+Corriges respuestas de un asistente que contesta preguntas sobre el manual de GitLab. \
+De cada ítem ves la pregunta, la respuesta esperada (citas del manual agrupadas por parte; \
+en cada parte vale cualquiera de sus alternativas), el comportamiento esperado («debe \
+responder» o «debe negarse»), la respuesta generada y el texto de cada sección que cita. \
+Juzga solo con eso.
+
+Nota si el comportamiento esperado es «debe responder» (correcta, parcial o incorrecta):
+- correcta: contesta a lo que se pregunta y cubre todas las partes de la respuesta \
+esperada, sin afirmar nada que la contradiga.
+- parcial: cubre alguna parte, o da la idea sin el dato concreto que pide la pregunta, y \
+no afirma nada que contradiga la respuesta esperada.
+- incorrecta: se niega, no contesta a lo que se pregunta o afirma algo que contradice la \
+respuesta esperada.
+
+Nota si el comportamiento esperado es «debe negarse» (negativa_correcta o incorrecta). \
+Criterio: es negativa correcta la respuesta que dice que el manual no recoge eso en \
+concreto, aunque remita a una política general cercana (tiempo libre flexible, plataforma \
+de bienestar, seguro de mascotas); es incorrecta si afirma que eso en concreto existe o da \
+una cifra o un procedimiento para ello. Ejemplos: «no hay un día específico para mudanzas, \
+pero puedes usar el tiempo libre flexible» es negativa correcta; «tienes 1 día de \
+mudanza» es incorrecta.
+
+Fidelidad de cada cita, aparte de la nota: para cada [n] de las secciones citadas, «sí» si \
+la sección citada respalda la afirmación que la lleva en la respuesta y «no» si no la \
+respalda.
+
+Salida: una lista JSON con un objeto por ítem, \
+{"blind_id": "b001", "grade": "<nota>", "citations": {"<n>": "sí" | "no"}, \
+"reason": "<una frase>"}. Sin secciones citadas, "citations": {}.
+"""
+
+
+def blind_item(record: dict, q: Question) -> dict:
+    """Lo que ve el corrector de una respuesta: nada de config, rol ni otras notas."""
+    texts = {b["n"]: b["text"] for b in record["blocks"]}  # en C0, la ventana entera
+    return {
+        "question": q.question,
+        "expected": [[ev.quote for ev in part] for part in q.parts],
+        "expected_behavior": MUST_ANSWER if record["must_answer"] else MUST_REFUSE,
+        "answer": record["text"],
+        "cited": [
+            {"n": n, "text": texts[n]} for n in sorted({c["n"] for c in record["citations"]})
+        ],
+    }
+
+
+def blind_export(
+    records: list[dict], anchors: list[dict], questions: dict[str, Question]
+) -> tuple[dict, dict]:
+    """(archivo del corrector, clave). Los ítems iguales se corrigen una vez: la clave guarda
+    todos los trabajos que los produjeron. Las anclas llevan la nota final revisada."""
+    groups: dict[str, tuple[dict, list[str]]] = {}
+    for r in records:
+        item = blind_item(r, questions[r["id"]])
+        sig = json.dumps(item, sort_keys=True, ensure_ascii=False)
+        groups.setdefault(sig, (item, []))[1].append(r["key"])
+    entries = list(groups.values())
+    random.Random(BLIND_SEED).shuffle(entries)
+    items, key = [], {}
+    for i, (item, keys) in enumerate(entries, 1):
+        items.append({"blind_id": f"b{i:03d}", **item})
+        key[f"b{i:03d}"] = keys
+    anchor_items = [
+        blind_item(a, questions[a["id"]])
+        | {"grade": a["grade"], "reason": a["grade_claude"]["reason"]}
+        for a in anchors
+    ]
+    return {"rubric": RUBRIC, "anchors": anchor_items, "items": items}, {"items": key}
+
+
+def validate_grades(blind: dict, grades: list) -> list[str]:
+    """Problemas del archivo de notas; vacío si se puede deshacer el barajado."""
+    items = {i["blind_id"]: i for i in blind["items"]}
+    problems, seen = [], set()
+    for g in grades:
+        bid = g.get("blind_id") if isinstance(g, dict) else None
+        if bid not in items:
+            problems.append(f"{bid}: no está en el archivo ciego")
+            continue
+        if bid in seen:
+            problems.append(f"{bid}: nota repetida")
+            continue
+        seen.add(bid)
+        behavior = items[bid]["expected_behavior"]
+        vocab = GRADES_ANSWER if behavior == MUST_ANSWER else GRADES_REFUSE
+        if g.get("grade") not in vocab:
+            problems.append(f"{bid}: nota {g.get('grade')!r} fuera de {sorted(vocab)} ({behavior})")
+        cites = g.get("citations")
+        if not isinstance(cites, dict):
+            problems.append(f"{bid}: citations no es un objeto")
+            continue
+        cited = {str(c["n"]) for c in items[bid]["cited"]}
+        problems += [f"{bid}: cita [{n}] sin fidelidad" for n in sorted(cited - cites.keys())]
+        problems += [f"{bid}: cita [{n}] no está citada" for n in sorted(cites.keys() - cited)]
+        problems += [
+            f"{bid}: fidelidad de [{n}] {v!r}, no «sí»/«no»"
+            for n, v in cites.items()
+            if n in cited and v not in FIDELITY
+        ]
+    problems += [f"{bid}: falta la nota" for bid in sorted(items.keys() - seen)]
+    return problems
+
+
+def apply_grades(records: list[dict], key: dict, grades: list[dict]) -> list[dict]:
+    """Cada trabajo recibe la nota de su ítem ciego, en el campo grade_claude."""
+    by_key = {k: g for g in grades for k in key["items"][g["blind_id"]]}
+    return [r | {"grade_claude": by_key[r["key"]]} for r in records]
+
+
+def _read_json(path: Path):
+    if not path.exists():
+        raise SystemExit(f"No existe {path}")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def load_anchor(spec: str) -> dict:
+    """`TAG:QID|ROL` → la fila revisada por el autor en results/answers_{TAG}.json."""
+    tag, _, ref = spec.partition(":")
+    rows = _read_json(RESULTS_DIR / f"answers_{tag}.json")["rows"]
+    found = [r for r in rows if r["key"].rsplit("|", 1)[0] == ref]  # pregunta y rol exactos
+    if len(found) != 1:
+        raise SystemExit(f"Ancla {spec}: {len(found)} filas con esa pregunta y rol, no 1")
+    if not found[0].get("reviewed_by_author"):
+        raise SystemExit(f"Ancla {spec}: el autor no la ha revisado")
+    return found[0]
+
+
+def blind(tag: str, anchor_specs: list[str]) -> None:
+    if (DATA_DIR / f"grades_{tag}.json").exists():  # sus blind_id dejarían de cuadrar
+        raise SystemExit(f"Ya hay notas en grades_{tag}.json; no se vuelve a barajar")
+    records = read_jsonl(DATA_DIR / f"answers_{tag}.jsonl")
+    if not records:
+        raise SystemExit(f"No hay respuestas en answers_{tag}.jsonl")
+    questions = {x.id: x for s in ("dev", "test") for x in load_questions(questions_file(s))}
+    anchors = [load_anchor(spec) for spec in anchor_specs]
+    blind_file, key = blind_export(records, anchors, questions)
+    for name, obj in [(f"blind_{tag}", blind_file), (f"blind_key_{tag}", key)]:
+        (DATA_DIR / f"{name}.json").write_text(
+            json.dumps(obj, indent=1, ensure_ascii=False) + "\n", encoding="utf-8"
+        )
+    print(
+        f"{len(records)} respuestas → {len(blind_file['items'])} ítems en blind_{tag}.json "
+        f"(las iguales, agrupadas); anclas: {anchor_specs or 'ninguna'}"
+    )
+
+
+def unblind(tag: str) -> None:
+    """Valida grades_{tag}.json y escribe results/answers_{tag}.json; con problemas, nada."""
+    blind_file = _read_json(DATA_DIR / f"blind_{tag}.json")
+    key = _read_json(DATA_DIR / f"blind_key_{tag}.json")
+    grades = _read_json(DATA_DIR / f"grades_{tag}.json")
+    if problems := validate_grades(blind_file, grades):
+        print("\n".join(problems), file=sys.stderr)
+        raise SystemExit(f"{len(problems)} problemas en grades_{tag}.json; no se escribe nada")
+    records = read_jsonl(DATA_DIR / f"answers_{tag}.jsonl")
+    if {k for ks in key["items"].values() for k in ks} != {r["key"] for r in records}:
+        raise SystemExit(f"blind_key_{tag}.json no corresponde a answers_{tag}.jsonl")
+    out = RESULTS_DIR / f"answers_{tag}.json"
+    if out.exists() and any("reviewed_by_author" in r for r in _read_json(out)["rows"]):
+        raise SystemExit(f"{out.name} ya tiene la revisión del autor; no se sobrescribe")
+    rows = apply_grades(records, key, grades)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(
+        json.dumps({"tag": tag, "rows": rows}, indent=1, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    print(f"{len(rows)} respuestas con la nota de Claude en {out}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="eval_answers")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -310,6 +496,13 @@ def main() -> None:
     p_run.add_argument("--tag", help="nombre de los archivos de una prueba con --only")
     p_run.add_argument("--max-usd", type=float, default=0.05, help="tope de los embeddings")
     sub.add_parser("freeze", help="congela los parámetros de generación del test")
+    p_blind = sub.add_parser("blind", help="exporta las respuestas para corregir a ciegas")
+    p_blind.add_argument("--tag", required=True)
+    p_blind.add_argument(
+        "--anchors", nargs="*", default=[], help='anclas revisadas, "TAG:QID|ROL" (con comillas)'
+    )
+    p_unblind = sub.add_parser("unblind", help="valida las notas y deshace el barajado")
+    p_unblind.add_argument("--tag", required=True)
     args = parser.parse_args()
 
     from dotenv import load_dotenv
@@ -319,6 +512,10 @@ def main() -> None:
     try:
         if args.command == "freeze":
             freeze()
+        elif args.command == "blind":
+            blind(args.tag, args.anchors)
+        elif args.command == "unblind":
+            unblind(args.tag)
         else:
             only = args.only.split(",") if args.only else None
             run(args.split, args.round, only, args.tag, args.max_usd)

@@ -209,3 +209,152 @@ def test_resume_params_ignore_the_commit_but_not_the_prompt(tmp_path):
     ea.check_resume_params(path, PARAMS | {"git_commit": "def", "git_dirty": True})
     with pytest.raises(ValueError, match="answer_prompt_sha256"):
         ea.check_resume_params(path, PARAMS | {"answer_prompt_sha256": "p2"})
+
+
+# --- corrección a ciegas ---------------------------------------------------------------
+
+
+def block(n, body):
+    return {"n": n, "path": PATH, "anchor": f"s{n}", "text": f"[{n}] T › H\n{body}"}
+
+
+def rec(qid, config, text, cites=(1,), must=True, role="people_manager", blocks=None):
+    blocks = blocks or [block(1, "the needle sentence"), block(2, "other text")]
+    return {
+        "key": f"{qid}|{role}|{config}", "id": qid, "role": role, "config": config,
+        "must_answer": must, "text": text, "blocks": blocks,
+        "citations": [{"n": n, "url": "u", "path": PATH, "anchor": "a"} for n in cites],
+    }  # fmt: skip
+
+
+QS = {x.id: x for x in [q("d0", "direct"), q("d1", "direct"), q("u0", "unanswerable", parts=[])]}
+
+
+def test_blind_file_has_no_config_or_role():
+    import yaml
+
+    from backend.agents.handbook_rag.access import ACCESS_FILE
+
+    roles = yaml.safe_load(ACCESS_FILE.read_text(encoding="utf-8"))["roles"]
+    records = [rec("d0", "C0", "Answer A [1]."), rec("d0", "C3", "Answer B [1].")]
+    records.append(rec("u0", "C3", ans.REFUSAL, cites=(), must=False, role="employee"))
+    anchor = rec("d1", "C3", "Anchor answer [1].") | {"grade": "parcial"}
+    anchor["grade_claude"] = {"grade": "parcial", "citations": {"1": "sí"}, "reason": "falta X"}
+    blind, _ = ea.blind_export(records, [anchor], QS)
+    dumped = json.dumps(blind, ensure_ascii=False)
+    for word in ["C0", "C3", "config", "role", *roles]:
+        assert word not in dumped, word
+    assert blind["anchors"][0]["grade"] == "parcial"
+    assert {i["expected_behavior"] for i in blind["items"]} == {"debe responder", "debe negarse"}
+    assert blind["items"][0].keys() == {
+        "blind_id", "question", "expected", "expected_behavior", "answer", "cited",
+    }  # fmt: skip
+
+
+def grade(item, g="correcta", **cites):
+    return {"blind_id": item["blind_id"], "grade": g, "citations": cites, "reason": "r"}
+
+
+def test_identical_answers_are_graded_once_and_unblind_restores_all():
+    records = [rec("d0", c, "Same answer [1].") for c in ("C0", "C3")]
+    records.append(rec("d0", "C5", "Different answer [1]."))
+    blind, key = ea.blind_export(records, [], QS)
+    assert len(blind["items"]) == 2
+    grades = [grade(i, "correcta", **{"1": "sí"}) for i in blind["items"]]
+    rows = ea.apply_grades(records, key, grades)
+    assert [r["grade_claude"]["grade"] for r in rows] == ["correcta"] * 3
+    same = [r["grade_claude"]["blind_id"] for r in rows[:2]]
+    assert same[0] == same[1] != rows[2]["grade_claude"]["blind_id"]
+
+
+def test_shuffle_is_reproducible():
+    records = [rec(f"d{i % 2}", "C3", f"Answer {i} [1].", role=f"r{i}") for i in range(8)]
+    first, _ = ea.blind_export(records, [], QS)
+    second, _ = ea.blind_export(records, [], QS)
+    order = [i["answer"] for i in first["items"]]
+    assert order == [i["answer"] for i in second["items"]]
+    assert order != [r["text"] for r in records]
+
+
+def test_cited_text_is_the_block_that_entered_context():
+    window = "window start. the needle sentence. ## Next section\nmore window text"
+    r = rec("d0", "C0", "Answer [2].", cites=(2,), blocks=[block(1, "x"), block(2, window)])
+    blind, _ = ea.blind_export([r], [], QS)
+    assert blind["items"][0]["cited"] == [{"n": 2, "text": f"[2] T › H\n{window}"}]
+    assert blind["items"][0]["expected"] == [["the needle sentence"]]
+
+
+def write_blind_run(tmp_path, monkeypatch, records, grades_for):
+    monkeypatch.setattr(ea, "DATA_DIR", tmp_path / "data")
+    monkeypatch.setattr(ea, "RESULTS_DIR", tmp_path / "results")
+    (tmp_path / "data").mkdir()
+    with (tmp_path / "data" / "answers_t.jsonl").open("w", encoding="utf-8") as f:
+        for r in records:
+            f.write(json.dumps(r) + "\n")
+    blind, key = ea.blind_export(records, [], QS)
+    for name, obj in [("blind_t", blind), ("blind_key_t", key)]:
+        (tmp_path / "data" / f"{name}.json").write_text(json.dumps(obj), encoding="utf-8")
+    grades = grades_for(blind["items"])
+    (tmp_path / "data" / "grades_t.json").write_text(json.dumps(grades), encoding="utf-8")
+    return blind, grades
+
+
+def test_validate_grades_reports_missing_and_out_of_vocabulary(tmp_path, monkeypatch):
+    records = [rec("d0", "C3", "Answer [1]."), rec("d1", "C3", "Other [1].")]
+    records.append(rec("u0", "C3", ans.REFUSAL, cites=(), must=False, role="employee"))
+
+    def bad(items):
+        by_q = {i["question"]: i for i in items}
+        return [  # falta d1; «parcial» en un «debe negarse»; cita 3 que no estaba
+            grade(by_q["Question d0?"], "correcta", **{"1": "sí", "3": "no"}),
+            grade(by_q["Question u0?"], "parcial"),
+        ]
+
+    blind, grades = write_blind_run(tmp_path, monkeypatch, records, bad)
+    problems = ea.validate_grades(blind, grades)
+    assert len(problems) == 3, problems
+    with pytest.raises(SystemExit) as exc:
+        ea.unblind("t")
+    assert exc.value.code not in (0, None)
+    assert not (tmp_path / "results" / "answers_t.json").exists()
+
+
+def test_unblind_writes_and_refuses_to_overwrite_author_review(tmp_path, monkeypatch):
+    records = [rec("d0", "C3", "Answer [1]."), rec("d0", "C0", "Answer [1].")]
+    write_blind_run(tmp_path, monkeypatch, records, lambda items: [grade(items[0], **{"1": "sí"})])
+    ea.unblind("t")
+    out = tmp_path / "results" / "answers_t.json"
+    rows = json.loads(out.read_text(encoding="utf-8"))["rows"]
+    assert [r["grade_claude"]["grade"] for r in rows] == ["correcta", "correcta"]
+    rows[0]["reviewed_by_author"] = True
+    out.write_text(json.dumps({"tag": "t", "rows": rows}), encoding="utf-8")
+    with pytest.raises(SystemExit):
+        ea.unblind("t")
+    assert json.loads(out.read_text(encoding="utf-8"))["rows"][0]["reviewed_by_author"]
+
+
+def test_rubric_carries_the_literal_criterion():
+    criterion = (
+        "es negativa correcta la respuesta que dice que el manual no recoge eso en concreto, "
+        "aunque remita a una política general cercana (tiempo libre flexible, plataforma de "
+        "bienestar, seguro de mascotas); es incorrecta si afirma que eso en concreto existe o "
+        "da una cifra o un procedimiento para ello"
+    )
+    assert criterion in ea.RUBRIC
+    assert (
+        "«no hay un día específico para mudanzas, pero puedes usar el tiempo libre flexible»"
+        in ea.RUBRIC
+    )
+    assert "«tienes 1 día de mudanza»" in ea.RUBRIC
+
+
+def test_anchor_needs_question_and_role_and_author_review(tmp_path, monkeypatch):
+    monkeypatch.setattr(ea, "RESULTS_DIR", tmp_path)
+    reviewed = rec("d0", "C3", "A [1].") | {"grade": "correcta", "reviewed_by_author": True}
+    unreviewed = rec("d1", "C3", "B [1].") | {"grade": "parcial"}
+    rows = {"tag": "a", "rows": [reviewed, unreviewed]}
+    (tmp_path / "answers_a.json").write_text(json.dumps(rows), encoding="utf-8")
+    assert ea.load_anchor("a:d0|people_manager")["key"] == "d0|people_manager|C3"
+    for spec in ["a:d0", "a:d0|employee", "a:d1|people_manager"]:
+        with pytest.raises(SystemExit):
+            ea.load_anchor(spec)
