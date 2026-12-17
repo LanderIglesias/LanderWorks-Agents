@@ -119,7 +119,7 @@ def test_limit_out_of_range_raises(conn, wrong):
   - `Generate = Callable[[str, str], Generation]` (sistema, usuario).
   - `class LeakError(RuntimeError)`
   - `@dataclass(frozen=True) class Answer: text: str; citations: list[Citation]; context: list[Block]; refused: bool; flags: list[str]; raw: str; generation: Generation; retrieval: Retrieval`
-    - `flags` ⊆ `{"no_valid_citation", "no_citations", "all_citations_invalid", "empty", "truncated"}`; `refused` ⇔ `"no_valid_citation" in flags`.
+    - `flags` ⊆ `{"no_valid_citation", "no_citations", "all_citations_invalid", "empty", "truncated"}`; con 0 resultados, `Generation.finish_reason == "no_context"` (no `empty`: `empty` es solo texto vacío del modelo); `refused` ⇔ `"no_valid_citation" in flags`.
   - `user_message(question: str, blocks: list[Block]) -> str` (contexto renderizado y la pregunta).
   - `respond(question: str, role: str, retrieval: Retrieval, *, generate: Generate, count=count_tokens) -> Answer` — todo lo que va después de buscar; `eval_answers` lo llama con búsquedas ya hechas.
   - `answer(conns, question: str, role: str, config: str, *, embed, generate: Generate, complete=None, score=None) -> Answer` = `retrieve(..., limit=CONTEXT_LIMIT)` + `respond`. Es la entrada de la API de la 3b.
@@ -172,6 +172,7 @@ def test_limit_out_of_range_raises(conn, wrong):
   4. Al acabar, `unload_ollama()` e imprimir cuántas hechas, cuántas reanudadas y cuántas `empty`/`truncated`.
   `freeze`: escribe `freeze_record(questions_file("test"), answer_params(conns, TEST_CONFIGS), pooling=None)` en `ANSWER_FREEZE_FILE`. Si ya existe: si `check_frozen` pasa con los parámetros actuales, imprime la huella y sale con 0 (consulta idempotente, no reescribe); si no coincide, error. Test: `test_freeze_is_idempotent_when_params_match` y `test_freeze_refuses_when_existing_differs`.
 - [ ] **Step 4:** `python -m pytest tests/handbook_rag/test_eval_answers.py tests/handbook_rag/test_evaluate.py -q` → pasan.
+- [ ] **Step 4b: Prueba en seco con datos reales** (pedida por el autor): `run --split dev --round 1` limitado a 3-5 preguntas con un tag desechable (p. ej. `--limit-questions 5 --tag dry`), cortado a mitad y relanzado: el segundo run se salta las claves hechas y no repite búsquedas. Comprobar que dev-026 sale con `context_hit == 0`. Los archivos `dry` se borran después; no cuentan como ronda.
 - [ ] **Step 5: Commit** `feat(handbook-rag): eval_answers run/freeze, generación en dos turnos y reanudable`
 
 ### Task 5: corrección a ciegas: `blind` y `unblind`
@@ -234,7 +235,7 @@ def test_limit_out_of_range_raises(conn, wrong):
 - Produces:
   - `question_values(row: dict) -> dict`: `answer_ok` (1 si `grade == "correcta"`, solo en debe responder), `refusal_ok` (1 si `negativa_correcta`, solo en debe negarse), `improper_refusal` (debe responder, `refused`, `context_hit == 1`), `no_evidence` (`"refused"`/`"answered"` si debe responder y `context_hit == 0`), `faithful` (1/0 si hay ≥ 1 cita válida: todas fieles), `chunks` (bloques en contexto).
   - `dev_acceptance(rows: list[dict]) -> dict`: `{"correct": (k, 25, k >= 18), "refusals": (k, 10, k >= 7), "improper": (k, 25, k <= 5), "accepted": bool}`. Exige que todas las filas tengan `grade` final (tras `apply-review`); si no, `ValueError`.
-  - `summarize_answers(rows, configs, pairs) -> dict`: por config, media e intervalo de `answer_ok` (n = 60 en test) y `refusal_ok` (n = 20), distribución correcta/parcial/incorrecta con intervalo de cada proporción, `faithful` con intervalo, recuentos de `improper_refusal`, de `no_evidence` (negó/contestó), `empty`, `truncated`, `no_citations`, `all_citations_invalid`, media de fragmentos, p50/p95 de latencia, media de tokens de entrada y salida; y los pares con `paired_diff` alineados por clave `(id, rol)`.
+  - `summarize_answers(rows, configs, pairs) -> dict`: por config, media e intervalo de `answer_ok` (n = 60 en test) y `refusal_ok` (n = 20), distribución correcta/parcial/incorrecta con intervalo de cada proporción, `faithful` con intervalo, recuentos de `improper_refusal`, de `no_evidence` (negó/contestó; el caso sin resultados de búsqueda cuenta como negó y además se cuenta aparte como `no_context`), `empty`, `truncated`, `no_context`, `no_citations`, `all_citations_invalid`, media de fragmentos, p50/p95 de latencia, media de tokens de entrada y salida; y los pares con `paired_diff` alineados por clave `(id, rol)`.
   - `answers_table(report: dict) -> str` (Markdown). Encima de la tabla de test, las notas del diseño: 6 comparaciones sin corrección (FWER hasta ~26 %), potencia con n = 60 y n = 20, umbral de negativas indebidas fijado en desarrollo, fragmentos por configuración (C3 − C0 no atribuible solo a la forma de cortar) y una quinta: «respuestas generadas con reasoning_effort=low; si hay truncated, se publica el recuento por configuración». Desarrollo y test van en secciones separadas con el aviso de que no son comparables, como en la fase 2.
   - CLI: `accept --tag dev_rN` (imprime el criterio y si se cumple; no cambia nada), `table --tag T`.
 
@@ -273,6 +274,6 @@ No hay código nuevo salvo, si hace falta, el único ajuste de `ANSWER_PROMPT`. 
 **Files:**
 - Modify: `backend/agents/handbook_rag/README_handbook_rag.md`
 
-- [ ] **Step 1:** Sección de la fase 3a: cómo se responde (contexto, citas, negativa literal), contador de tokens (`o200k_base`), parámetros de generación y lo que Ollama no garantiza (de la Task 3, Step 5), los comandos de `eval_answers`, la tabla de desarrollo y la de test por separado (no comparables), con las notas pre-registradas encima de la de test y los recuentos de vacías, truncadas y sin evidencia en el contexto. Lo que queda para la 3b.
+- [ ] **Step 1:** Sección de la fase 3a: cómo se responde (contexto, citas, negativa literal), contador de tokens (`o200k_base`), parámetros de generación y lo que Ollama no garantiza (de la Task 3, Step 5: «dos llamadas iguales dieron el mismo texto en una repetición; Ollama no garantiza determinismo con semilla fija»), los comandos de `eval_answers`, la tabla de desarrollo y la de test por separado (no comparables), con las notas pre-registradas encima de la de test y los recuentos de vacías, truncadas y sin evidencia en el contexto. Lo que queda para la 3b.
 - [ ] **Step 2:** Actualizar la cabecera del README con el estado tras la 3a.
 - [ ] **Step 3: Commit** `docs(handbook-rag): resultados de la fase 3a`.
