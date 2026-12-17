@@ -87,9 +87,15 @@ def test_ranks_are_reported(conn):
 def test_limit_and_url(conn):
     load(conn, ["zylophone"] * 60)
     assert len(search(conn, "zylophone", "employee", embed=same_vector)) == 8
-    hits = search(conn, "zylophone", "employee", embed=same_vector, limit=55)
-    assert len(hits) == 55
+    hits = search(conn, "zylophone", "employee", embed=same_vector, limit=50)
+    assert len(hits) == 50
     assert hits[0].url == "https://handbook.gitlab.com/handbook/support/a/"
+
+
+@pytest.mark.parametrize("wrong", [0, 51, -1, 8.0, "8", True, None])
+def test_limit_out_of_range_raises(conn, wrong):
+    with pytest.raises(ValueError):
+        search(conn, "x", "employee", embed=same_vector, limit=wrong)
 
 
 @pytest.mark.parametrize("wrong", [{"mode": "x"}, {"lexical": "x"}])
