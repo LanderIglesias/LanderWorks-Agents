@@ -24,3 +24,9 @@ def group_for_path(path: str) -> str | None:
     """Grupo de una ruta relativa a content/, o None si su carpeta no está asignada."""
     parts = path.split("/")
     return FOLDERS.get("/".join(parts[:2])) or FOLDERS.get(parts[0])
+
+
+def leaks(hits, role: str) -> list[str]:
+    """Rutas devueltas que el rol no puede ver. Una carpeta sin grupo también cuenta."""
+    groups = groups_for_role(role)
+    return [h.path for h in hits if group_for_path(h.path) not in groups]
