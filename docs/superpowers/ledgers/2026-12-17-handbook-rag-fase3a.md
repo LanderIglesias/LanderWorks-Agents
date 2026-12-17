@@ -8,3 +8,19 @@ Pre-flight:
 - T4 (filas de answers_{tag}.jsonl) -> T5 blind/unblind, T6 review, T7 métricas: los campos (must_answer, refused, flags, bloques, context_hit) se fijan en T4; T5-T7 los leen. Sin conflicto.
 Task 1: Ruling: `test_limit_and_url` pasa de limit=55 a 50 — 55 queda fuera del rango que fija el diseño — coste si mal: ninguno.
 Task 1: callers de search(): retrieve (limit ≤ 30, RERANK_DEPTH) y measure (por defecto, 8); ninguno pasa de 50.
+Task 1: Ruling: isinstance + exclusión de bool en vez de `type(limit) is int` — ruff E721 lo rechaza; mismo comportamiento — coste si mal: ninguno.
+Task 1: complete (commits 2f8b8ae..21ec915, tests: .venv/Scripts/python.exe -m pytest tests/handbook_rag/test_search.py tests/handbook_rag/test_retrieve.py tests/handbook_rag/test_measure.py -q → 96 passed)
+Task 2: Ruling: una cita inválida se quita junto con el espacio que la precede ("B [3]." → "B.") en vez de colapsar todos los espacios dobles — colapsarlos rompía la sangría de listas markdown anidadas; test_dropping_a_citation_keeps_markdown_indentation — coste si mal: ninguno visible.
+Task 2: Ruling: `leaks(hits, role)` sin anotación de tipo en access.py — anotarlo con Hit crearía import circular access→search→access — coste si mal: ninguno.
+Task 2: Ruling: el truncado del primero corta por palabras con búsqueda binaria sobre `count` (vale para tiktoken y para el contador de los tests) y conserva el formato original hasta el corte — coste si mal: puede quedar algún token por debajo del tope.
+Task 2: complete (commits 21ec915..553d619, tests: .venv/Scripts/python.exe -m pytest tests/handbook_rag/test_answer.py tests/handbook_rag/test_evaluate.py tests/handbook_rag/test_leaks.py tests/handbook_rag/test_access.py -o addopts="" → 214 passed)
+Task 3: Ruling: reasoning_effort va en extra_body y no como argumento con nombre — así no depende de la versión del cliente openai; Ollama lo recibe igual (ver prueba de humo) — coste si mal: ninguno.
+Task 3: Ruling: sin resultados de búsqueda, Generation("", "no_context", 0, 0, 0.0) y no se marca "empty" — "empty" queda para cuando el modelo devolvió texto vacío — coste si mal: ninguno.
+Task 3: prueba de humo (2026-12-17, Ollama 0.40.22, gpt-oss:20b, C3, handbook_eval; embeddings 0,0000002 $):
+- dev-001 (directa): "No. Skip level meetings are never recorded. [1]", 1 cita válida, in 1553 / out 55 tokens, 14,5 s (incluye la carga del modelo), 8 bloques.
+- dev-011 (comparativa): respuesta en dos partes con [5][7] y [5][1], 3 citas válidas, in 2640 / out 361, 3,0 s, 7 bloques (el tope de 2.500 dejó fuera uno).
+- dev-026 (sin respuesta): el modelo devolvió la negativa literal; flags no_valid_citation + no_citations; 0,6 s.
+- seed + temperatura 0: dos llamadas iguales dan el mismo texto (1 repetición, no es garantía).
+- reasoning_effort: Ollama lo valida (un valor inválido da 400 con la lista minimal/low/medium/high/xhigh/ultra/max/none) y lo aplica: en "17*23" low dio 20 tokens de salida y high 81. seed lo acepta sin error.
+- truncated: ninguna en 3 (máximo 361 de 2048 tokens de salida). Nada indica que low trunque de forma sistemática.
+Task 3: complete (commits 553d619..d74b239c, tests: .venv/Scripts/python.exe -m pytest tests/handbook_rag/test_answer.py -o addopts="" → ============================= 21 passed in 0.37s ==============================)
