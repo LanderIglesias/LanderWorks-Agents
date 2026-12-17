@@ -72,7 +72,10 @@ API, caché de respuestas, interfaz, pruebas de fuga de la caché y del extremo 
 - **Sin evidencia en el contexto** (`is_hit` de contexto = 0, en preguntas con respuesta): se publica, sin par, cuántas veces el modelo **se negó** (correcto, dado lo que vio; es fallo de la búsqueda) y cuántas **contestó** (alucinación). No cuenta contra el umbral.
 - **Fidelidad de cita por pregunta:** 1 si todas las citas válidas de la respuesta son fieles y 0 si alguna no lo es. Solo en respuestas con al menos una cita válida. Se publica con intervalo, sin par.
 - **Vacías y truncadas:** se publica cuántas hay por configuración.
-- **Anclaje del corrector:** cada lote lleva el criterio literal y dos ejemplos ancla de desarrollo ya corregido y revisado (uno «correcta» y uno «parcial»), sin configuración. En la primera ronda de desarrollo aún no hay corregido, así que esa ronda solo lleva el criterio. Los anclajes valen para la segunda ronda de desarrollo y para todo el test.
+- **Anclaje del corrector:** cada lote lleva el criterio literal y dos ejemplos ancla de desarrollo ya corregido y revisado (uno «correcta» y uno «parcial»), sin configuración. En la primera ronda de desarrollo aún no hay corregido, así que esa ronda solo lleva el criterio. Los de la segunda ronda salen de la primera, y los del test salen de desarrollo (de las dos rondas). El ledger de la fase 3a anota, al usarlos, de qué preguntas salen.
+- **El README dirá, junto a la tabla de test:**
+  - El umbral de ≤ 5/25 de negativas indebidas se fijó en desarrollo para decidir si se ajusta el prompt. En test la proporción de preguntas sin evidencia en el contexto es distinta, y se publica el recuento.
+  - El número de fragmentos en el contexto difiere entre configuraciones por la longitud de los fragmentos (C0, de 3 a 4 ventanas; las de secciones, de 5 a 8). La tabla publica la media por configuración. Por eso la diferencia C3 − C0 en calidad de respuesta no es atribuible solo a la forma de cortar: también entran más fragmentos. El tope de 2.500 tokens se mantiene igual para todas. Como `is_hit` de contexto depende de la configuración, una evidencia que quedó fuera por el tope cuenta como «sin evidencia en el contexto» (fallo de presupuesto de contexto), no como negativa indebida.
 
 ## Decisiones de Claude tras la comprobación del constructor (revisables por el autor)
 
