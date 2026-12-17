@@ -360,9 +360,100 @@ def test_anchor_needs_question_and_role_and_author_review(tmp_path, monkeypatch)
     monkeypatch.setattr(ea, "RESULTS_DIR", tmp_path)
     reviewed = rec("d0", "C3", "A [1].") | {"grade": "correcta", "reviewed_by_author": True}
     unreviewed = rec("d1", "C3", "B [1].") | {"grade": "parcial"}
-    rows = {"tag": "a", "rows": [reviewed, unreviewed]}
+    changed = rec("u0", "C3", "C [1].") | {"reviewed_by_author": True, "changed_by_author": True}
+    rows = {"tag": "a", "rows": [reviewed, unreviewed, changed]}
     (tmp_path / "answers_a.json").write_text(json.dumps(rows), encoding="utf-8")
     assert ea.load_anchor("a:d0|people_manager")["key"] == "d0|people_manager|C3"
-    for spec in ["a:d0", "a:d0|employee", "a:d1|people_manager"]:
+    for spec in ["a:d0", "a:d0|employee", "a:d1|people_manager", "a:u0|people_manager"]:
         with pytest.raises(SystemExit):
             ea.load_anchor(spec)
+
+
+# --- revisión del autor ----------------------------------------------------------------
+
+
+def graded(k, g, bid, must=True, refused=False, hit=1):
+    gc = {"blind_id": bid, "grade": g, "citations": {}, "reason": "r"}
+    return {
+        "key": k,
+        "must_answer": must,
+        "refused": refused,
+        "context_hit": hit,
+        "grade_claude": gc,
+    }
+
+
+def corrects(n):
+    return [graded(f"k{i:02d}|r|C3", "correcta", f"b{100 + i}") for i in range(n)]
+
+
+def test_review_takes_all_partial_incorrect_and_improper_refusals():
+    rows = corrects(25) + [
+        graded("p|r|C0", "parcial", "b001"),
+        graded("p|r|C3", "parcial", "b001"),  # mismo ítem ciego: se revisa una vez
+        graded("i|r|C3", "incorrecta", "b002"),
+        graded("n|r|C3", "incorrecta", "b003", must=False),
+        graded("x|r|C3", "correcta", "b004", refused=True, hit=1),  # negativa indebida
+    ]
+    sel = ea.review_selection(rows)
+    assert {"p|r|C0", "i|r|C3", "n|r|C3", "x|r|C3"} <= set(sel)
+    assert "p|r|C3" not in sel
+    assert len(sel) == 4 + ea.REVIEW_CORRECT_SAMPLE
+
+
+def test_review_samples_20_correct_with_fixed_seed():
+    rows = corrects(50)
+    first = ea.review_selection(rows)
+    assert len(first) == 20
+    assert first == ea.review_selection(list(reversed(rows)))
+    assert first != sorted(r["key"] for r in rows)[:20]
+    assert len(ea.review_selection(corrects(7))) == 7
+
+
+def test_improper_refusal_needs_context_hit():
+    refusal = graded("x|r|C3", "correcta", "b004", refused=True, hit=0)
+    assert len(ea.review_selection(corrects(25) + [refusal])) == 20
+    refusal["context_hit"] = 1
+    assert "x|r|C3" in ea.review_selection(corrects(25) + [refusal])
+
+
+def reviewed_run():
+    records = [rec("d0", "C0", "Partial [1]."), rec("d0", "C3", "Partial [1].")]
+    records.append(rec("d1", "C3", "Fine [1]."))
+    blind, key = ea.blind_export(records, [], QS)
+    by_q = {i["question"]: i["blind_id"] for i in blind["items"]}
+    grades = [
+        {"blind_id": by_q["Question d0?"], "grade": "parcial", "citations": {"1": "sí"}, "reason": "falta"},
+        {"blind_id": by_q["Question d1?"], "grade": "correcta", "citations": {"1": "sí"}, "reason": "ok"},
+    ]  # fmt: skip
+    rows = [r | {"refused": False, "context_hit": 1} for r in ea.apply_grades(records, key, grades)]
+    return blind, rows
+
+
+def test_apply_review_overrides_and_counts_changes():
+    blind, rows = reviewed_run()
+    md = ea.review_markdown(rows, blind)
+    for word in ["C0", "C3", "config", "people_manager"]:
+        assert word not in md, word
+    assert md.count("nota: parcial") == 1  # las dos agrupadas, una vez
+    edited = md.replace("nota: parcial", "nota: correcta")
+    out = {r["key"]: r for r in ea.apply_review(rows, blind, ea.parse_review(edited))}
+    for k in ["d0|people_manager|C0", "d0|people_manager|C3"]:
+        assert out[k]["grade"] == "correcta"
+        assert out[k]["reviewed_by_author"] is True
+        assert out[k]["changed_by_author"] is True
+        assert out[k]["grade_claude"]["grade"] == "parcial"
+    d1 = out["d1|people_manager|C3"]
+    assert d1["reviewed_by_author"] is True and d1["changed_by_author"] is False  # muestra
+    assert d1["grade"] == "correcta" and d1["fidelity"] == {"1": "sí"}
+
+
+def test_apply_review_rejects_bad_grade():
+    blind, rows = reviewed_run()
+    md = ea.review_markdown(rows, blind)
+    for bad in [
+        md.replace("nota: parcial", "nota: buena"),
+        md.replace("cita [1]: sí", "cita [1]: quizá", 1),
+    ]:
+        with pytest.raises(ValueError):
+            ea.apply_review(rows, blind, ea.parse_review(bad))

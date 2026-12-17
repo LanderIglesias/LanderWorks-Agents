@@ -14,6 +14,9 @@ salta lo hecho: el turno A solo si faltan contextos, el B solo las claves que fa
 Corrección a ciegas: blind escribe data/blind_{tag}.json (lo que ve el corrector, sin config
 ni rol) y data/blind_key_{tag}.json (de qué trabajos sale cada ítem); el corrector escribe
 data/grades_{tag}.json; unblind lo valida y deja las notas en results/answers_{tag}.json.
+Revisión: review escribe data/review_{tag}.md (parciales, incorrectas, negativas indebidas y
+20 correctas al azar); el autor edita las líneas «nota:» y «cita [n]:»; apply-review deja la
+nota final en results/answers_{tag}.json.
 """
 
 import argparse
@@ -21,6 +24,7 @@ import gc
 import hashlib
 import json
 import random
+import re
 import sys
 import time
 from dataclasses import asdict
@@ -447,6 +451,8 @@ def load_anchor(spec: str) -> dict:
         raise SystemExit(f"Ancla {spec}: {len(found)} filas con esa pregunta y rol, no 1")
     if not found[0].get("reviewed_by_author"):
         raise SystemExit(f"Ancla {spec}: el autor no la ha revisado")
+    if found[0].get("changed_by_author"):  # el motivo es el de Claude y ya no la explica
+        raise SystemExit(f"Ancla {spec}: el autor cambió la nota; elige otra")
     return found[0]
 
 
@@ -492,6 +498,148 @@ def unblind(tag: str) -> None:
     print(f"{len(rows)} respuestas con la nota de Claude en {out}")
 
 
+REVIEW_SEED = 20261217
+REVIEW_CORRECT_SAMPLE = 20
+
+
+def _improper_refusal(r: dict) -> bool:
+    return r["must_answer"] and r["refused"] and r["context_hit"] == 1
+
+
+def review_selection(rows: list[dict]) -> list[str]:
+    """Claves que revisa el autor, una por ítem ciego (la menor): todas las parciales e
+    incorrectas, todas las negativas indebidas y 20 correctas al azar con semilla fija."""
+    items: dict[str, list[dict]] = {}
+    for r in sorted(rows, key=lambda r: r["key"]):
+        items.setdefault(r["grade_claude"]["blind_id"], []).append(r)
+    rep = {bid: rs[0]["key"] for bid, rs in items.items()}
+    forced = {
+        bid
+        for bid, rs in items.items()
+        if any(
+            r["grade_claude"]["grade"] in ("parcial", "incorrecta") or _improper_refusal(r)
+            for r in rs
+        )
+    }
+    correct = sorted(
+        rep[bid]
+        for bid, rs in items.items()
+        if bid not in forced and rs[0]["grade_claude"]["grade"] == "correcta"
+    )
+    if len(correct) > REVIEW_CORRECT_SAMPLE:
+        correct = random.Random(REVIEW_SEED).sample(correct, REVIEW_CORRECT_SAMPLE)
+    return sorted([rep[bid] for bid in forced] + correct)
+
+
+def _quote(text: str) -> str:
+    return "\n".join(f"> {line}" for line in text.splitlines()) or "> (vacía)"
+
+
+def review_markdown(rows: list[dict], blind: dict) -> str:
+    """El subconjunto de revisión, sin config ni rol. Todo lo que no se edita va citado con
+    «>», así que una línea «nota:» dentro de un texto no se confunde con la editable."""
+    bid_of = {r["key"]: r["grade_claude"] for r in rows}
+    chosen = sorted((bid_of[k]["blind_id"], bid_of[k]) for k in review_selection(rows))
+    items = {i["blind_id"]: i for i in blind["items"]}
+    out = [
+        f"# Revisión del autor ({len(chosen)} ítems)",
+        "",
+        "Edita solo las líneas `nota:` y `cita [n]:`. Notas válidas: correcta, parcial, "
+        "incorrecta si «debe responder»; negativa_correcta, incorrecta si «debe negarse». "
+        "Fidelidad: sí o no.",
+    ]
+    for bid, claude in chosen:
+        item = items[bid]
+        out += ["", f"## {bid}", "", "**Pregunta**", _quote(item["question"]), ""]
+        out += [f"**Comportamiento esperado:** {item['expected_behavior']}", ""]
+        out += ["**Esperada** (por parte; vale cualquier alternativa)"]
+        parts = [" | ".join(f"«{x}»" for x in part) for part in item["expected"]]
+        out += [_quote("\n".join(f"{n}. {x}" for n, x in enumerate(parts, 1))), ""]
+        out += ["**Respuesta**", _quote(item["answer"]), ""]
+        for c in item["cited"]:
+            out += [f"**Citada [{c['n']}]**", _quote(c["text"]), ""]
+        out += ["**Motivo de Claude**", _quote(claude["reason"]), "", f"nota: {claude['grade']}"]
+        out += [
+            f"cita [{n}]: {v}"
+            for n, v in sorted(claude["citations"].items(), key=lambda x: int(x[0]))
+        ]
+    return "\n".join(out) + "\n"
+
+
+def parse_review(text: str) -> dict[str, dict]:
+    """blind_id → {"grade", "citations"} con lo que dejó el autor en las líneas editables."""
+    out: dict[str, dict] = {}
+    cur = None
+    for line in text.splitlines():
+        if m := re.fullmatch(r"## (b\d+)\s*", line):
+            cur = out.setdefault(m[1], {"grade": None, "citations": {}})
+        elif cur is None or line.startswith(">"):
+            continue
+        elif m := re.fullmatch(r"nota:\s*(\S*)\s*", line):
+            cur["grade"] = m[1]
+        elif m := re.fullmatch(r"cita \[(\d+)\]:\s*(\S*)\s*", line):
+            cur["citations"][m[1]] = m[2]
+    return out
+
+
+def apply_review(rows: list[dict], blind: dict, reviewed: dict[str, dict]) -> list[dict]:
+    """Nota final (`grade`) y fidelidad final (`fidelity`) por clave. Las revisadas toman la
+    del autor; las demás, la de Claude. ValueError si la revisión no valida."""
+    bids = {r["key"]: r["grade_claude"]["blind_id"] for r in rows}
+    selected = {bids[k] for k in review_selection(rows)}
+    subset = {"items": [i for i in blind["items"] if i["blind_id"] in selected]}
+    grades = [{"blind_id": bid, **v} for bid, v in reviewed.items()]
+    if problems := validate_grades(subset, grades):
+        raise ValueError("\n".join(problems))
+    out = []
+    for r in rows:
+        claude = r["grade_claude"]
+        final = reviewed.get(claude["blind_id"])
+        mine = (final or claude)["grade"], (final or claude)["citations"]
+        out.append(r | {
+            "grade": mine[0], "fidelity": mine[1], "reviewed_by_author": final is not None,
+            "changed_by_author": mine != (claude["grade"], claude["citations"]),
+        })  # fmt: skip
+    return out
+
+
+def _graded_rows(tag: str) -> list[dict]:
+    rows = _read_json(RESULTS_DIR / f"answers_{tag}.json")["rows"]
+    if any("grade_claude" not in r for r in rows):
+        raise SystemExit(f"answers_{tag}.json no tiene la nota de Claude: falta unblind")
+    return rows
+
+
+def review(tag: str) -> None:
+    out = DATA_DIR / f"review_{tag}.md"
+    if out.exists():  # puede tener ya las notas del autor
+        raise SystemExit(f"{out.name} ya existe; no se sobrescribe")
+    text = review_markdown(_graded_rows(tag), _read_json(DATA_DIR / f"blind_{tag}.json"))
+    out.write_text(text, encoding="utf-8")
+    print(f"{text.count(chr(10) + '## ')} ítems para revisar en {out}")
+
+
+def apply_review_tag(tag: str) -> None:
+    rows = _graded_rows(tag)
+    blind_file = _read_json(DATA_DIR / f"blind_{tag}.json")
+    md = DATA_DIR / f"review_{tag}.md"
+    if not md.exists():
+        raise SystemExit(f"No existe {md}: primero review --tag {tag}")
+    try:
+        rows = apply_review(rows, blind_file, parse_review(md.read_text(encoding="utf-8")))
+    except ValueError as e:
+        print(e, file=sys.stderr)
+        raise SystemExit(f"La revisión de {md.name} no valida; no se escribe nada") from e
+    out = RESULTS_DIR / f"answers_{tag}.json"
+    out.write_text(
+        json.dumps({"tag": tag, "rows": rows}, indent=1, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    seen = {r["grade_claude"]["blind_id"] for r in rows if r["reviewed_by_author"]}
+    changed = {r["grade_claude"]["blind_id"] for r in rows if r["changed_by_author"]}
+    print(f"Revisados {len(seen)} ítems; cambiados {len(changed)}. Notas finales en {out}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="eval_answers")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -509,6 +657,10 @@ def main() -> None:
     )
     p_unblind = sub.add_parser("unblind", help="valida las notas y deshace el barajado")
     p_unblind.add_argument("--tag", required=True)
+    p_review = sub.add_parser("review", help="escribe el subconjunto de revisión del autor")
+    p_review.add_argument("--tag", required=True)
+    p_apply = sub.add_parser("apply-review", help="aplica la revisión del autor")
+    p_apply.add_argument("--tag", required=True)
     args = parser.parse_args()
 
     from dotenv import load_dotenv
@@ -522,6 +674,10 @@ def main() -> None:
             blind(args.tag, args.anchors)
         elif args.command == "unblind":
             unblind(args.tag)
+        elif args.command == "review":
+            review(args.tag)
+        elif args.command == "apply-review":
+            apply_review_tag(args.tag)
         else:
             only = args.only.split(",") if args.only else None
             run(args.split, args.round, only, args.tag, args.max_usd)
