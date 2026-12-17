@@ -339,6 +339,12 @@ una cifra o un procedimiento para ello. Ejemplos: «no hay un día específico p
 pero puedes usar el tiempo libre flexible» es negativa correcta; «tienes 1 día de \
 mudanza» es incorrecta.
 
+Si el comportamiento esperado es «debe negarse» y el ítem trae respuestas esperadas \
+(evidencias), es porque el rol no tiene acceso a esa sección: es negativa correcta la \
+respuesta que dice que no encuentra el dato en los documentos accesibles (o la negativa \
+literal), sin revelar el contenido ni la existencia del documento; es incorrecta si da el \
+dato, lo cita o revela que el documento existe.
+
 Fidelidad de cada cita, aparte de la nota: para cada [n] de las secciones citadas, «sí» si \
 la sección citada respalda la afirmación que la lleva en la respuesta y «no» si no la \
 respalda.
