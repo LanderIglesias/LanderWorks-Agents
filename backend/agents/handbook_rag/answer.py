@@ -189,7 +189,9 @@ def respond(
     if not citations:
         text = REFUSAL
         flags += ["no_valid_citation", "all_citations_invalid" if had_citations else "no_citations"]
-    if blocks and not generation.text.strip():
+    if not blocks:  # negativa sin evidencia en el contexto; se cuenta aparte
+        flags.append("no_context")
+    elif not generation.text.strip():
         flags.append("empty")
     if generation.finish_reason == "length":
         flags.append("truncated")

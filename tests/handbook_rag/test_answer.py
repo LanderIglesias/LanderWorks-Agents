@@ -170,7 +170,8 @@ def test_no_hits_does_not_call_the_model_with_empty_context():
     model = FakeModel("Leave is 16 weeks [1].")
     a = respond("How long?", "employee", retrieval(), generate=model, count=words)
     assert model.calls == []
-    assert (a.text, a.flags, a.context) == (REFUSAL, ["no_valid_citation", "no_citations"], [])
+    flags = ["no_valid_citation", "no_citations", "no_context"]
+    assert (a.text, a.flags, a.context, a.refused) == (REFUSAL, flags, [], True)
     assert (a.generation.input_tokens, a.generation.output_tokens) == (0, 0)
 
 

@@ -119,7 +119,7 @@ def test_limit_out_of_range_raises(conn, wrong):
   - `Generate = Callable[[str, str], Generation]` (sistema, usuario).
   - `class LeakError(RuntimeError)`
   - `@dataclass(frozen=True) class Answer: text: str; citations: list[Citation]; context: list[Block]; refused: bool; flags: list[str]; raw: str; generation: Generation; retrieval: Retrieval`
-    - `flags` ⊆ `{"no_valid_citation", "no_citations", "all_citations_invalid", "empty", "truncated"}`; con 0 resultados, `Generation.finish_reason == "no_context"` (no `empty`: `empty` es solo texto vacío del modelo); `refused` ⇔ `"no_valid_citation" in flags`.
+    - `flags` ⊆ `{"no_valid_citation", "no_citations", "all_citations_invalid", "no_context", "empty", "truncated"}`; con 0 resultados, `Generation.finish_reason == "no_context"` y el flag `no_context` (no `empty`: `empty` es solo texto vacío del modelo); `refused` ⇔ `"no_valid_citation" in flags`.
   - `user_message(question: str, blocks: list[Block]) -> str` (contexto renderizado y la pregunta).
   - `respond(question: str, role: str, retrieval: Retrieval, *, generate: Generate, count=count_tokens) -> Answer` — todo lo que va después de buscar; `eval_answers` lo llama con búsquedas ya hechas.
   - `answer(conns, question: str, role: str, config: str, *, embed, generate: Generate, complete=None, score=None) -> Answer` = `retrieve(..., limit=CONTEXT_LIMIT)` + `respond`. Es la entrada de la API de la 3b.
@@ -153,9 +153,10 @@ def test_limit_out_of_range_raises(conn, wrong):
   - `job_key(q: Question, role: str, config: str) -> str` = `f"{q.id}|{role}|{config}"`.
   - `answer_jobs(questions, configs) -> list[tuple[Question, str, bool, str]]` = `jobs(questions)` × configs; el booleano es «debe responder».
   - `answer_params(conns, configs) -> dict` = `run_params(conns, configs)` con `limit=CONTEXT_LIMIT` y además `answer_model`, `answer_prompt_sha256`, `temperature`, `seed`, `max_tokens`, `reasoning_effort`, `context_max_chunks`, `context_max_tokens`, `tokenizer`.
-  - `context_hit(blocks: list[dict], q: Question) -> int`: 1 si algún bloque que entró contiene una evidencia de alguna parte (`is_hit(path, body, ev)` con el cuerpo original del hit, no el truncado); se aplica solo a preguntas que deben responder.
+  - `context_hit(blocks: list[dict], q: Question) -> int`: 1 si algún bloque que entró contiene una evidencia de alguna parte (`is_hit(path, body, ev)` con el texto que entró de verdad, sin la cabecera y truncado si es el primero; ruling de la Task 4); las métricas lo usan solo en preguntas que deben responder.
   - `done_keys(path: Path) -> set[str]` (lee el JSONL; una última línea cortada se ignora).
-  - CLI: `run --split dev --round 1|2`, `run --split test`, `freeze`.
+  - `read_jsonl(path)` (quita una última línea cortada del archivo; una rota en medio es error), `missing(todo, contexts)`, `generation_turn(todo, contexts, path, generate) -> (hechas, ya hechas)`, `check_resume_params(path, params)` (`data/run_{tag}.json`: una reanudación no mezcla parámetros), `run_spec(split, round, only, tag) -> (configs, tag)`, `freeze_answers(questions_path, freeze_path, params) -> (huella, escrita)`.
+  - CLI: `run --split dev --round 1|2`, `run --split dev --round 1 --only ID,... --tag NOMBRE` (prueba, no ronda), `run --split test`, `freeze`.
 
 - [ ] **Step 1: Tests que fallan:**
   - `test_dev_has_35_jobs_and_test_320`: con preguntas fabricadas 10/10/5/5 → `len(answer_jobs(qs, DEV_CONFIGS)) == 35`; 25/25/10/10 con `TEST_CONFIGS` → 320; las 10 «sin permiso con su rol» y las sin respuesta llevan `must_answer is False`.
@@ -172,7 +173,7 @@ def test_limit_out_of_range_raises(conn, wrong):
   4. Al acabar, `unload_ollama()` e imprimir cuántas hechas, cuántas reanudadas y cuántas `empty`/`truncated`.
   `freeze`: escribe `freeze_record(questions_file("test"), answer_params(conns, TEST_CONFIGS), pooling=None)` en `ANSWER_FREEZE_FILE`. Si ya existe: si `check_frozen` pasa con los parámetros actuales, imprime la huella y sale con 0 (consulta idempotente, no reescribe); si no coincide, error. Test: `test_freeze_is_idempotent_when_params_match` y `test_freeze_refuses_when_existing_differs`.
 - [ ] **Step 4:** `python -m pytest tests/handbook_rag/test_eval_answers.py tests/handbook_rag/test_evaluate.py -q` → pasan.
-- [ ] **Step 4b: Prueba en seco con datos reales** (pedida por el autor): `run --split dev --round 1` limitado a 3-5 preguntas con un tag desechable (p. ej. `--limit-questions 5 --tag dry`), cortado a mitad y relanzado: el segundo run se salta las claves hechas y no repite búsquedas. Comprobar que dev-026 sale con `context_hit == 0`. Los archivos `dry` se borran después; no cuentan como ronda.
+- [ ] **Step 4b: Prueba en seco con datos reales** (pedida por el autor): `run --split dev --round 1` limitado a 3-5 preguntas con un tag desechable (`--only dev-001,dev-011,dev-021,dev-026 --tag dry`), cortado a mitad y relanzado: el segundo run se salta las claves hechas y no repite búsquedas. Comprobar que dev-026 sale con `context_hit == 0`. Los archivos `dry` se borran después; no cuentan como ronda.
 - [ ] **Step 5: Commit** `feat(handbook-rag): eval_answers run/freeze, generación en dos turnos y reanudable`
 
 ### Task 5: corrección a ciegas: `blind` y `unblind`
@@ -274,6 +275,6 @@ No hay código nuevo salvo, si hace falta, el único ajuste de `ANSWER_PROMPT`. 
 **Files:**
 - Modify: `backend/agents/handbook_rag/README_handbook_rag.md`
 
-- [ ] **Step 1:** Sección de la fase 3a: cómo se responde (contexto, citas, negativa literal), contador de tokens (`o200k_base`), parámetros de generación y lo que Ollama no garantiza (de la Task 3, Step 5: «dos llamadas iguales dieron el mismo texto en una repetición; Ollama no garantiza determinismo con semilla fija»), los comandos de `eval_answers`, la tabla de desarrollo y la de test por separado (no comparables), con las notas pre-registradas encima de la de test y los recuentos de vacías, truncadas y sin evidencia en el contexto. Lo que queda para la 3b.
+- [ ] **Step 1:** Sección de la fase 3a: cómo se responde (contexto, citas, negativa literal), contador de tokens (`o200k_base`), parámetros de generación y lo que Ollama no garantiza (de la Task 3, Step 5: «dos llamadas iguales dieron el mismo texto en una repetición; Ollama no garantiza determinismo con semilla fija»), el desglose de tokens de dev-011 como ilustración del contador (bloques 2.398 ≤ 2.500; mensaje de usuario 2.434 + sistema 131 ≈ 2.565 con tiktoken; Ollama da 2.640 porque suma la plantilla harmony y usa su propio tokenizador: el tope limita los fragmentos, no el prompt entero), los comandos de `eval_answers`, la tabla de desarrollo y la de test por separado (no comparables), con las notas pre-registradas encima de la de test y los recuentos de vacías, truncadas y sin evidencia en el contexto. Lo que queda para la 3b.
 - [ ] **Step 2:** Actualizar la cabecera del README con el estado tras la 3a.
 - [ ] **Step 3: Commit** `docs(handbook-rag): resultados de la fase 3a`.
