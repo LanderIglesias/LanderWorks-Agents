@@ -69,3 +69,4 @@ Revisión del autor de la Task 6 (2026-12-18): aprobada. Pedido: confirmar que l
 - Task 7: Ruling: `faithful` se calcula en toda respuesta con ≥ 1 cita válida, también en una «debe negarse» que contestó (el diseño: «solo en respuestas con al menos una cita válida») — coste si mal: filtrar por must_answer.
 - Task 7: Ruling: latencia de extremo a extremo = `search_s + generation_s`; `table --tag` imprime y no escribe archivo; el split sale del prefijo del tag (`dev*` → desarrollo) — coste si mal: cosmético.
 - Task 7: smoke: fixture dev 35 filas → accept «19/25, 8/10, 1/25: se cumple» (una de las 2 negativas sembradas cae en context_hit 0 y cuenta como «se negó»); table dev y test (4×80 filas) se generan.
+Task 7: complete (commits 20d542f..c2df647, tests: .venv/Scripts/python.exe -m pytest tests/handbook_rag/test_eval_answers.py tests/handbook_rag/test_metrics.py -q -o addopts= → 43 passed in 0.88s)
