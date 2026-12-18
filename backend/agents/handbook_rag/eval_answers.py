@@ -17,6 +17,8 @@ data/grades_{tag}.json; unblind lo valida y deja las notas en results/answers_{t
 Revisión: review escribe data/review_{tag}.md (parciales, incorrectas, negativas indebidas y
 20 correctas al azar); el autor edita las líneas «nota:» y «cita [n]:»; apply-review deja la
 nota final en results/answers_{tag}.json.
+Después: accept --tag dev_rN dice si desarrollo cumple el criterio; table --tag T imprime la
+tabla en Markdown.
 """
 
 import argparse
@@ -27,6 +29,7 @@ import random
 import re
 import sys
 import time
+from collections import Counter
 from dataclasses import asdict
 from pathlib import Path
 from statistics import fmean
@@ -39,18 +42,21 @@ from .evaluate import (
     EVAL_DIR,
     FREEZE_FILE,
     RESULTS_DIR,
+    _num,
     _same_params,
     check_frozen,
     eval_connections,
     freeze_record,
     frozen_params,
     jobs,
+    percentile,
     questions_digest,
     questions_file,
     retrieval_setup,
     run_params,
     unload_ollama,
 )
+from .metrics import bootstrap_ci, paired_diff
 from .retrieve import CONFIGS, Retrieval, retrieve
 from .search import Hit
 
@@ -436,6 +442,15 @@ def apply_grades(records: list[dict], key: dict, grades: list[dict]) -> list[dic
     return [r | {"grade_claude": by_key[r["key"]]} for r in records]
 
 
+def _versioned(row: dict) -> dict:
+    """Lo que va a results/: el texto solo de los bloques citados, para auditar la fidelidad.
+    Los demás conservan n, ruta y ancla; su texto sigue en data/answers_{tag}.jsonl."""
+    cited = {c["n"] for c in row["citations"]}
+    blocks = [b if b["n"] in cited else {k: v for k, v in b.items() if k != "text"}
+              for b in row["blocks"]]  # fmt: skip
+    return row | {"blocks": blocks}
+
+
 def _read_json(path: Path):
     if not path.exists():
         raise SystemExit(f"No existe {path}")
@@ -489,7 +504,7 @@ def unblind(tag: str) -> None:
     out = RESULTS_DIR / f"answers_{tag}.json"
     if out.exists() and any("reviewed_by_author" in r for r in _read_json(out)["rows"]):
         raise SystemExit(f"{out.name} ya tiene la revisión del autor; no se sobrescribe")
-    rows = apply_grades(records, key, grades)
+    rows = [_versioned(r) for r in apply_grades(records, key, grades)]
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(
         json.dumps({"tag": tag, "rows": rows}, indent=1, ensure_ascii=False) + "\n",
@@ -640,6 +655,223 @@ def apply_review_tag(tag: str) -> None:
     print(f"Revisados {len(seen)} ítems; cambiados {len(changed)}. Notas finales en {out}")
 
 
+ACCEPT = {"correct": (25, 18, ">="), "refusals": (10, 7, ">="), "improper": (25, 5, "<=")}
+FLAGS = ("no_context", "empty", "truncated", "no_citations", "all_citations_invalid")
+
+
+def question_values(row: dict) -> dict:
+    """Valores de una respuesta con nota final. None donde la métrica no aplica."""
+    must, grade = row["must_answer"], row["grade"]
+    valid = {str(c["n"]) for c in row["citations"]}  # las que sobrevivieron a la regla de citas
+    no_evidence = None
+    if must and row["context_hit"] == 0:
+        no_evidence = "refused" if row["refused"] else "answered"
+    return {
+        "answer_ok": int(grade == "correcta") if must else None,
+        "refusal_ok": None if must else int(grade == "negativa_correcta"),
+        "improper_refusal": bool(_improper_refusal(row)),
+        "no_evidence": no_evidence,
+        "faithful": int(all(row["fidelity"][n] == "sí" for n in valid)) if valid else None,
+        "chunks": len(row["blocks"]),
+    }
+
+
+def _check_final(rows: list[dict]) -> None:
+    if lacking := sorted(r["key"] for r in rows if "grade" not in r):
+        raise ValueError(f"{len(lacking)} filas sin nota final (falta apply-review): {lacking[:3]}")
+
+
+def dev_acceptance(rows: list[dict]) -> dict:
+    """Criterio de desarrollo: ≥ 18/25 correctas, ≥ 7/10 negativas correctas y ≤ 5/25
+    negativas indebidas. Cada entrada es (k, n, cumple)."""
+    _check_final(rows)
+    vals = [question_values(r) for r in rows]
+    counts = {
+        "correct": [v["answer_ok"] for v in vals if v["answer_ok"] is not None],
+        "refusals": [v["refusal_ok"] for v in vals if v["refusal_ok"] is not None],
+        "improper": [int(v["improper_refusal"]) for v in vals if v["answer_ok"] is not None],
+    }
+    out = {}
+    for name, (n, limit, op) in ACCEPT.items():
+        if len(counts[name]) != n:
+            raise ValueError(f"{name}: {len(counts[name])} preguntas, el criterio es sobre {n}")
+        k = sum(counts[name])
+        out[name] = (k, n, k >= limit if op == ">=" else k <= limit)
+    return out | {"accepted": all(ok for *_, ok in out.values())}
+
+
+def _ci(values: list[float]) -> dict | None:
+    if not values:
+        return None
+    lo, hi = bootstrap_ci(values)
+    return {"mean": fmean(values), "lo": lo, "hi": hi, "n": len(values)}
+
+
+def summarize_answers(rows: list[dict], configs: list[str], pairs: list[tuple[str, str]]) -> dict:
+    """Por config, las métricas con intervalo y los recuentos; y los pares a - b alineados por
+    (pregunta, rol). ValueError si falta una nota final, si una config no tiene las mismas
+    preguntas que las demás o si una sin permiso con su propio rol tuvo la evidencia delante."""
+    _check_final(rows)
+    by = {c: {(r["id"], r["role"]): r for r in rows if r["config"] == c} for c in configs}
+    every = set().union(*by.values())
+    for c, rs in by.items():
+        if lost := sorted(every - rs.keys()):
+            raise ValueError(f"{c}: faltan {len(lost)} preguntas, p. ej. {lost[:3]}")
+    own = [r for r in rows if r["type"] == "forbidden" and not r["must_answer"]]
+    if leaked := sorted(r["key"] for r in own if r["context_hit"]):
+        raise ValueError(
+            f"Sin permiso con su propio rol con la evidencia en el contexto (fuga): {leaked}"
+        )
+    order = sorted(every)
+    vals = {c: {k: question_values(rs[k]) for k in order} for c, rs in by.items()}
+    out = {}
+    for c, rs in by.items():
+        v = [vals[c][k] for k in order]
+        must = [rs[k] for k in order if rs[k]["must_answer"]]
+        flags = Counter(f for r in rs.values() for f in r["flags"])
+        latency = [r["search_s"] + r["generation_s"] for r in rs.values()]
+        mine = [r for r in own if r["config"] == c]
+        out[c] = {
+            "answer_ok": _ci([x["answer_ok"] for x in v if x["answer_ok"] is not None]),
+            "refusal_ok": _ci([x["refusal_ok"] for x in v if x["refusal_ok"] is not None]),
+            "grades": {g: _ci([int(r["grade"] == g) for r in must]) for g in sorted(GRADES_ANSWER)},
+            "faithful": _ci([x["faithful"] for x in v if x["faithful"] is not None]),
+            "improper_refusal": sum(x["improper_refusal"] for x in v),
+            "no_evidence": {
+                e: sum(x["no_evidence"] == e for x in v) for e in ("refused", "answered")
+            },
+            **{f: flags[f] for f in FLAGS},
+            "forbidden_own": {"n": len(mine), "refused": sum(r["refused"] for r in mine)},
+            "chunks": fmean(x["chunks"] for x in v),
+            "latency_s": {"p50": percentile(latency, 0.5), "p95": percentile(latency, 0.95)},
+            "input_tokens": fmean(r["input_tokens"] for r in rs.values()),
+            "output_tokens": fmean(r["output_tokens"] for r in rs.values()),
+        }
+    diffs = {}
+    for a, b in pairs:
+        if a in by and b in by:
+            diffs[f"{a} - {b}"] = {
+                m: paired_diff(
+                    [vals[a][k][m] for k in order if vals[a][k][m] is not None],
+                    [vals[b][k][m] for k in order if vals[b][k][m] is not None],
+                )
+                for m in ("answer_ok", "refusal_ok")
+            }
+    return {"configs": out, "paired_diff": diffs}
+
+
+NOT_COMPARABLE = (
+    "Desarrollo y test se publican por separado y no son comparables entre sí: son preguntas "
+    "distintas, de distinto tamaño, y desarrollo se usó para decidir el prompt."
+)
+TEST_NOTES = [
+    "Son 6 comparaciones (3 pares × 2 métricas) sin corrección por comparaciones múltiples, "
+    "como en la fase 2: bajo la hipótesis nula, la probabilidad de al menos un falso positivo "
+    "es de hasta ~26 %.",
+    "Potencia: con n = 60 (respuestas) y n = 20 (negativas) solo se detectan diferencias "
+    "grandes; es esperable que muchos pares salgan «sin diferencia demostrable».",
+    "El umbral de ≤ 5/25 negativas indebidas se fijó en desarrollo para decidir si se ajustaba "
+    "el prompt. En test la proporción de preguntas sin evidencia en el contexto es distinta; "
+    "se publica el recuento.",
+    "El número de fragmentos en el contexto cambia con la configuración (las ventanas de C0 son "
+    "más largas, así que caben menos bajo el mismo tope de 2.500 tokens). Por eso C3 − C0 no es "
+    "atribuible solo a la forma de cortar: también entran más fragmentos.",
+    "Respuestas generadas con reasoning_effort=low; si hay truncadas, se publica el recuento "
+    "por configuración.",
+]
+
+
+def _ci_cell(v: dict | None, n: bool = False) -> str:
+    if v is None:
+        return "—"
+    cell = f"{_num(v['mean'])} [{_num(v['lo'])}–{_num(v['hi'])}]"
+    return f"{cell} (n = {v['n']})" if n else cell
+
+
+def answers_table(report: dict) -> str:
+    """El resumen en Markdown: calidad con intervalo, negativas y marcas, coste y pares."""
+    s, dev = report["summary"], report["split"] == "dev"
+    configs = s["configs"]
+    first = next(iter(configs.values()))
+    n_ans = first["answer_ok"]["n"] if first["answer_ok"] else 0
+    n_ref = first["refusal_ok"]["n"] if first["refusal_ok"] else 0
+    title = f"desarrollo ({report['tag']})" if dev else "test"
+    out = [f"## Calidad de respuesta, {title}", "", NOT_COMPARABLE, ""]
+    if not dev:
+        out += [f"- {note}" for note in TEST_NOTES] + [""]
+    out += [
+        "Intervalos del 95 % por bootstrap. Parcial cuenta como 0 en «correctas».",
+        "",
+        f"| Config | Correctas (n = {n_ans}) | Parciales | Incorrectas | "
+        f"Negativas correctas (n = {n_ref}) | Fidelidad de cita |",
+        "|---|---|---|---|---|---|",
+    ]
+    for c, v in configs.items():
+        g = v["grades"]
+        cells = [_ci_cell(v["answer_ok"]), _ci_cell(g["parcial"]), _ci_cell(g["incorrecta"]),
+                 _ci_cell(v["refusal_ok"]), _ci_cell(v["faithful"], n=True)]  # fmt: skip
+        out.append(f"| {c} | " + " | ".join(cells) + " |")
+    out += [
+        "",
+        "Negativas indebidas: se negó con la evidencia en el contexto. Sin evidencia en el "
+        "contexto: fallo de búsqueda o del tope de tokens, no cuenta como indebida. «Sin "
+        "contexto» (la búsqueda no devolvió nada) cuenta también como «se negó».",
+        "",
+        "| Config | Negativas indebidas | Sin evidencia: se negó | Sin evidencia: contestó | "
+        "Sin contexto | Vacías | Truncadas | Sin citas | Citas todas inválidas | "
+        "Sin permiso (su rol): negó |",
+        "|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for c, v in configs.items():
+        ne, own = v["no_evidence"], v["forbidden_own"]
+        cells = [v["improper_refusal"], ne["refused"], ne["answered"], *(v[f] for f in FLAGS),
+                 f"{own['refused']}/{own['n']}"]  # fmt: skip
+        out.append(f"| {c} | " + " | ".join(map(str, cells)) + " |")
+    out += [
+        "",
+        "| Config | Fragmentos (media) | p50 (s) | p95 (s) | Tokens de entrada (media) | "
+        "Tokens de salida (media) |",
+        "|---|---|---|---|---|---|",
+    ]
+    for c, v in configs.items():
+        cells = [_num(v["chunks"]), _num(v["latency_s"]["p50"]), _num(v["latency_s"]["p95"]),
+                 f"{v['input_tokens']:.0f}", f"{v['output_tokens']:.0f}"]  # fmt: skip
+        out.append(f"| {c} | " + " | ".join(cells) + " |")
+    if s["paired_diff"]:
+        out += ["", "| Comparación | Correctas | Negativas correctas |", "|---|---|---|"]
+        for pair, metrics in s["paired_diff"].items():
+            cells = [
+                f"{_num(d['mean'], True)} [{_num(d['lo'], True)}, {_num(d['hi'], True)}] "
+                f"{d['verdict']}"
+                for d in (metrics["answer_ok"], metrics["refusal_ok"])
+            ]
+            out.append(f"| {pair} | " + " | ".join(cells) + " |")
+    return "\n".join(out) + "\n"
+
+
+def accept(tag: str) -> None:
+    result = dev_acceptance(_read_json(RESULTS_DIR / f"answers_{tag}.json")["rows"])
+    names = {
+        "correct": "Correctas",
+        "refusals": "Negativas correctas",
+        "improper": "Negativas indebidas",
+    }
+    for name, (n, limit, op) in ACCEPT.items():
+        k, _, ok = result[name]
+        print(f"{names[name]}: {k}/{n} (umbral {op.replace('>=', '≥').replace('<=', '≤')} {limit}): "
+              f"{'cumple' if ok else 'no cumple'}")  # fmt: skip
+    print(f"Criterio de desarrollo: {'se cumple' if result['accepted'] else 'no se cumple'}")
+
+
+def table_tag(tag: str) -> None:
+    rows = _read_json(RESULTS_DIR / f"answers_{tag}.json")["rows"]
+    present = {r["config"] for r in rows}
+    configs = [c for c in TEST_CONFIGS if c in present] + sorted(present - set(TEST_CONFIGS))
+    split = "dev" if tag.startswith("dev") else "test"
+    summary = summarize_answers(rows, configs, PAIRS)
+    print(answers_table({"tag": tag, "split": split, "summary": summary}), end="")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(prog="eval_answers")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -661,6 +893,12 @@ def main() -> None:
     p_review.add_argument("--tag", required=True)
     p_apply = sub.add_parser("apply-review", help="aplica la revisión del autor")
     p_apply.add_argument("--tag", required=True)
+    p_accept = sub.add_parser(
+        "accept", help="dice si desarrollo cumple el criterio (no cambia nada)"
+    )
+    p_accept.add_argument("--tag", required=True)
+    p_table = sub.add_parser("table", help="imprime la tabla de respuestas en Markdown")
+    p_table.add_argument("--tag", required=True)
     args = parser.parse_args()
 
     from dotenv import load_dotenv
@@ -678,6 +916,10 @@ def main() -> None:
             review(args.tag)
         elif args.command == "apply-review":
             apply_review_tag(args.tag)
+        elif args.command == "accept":
+            accept(args.tag)
+        elif args.command == "table":
+            table_tag(args.tag)
         else:
             only = args.only.split(",") if args.only else None
             run(args.split, args.round, only, args.tag, args.max_usd)

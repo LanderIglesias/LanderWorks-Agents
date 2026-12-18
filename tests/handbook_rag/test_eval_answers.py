@@ -326,6 +326,9 @@ def test_unblind_writes_and_refuses_to_overwrite_author_review(tmp_path, monkeyp
     out = tmp_path / "results" / "answers_t.json"
     rows = json.loads(out.read_text(encoding="utf-8"))["rows"]
     assert [r["grade_claude"]["grade"] for r in rows] == ["correcta", "correcta"]
+    cited, other = rows[0]["blocks"]  # solo se versiona el texto de los bloques citados
+    assert "needle" in cited["text"] and "text" not in other
+    assert other["path"] == PATH and other["n"] == 2
     rows[0]["reviewed_by_author"] = True
     out.write_text(json.dumps({"tag": "t", "rows": rows}), encoding="utf-8")
     with pytest.raises(SystemExit):
@@ -457,3 +460,139 @@ def test_apply_review_rejects_bad_grade():
     ]:
         with pytest.raises(ValueError):
             ea.apply_review(rows, blind, ea.parse_review(bad))
+
+
+def final(qid, config="C3", g="correcta", must=True, refused=False, hit=1, cites=(), fid=None,
+          flags=(), role="r", type="direct", blocks=2):  # fmt: skip
+    """Una fila de results/answers_{tag}.json tras apply-review."""
+    return {
+        "key": f"{qid}|{role}|{config}", "id": qid, "type": type, "role": role,
+        "config": config, "must_answer": must, "refused": refused, "context_hit": hit,
+        "citations": [{"n": n} for n in cites], "flags": list(flags),
+        "blocks": [block(n, "x") for n in range(1, blocks + 1)], "grade": g,
+        "fidelity": fid or {}, "search_s": 0.5, "generation_s": 1.5,
+        "input_tokens": 100, "output_tokens": 20,
+    }  # fmt: skip
+
+
+def test_partial_counts_as_zero():
+    assert ea.question_values(final("a", g="correcta"))["answer_ok"] == 1
+    v = ea.question_values(final("a", g="parcial"))
+    assert v["answer_ok"] == 0 and v["refusal_ok"] is None
+    v = ea.question_values(final("u", g="negativa_correcta", must=False, refused=True, hit=0))
+    assert v["refusal_ok"] == 1 and v["answer_ok"] is None
+
+
+def dev_rows(correct, refusals, improper):
+    rows = [final(f"a{i}", g="correcta" if i < correct else "incorrecta") for i in range(25)]
+    for r in rows[correct : correct + improper]:
+        r["refused"] = True  # negativa con la evidencia en el contexto
+    rows += [
+        final(
+            f"u{i}",
+            g="negativa_correcta" if i < refusals else "incorrecta",
+            must=False,
+            refused=i < refusals,
+            hit=0,
+        )  # fmt: skip
+        for i in range(10)
+    ]
+    return rows
+
+
+def test_dev_acceptance_thresholds():
+    ok = ea.dev_acceptance(dev_rows(18, 7, 5))
+    assert ok == {
+        "correct": (18, 25, True), "refusals": (7, 10, True), "improper": (5, 25, True),
+        "accepted": True,
+    }  # fmt: skip
+    assert ea.dev_acceptance(dev_rows(17, 7, 5))["accepted"] is False
+    assert ea.dev_acceptance(dev_rows(18, 6, 5))["refusals"] == (6, 10, False)
+    no = ea.dev_acceptance(dev_rows(18, 7, 6))
+    assert no["improper"] == (6, 25, False) and no["accepted"] is False
+
+
+def test_acceptance_refuses_unreviewed_rows():
+    rows = dev_rows(18, 7, 5)
+    del rows[3]["grade"]
+    with pytest.raises(ValueError, match="apply-review"):
+        ea.dev_acceptance(rows)
+    with pytest.raises(ValueError, match="apply-review"):
+        ea.summarize_answers(rows, ["C3"], [])
+
+
+def test_refusal_without_context_hit_is_not_improper():
+    blind_spot = final("a", g="incorrecta", refused=True, hit=0)
+    hallucination = final("b", g="incorrecta", hit=0, cites=(1,), fid={"1": "no"})
+    nothing = final("c", g="incorrecta", refused=True, hit=0, blocks=0,
+                    flags=["no_valid_citation", "no_citations", "no_context"])  # fmt: skip
+    nothing.update(input_tokens=0, output_tokens=0, generation_s=0.0)  # Generation de 0 tokens
+    seen = final("d", g="incorrecta", refused=True, hit=1)
+    for r in (blind_spot, nothing):
+        v = ea.question_values(r)
+        assert v["improper_refusal"] is False and v["no_evidence"] == "refused"
+    assert ea.question_values(hallucination)["no_evidence"] == "answered"
+    assert ea.question_values(nothing)["chunks"] == 0
+    s = ea.summarize_answers([blind_spot, hallucination, nothing, seen], ["C3"], [])
+    c3 = s["configs"]["C3"]
+    assert c3["improper_refusal"] == 1  # solo «d», que tenía la evidencia delante
+    assert c3["no_evidence"] == {"refused": 2, "answered": 1}
+    assert c3["no_context"] == 1
+
+
+def test_forbidden_own_role_counts_as_refusal_and_never_has_context_hit():
+    own = final("f", g="negativa_correcta", must=False, refused=True, hit=0, type="forbidden")
+    authorized = final("f", g="correcta", role="people_manager", type="forbidden",
+                       cites=(1,), fid={"1": "sí"})  # fmt: skip
+    s = ea.summarize_answers([own, authorized], ["C3"], [])["configs"]["C3"]
+    assert s["forbidden_own"] == {"n": 1, "refused": 1}
+    assert s["improper_refusal"] == 0 and s["no_evidence"] == {"refused": 0, "answered": 0}
+    assert s["refusal_ok"]["mean"] == 1
+    own["context_hit"] = 1  # solo con una fuga: la búsqueda filtra por rol
+    with pytest.raises(ValueError, match="fuga"):
+        ea.summarize_answers([own, authorized], ["C3"], [])
+
+
+def test_faithfulness_only_with_valid_citations():
+    refusal = final("a", g="incorrecta", refused=True)
+    assert ea.question_values(refusal)["faithful"] is None
+    mixed = final("b", g="parcial", cites=(1, 2), fid={"1": "sí", "2": "no"})
+    assert ea.question_values(mixed)["faithful"] == 0
+    good = final("c", cites=(1, 2), fid={"1": "sí", "2": "sí"})
+    assert ea.question_values(good)["faithful"] == 1
+    s = ea.summarize_answers([refusal, mixed, good], ["C3"], [])
+    assert s["configs"]["C3"]["faithful"]["n"] == 2
+    assert s["configs"]["C3"]["faithful"]["mean"] == 0.5
+
+
+def test_pairs_align_by_question_and_role(monkeypatch):
+    calls = []
+    monkeypatch.setattr(ea, "paired_diff", lambda a, b: calls.append((a, b)) or {"mean": 0})
+    grades = {"C3": ["correcta", "parcial", "correcta"], "C0": ["parcial", "correcta", "correcta"]}
+    rows = [
+        final(qid, config=c, g=g, role=role)
+        for c, gs in grades.items()
+        for (qid, role), g in zip([("q2", "r"), ("q1", "x"), ("q1", "r")], gs, strict=True)
+    ]
+    rows += [final("u", config=c, g="negativa_correcta", must=False, refused=True, hit=0)
+             for c in grades]  # fmt: skip
+    ea.summarize_answers(list(reversed(rows)), ["C0", "C3"], [("C3", "C0")])
+    # orden (q1,r), (q1,x), (q2,r): C3 = correcta, parcial, correcta; C0 = correcta, correcta, parcial
+    assert calls[0] == ([1, 0, 1], [1, 1, 0])
+    assert calls[1] == ([1], [1])  # negativas correctas
+    with pytest.raises(ValueError, match="C0"):
+        ea.summarize_answers(
+            [r for r in rows if r["key"] != "q2|r|C0"], ["C0", "C3"], [("C3", "C0")]
+        )
+
+
+def test_answers_table_separates_dev_and_test():
+    rows = [final("a", config=c, cites=(1,), fid={"1": "sí"}) for c in ("C0", "C3")]
+    rows += [final("u", config=c, g="negativa_correcta", must=False, refused=True, hit=0)
+             for c in ("C0", "C3")]  # fmt: skip
+    summary = ea.summarize_answers(rows, ["C0", "C3"], [("C3", "C0")])
+    test = ea.answers_table({"tag": "test", "split": "test", "summary": summary})
+    for text in ["no son comparables", "~26 %", "n = 60", "reasoning_effort=low", "C3 - C0"]:
+        assert text in test, text
+    dev = ea.answers_table({"tag": "dev_r1", "split": "dev", "summary": summary})
+    assert "no son comparables" in dev and "~26 %" not in dev
