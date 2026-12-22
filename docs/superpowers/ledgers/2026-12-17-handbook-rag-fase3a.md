@@ -124,3 +124,9 @@ Revisión del autor de la Task 7 (2026-12-22): aprobada; acepta que las sin perm
 - Task 9 Step 5: `table --tag test` (oficial), C0/C3/C5/C6: correctas 38/51/49/48 de 60; parciales 4/1/0/0; incorrectas 18/8/11/12; negativas correctas 19/20/19/19 de 20; fidelidad 40/47, 49/53, 50/53, 45/56; negativas indebidas 8/2/6/3. Pares en correctas: C3−C0 +0,22 [+0,10, +0,33] mejora; C5−C3 −0,03 [−0,13, +0,07] y C6−C5 −0,02 [−0,08, +0,03] sin diferencia demostrable; en negativas correctas, ningún par la tiene. Iguales a los provisionales.
 - Task 9: precisión para el README: las negativas indebidas de C0 no se explican por preguntas sin evidencia (una indebida exige tenerla en el contexto); de las 8, 4 son sustituciones por la regla de citas.
 - Task 9: Ruling: el autor propone «6 habrían sido correctas con un formato aceptado y 1 no citaba nada»; de las 10 sustituidas, las que no citaban nada son 2 (test-033|C0, que parece correcta, y test-037|C0). El README da el desglose completo — coste si mal: ninguno, son los recuentos de answers_test.json.
+
+## Task 10: README
+
+- Task 10 (2026-12-22): sección «Respuestas (fase 3a)» y cabecera actualizada. La tabla de test es la salida literal de `table --tag test`; la de desarrollo junta las dos rondas.
+- Task 10: Ruling: el autor lee C3 − C0 como «la fragmentación por secciones es lo que más aporta»; el README dice que es la única diferencia demostrable pero no la atribuye solo a las secciones — C3 también cambia a híbrida y mete el doble de fragmentos (7,83 frente a 3,65), y la nota pre-registrada lo prohíbe — coste si mal: una frase.
+- Task 10: Ruling: se corrige la sección «Fuente y licencia», que decía que los resultados solo guardan «citas cortas»: `results/answers_*.json` versiona 199 fragmentos distintos (unas 46.000 palabras) — coste si mal: si el autor no quiere publicar ese texto, hay que quitarlo del historial antes del push; la rama no se ha subido.
