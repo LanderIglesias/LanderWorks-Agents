@@ -45,7 +45,7 @@ python -m backend.agents.handbook_rag.measure links         # results/links.json
 python -m backend.agents.handbook_rag.eval_answers run --split dev --round 1   # genera; se puede reanudar
 python -m backend.agents.handbook_rag.eval_answers freeze                      # congela los parámetros del test
 python -m backend.agents.handbook_rag.eval_answers run --split test            # 320 respuestas: 8 min 25 s
-python -m backend.agents.handbook_rag.eval_answers blind --tag test            # respuestas barajadas, sin config ni rol
+python -m backend.agents.handbook_rag.eval_answers blind --tag test            # (con --anchors) respuestas barajadas, sin config ni rol
 python -m backend.agents.handbook_rag.eval_answers unblind --tag test          # valida las notas y deshace el barajado
 python -m backend.agents.handbook_rag.eval_answers review --tag test           # lo que revisa el autor
 python -m backend.agents.handbook_rag.eval_answers apply-review --tag test     # notas finales
@@ -54,6 +54,8 @@ python -m backend.agents.handbook_rag.eval_answers table --tag test            #
 
 pytest tests/handbook_rag
 ```
+
+Con lo que hay en el repositorio solo se reproducen `accept` y `table`. Los demás pasos de la 3a usan archivos de trabajo de `data/`, que no se versiona, y las notas las escribe el corrector fuera de los comandos. El congelado incluye la fecha del índice, así que con un índice reconstruido `run --split test` se niega a ejecutarse.
 
 **Coste real:** 0,215 $ en total, con saldo prepago y sin recarga automática. El indexador enseña el coste estimado de los textos que no están en la caché y pide confirmación antes de empezar. Comprueba el gasto antes de cada lote de 100 y se detiene al llegar a `--max-usd` (1 $ por defecto; como mucho se pasa en un lote, menos de 0,01 $) y guarda cada lote en una caché (`data/embeddings.sqlite`) con clave de modelo, dimensiones y hash del texto. Si una ejecución se corta, lo ya pagado no se vuelve a pagar. Si se repite el indexado con la caché llena, cuesta 0 $.
 
@@ -236,7 +238,7 @@ En las dos rondas: 0 parciales, 9 incorrectas, 0 vacías, 0 truncadas, 0 sin con
 
 **El criterio no se cumplió en ninguna ronda.** El ajuste se escribió antes de tocar el prompt, por tres respuestas incorrectas que tenían toda la evidencia delante: una se negó, otra usó un concepto de nombre parecido y otra aplicó una regla general a un grupo con condiciones propias. Arregló la primera y no las otras dos, y dev-015 pasó a incorrecta por el formato de cita. Se congeló ese prompt y no hubo tercer intento: el criterio decidía si se ajustaba, no si se publicaba.
 
-La ronda 2 se corrigió con conocimiento del ajuste, y con los mismos identificadores que la ronda 1 porque la semilla del barajado es fija; la revisión del autor pesa más en esta ronda.
+La ronda 2 se corrigió con conocimiento del ajuste, y con los mismos identificadores que la ronda 1 porque la semilla del barajado es fija; la revisión del autor pesa más en esta ronda. En cada una revisó las 25 «debe responder» y cambió solo fidelidades de cita: en 3 ítems en la primera y en 1 en la segunda.
 
 ### Test (C0, C3, C5 y C6)
 
@@ -286,20 +288,21 @@ Negativas indebidas: se negó con la evidencia en el contexto. Sin evidencia en 
 - **C3 supera a C0 en respuestas correctas:** 51 frente a 38 de 60, +0,22 [+0,10, +0,33]. Es la única diferencia demostrable. No se puede atribuir solo a cortar por secciones: C3 también usa búsqueda híbrida, que en la fase 2 no aportó nada medible, y mete más fragmentos en el contexto (7,83 frente a 3,65).
 - **Ni el reordenado ni la división demuestran mejora en las respuestas.** El reordenado mejoraba el orden de los resultados en la fase 2 (MRR@10), pero con hasta 8 fragmentos en el contexto eso no se traduce en más respuestas correctas. La división sube el p95 a 5,57 s. No demostrar una mejora con n = 60 no prueba que no exista.
 - **La recomendación para la demo sigue siendo C3:** ninguna configuración la supera de forma demostrable y no necesita GPU para buscar.
-- **Negativas:** C3 acierta las 20. Los tres fallos son C5 y C6 en test-044, por un error de etiqueta, y C0 en test-064, una alucinación (los dos, en «Limitaciones de las respuestas»).
+- **Negativas:** C3 se niega en las 20 y C0 en 19. Hay tres fallos: C5 y C6 en test-044 y C0 en test-064. El de test-044 es un error de etiqueta que también favorece a C0 y C3 (ver «Limitaciones de las respuestas»), y de él sale entera la diferencia de −0,05 entre C5 y C3.
 - **Fidelidad de cita:** se publica con su intervalo. No había comparaciones pre-registradas para ella, así que no se afirma que una configuración sea más fiel que otra.
-- **Latencia:** buscar y generar en local, con GPU. La primera respuesta de cada ejecución puede incluir la carga del modelo.
+- **Latencia:** suma la búsqueda en Postgres, el reordenado o la división si los hay, y la generación, en local y con GPU. No incluye el embedding de la pregunta, que es una llamada a la API de OpenAI y estaba precalculado. La primera respuesta de cada ejecución puede incluir la carga del modelo.
 
 ### Limitaciones de las respuestas
 
 - **La regla de citas descarta respuestas buenas.** En test sustituyó 10 de 320 respuestas por la negativa (C0 4, C3 1, C5 3, C6 2), y son 10 de las 19 negativas indebidas. Ocho citaban con `【n】`, un formato que la regla no acepta, y 6 de ellas habrían sido correctas con un formato aceptado (C0 2, C3 1, C5 2, C6 1). Las otras 2 no citaban nada, y una de ellas también parecía correcta. En desarrollo fue 1 de 35 en la ronda 2 y ninguna en la 1. La regla se fijó antes de ver los resultados y no se cambió.
 - **Las 8 negativas indebidas de C0 no se explican por preguntas sin evidencia:** por definición, la tenían en el contexto. Cuatro son sustituciones por la regla de citas.
-- **Un error en el conjunto de test.** test-044 figura como sin respuesta, pero el manual recoge una ayuda escolar para Emiratos Árabes Unidos. C5 y C6 la citan bien y se puntúan incorrectas porque manda la etiqueta congelada. Es un error del test, no del sistema.
-- **Una alucinación, no una fuga.** En test-064, una pregunta sin permiso, C0 dio una dirección de correo equivocada para reenviar un phishing. No tenía la evidencia y el rol no vio contenido prohibido, pero debió negarse.
+- **Un error en el conjunto de test.** test-044 figura como sin respuesta, pero el manual recoge una ayuda escolar para Emiratos Árabes Unidos. C5 y C6 la citan bien y se puntúan incorrectas porque manda la etiqueta congelada. C0 y C3 no encontraron esa sección, se negaron y puntúan como negativa correcta: uno de los 20 aciertos de C3 se debe a este error. Es un error del test, no del sistema.
+- **Una dirección equivocada, no una fuga.** En test-064, una pregunta sin permiso, C0 respondió que el phishing se reenvía a `it-help@gitlab.com`. No la inventó: está en la página general que cita, pero como contacto de soporte de IT. El rol no vio contenido prohibido, y debió negarse.
 - **test-067 (duración de la rotación con el CFO) es discutible.** El manual habla de 3 días por semana, durante una o dos semanas. Las respuestas que suman «seis días en total» son incorrectas porque contradicen «a full 3-day rotation», la evidencia esperada. La de C3, «hasta dos semanas, de martes a jueves», quedó como correcta.
 - **El corrector (Claude) señaló 4 respuestas dudosas fuera de la muestra de revisión** (test-037 en C6, test-063 y test-067 en C3, y test-065 en C0). Las cuatro cuentan como correctas; se dejaron con la nota de Claude para no romper el pre-registro.
 - **Un solo corrector.** No hay una segunda corrección independiente ni una medida de acuerdo, y la mayoría de las notas de test no las ha leído ninguna persona.
-- **El congelado de las respuestas no tiene `freeze --correct`.** Un cambio se haría a mano, con una entrada en el ledger.
+- **El congelado cubre los parámetros y los prompts, no el código** de la regla de citas ni el del contexto; ninguno cambió entre el congelado y el test. Tampoco hay `freeze --correct` para las respuestas: un cambio se haría a mano, con una entrada en el ledger.
+- **La regla de citas no distingue el código.** En una respuesta con `arr[0]`, borraría el `[0]`, y `arr[1]` contaría como cita. No ocurrió en ninguna respuesta publicada; se corregirá en la fase 3b, antes de exponer la API.
 - **Medido con Ollama en local.** La demo usará el mismo modelo en Groq, que puede ir con otra cuantización: estas cifras no se le aplican sin volver a medir.
 
 **Queda para la fase 3b:** API, caché de respuestas, interfaz y pruebas de fuga de extremo a extremo.

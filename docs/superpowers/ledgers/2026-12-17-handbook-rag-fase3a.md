@@ -130,3 +130,15 @@ Revisión del autor de la Task 7 (2026-12-22): aprobada; acepta que las sin perm
 - Task 10 (2026-12-22): sección «Respuestas (fase 3a)» y cabecera actualizada. La tabla de test es la salida literal de `table --tag test`; la de desarrollo junta las dos rondas.
 - Task 10: Ruling: el autor lee C3 − C0 como «la fragmentación por secciones es lo que más aporta»; el README dice que es la única diferencia demostrable pero no la atribuye solo a las secciones — C3 también cambia a híbrida y mete el doble de fragmentos (7,83 frente a 3,65), y la nota pre-registrada lo prohíbe — coste si mal: una frase.
 - Task 10: Ruling: se corrige la sección «Fuente y licencia», que decía que los resultados solo guardan «citas cortas»: `results/answers_*.json` versiona 199 fragmentos distintos (unas 46.000 palabras) — coste si mal: si el autor no quiere publicar ese texto, hay que quitarlo del historial antes del push; la rama no se ha subido.
+
+## Revisión independiente de la fase 3a (2026-12-22, subagente sin contexto previo)
+
+Cifras, permisos (390 filas) y pre-registro recalculados aparte: todo coincide. 455 tests de handbook_rag pasan. Sin hallazgos críticos; veredicto: apta para abrir la 3b tras corregir el texto.
+
+- Final: CORRECCIÓN sobre b213 (test-064|C0): no es una alucinación, como dicen las líneas de la Task 9 y aprobó el autor. `it-help@gitlab.com` está en el fragmento [1] de su contexto (google-mail.md, página general), como contacto de soporte de IT. La nota (incorrecta) y la fidelidad («no») no cambian; sigue sin ser una fuga. README corregido; pendiente de confirmar por el autor.
+- Final: CORRECCIÓN sobre la latencia: no es «de extremo a extremo» (Task 8 Step 1); no incluye el embedding de la pregunta. README corregido.
+- Final: test-044 también afecta a C0 y C3, que se negaron sin haber encontrado la sección y puntúan negativa_correcta. Añadido al README.
+- Final: Ruling: la regla de citas borra `[0]` dentro de código y cuenta `arr[1]` como cita; no se corrige ahora — cambiaría una regla congelada con los resultados delante, y en las 390 respuestas no ocurrió — coste si mal: hay que arreglarlo antes de exponer answer() en la API de la 3b.
+- Final: minor (deferred, 3b): `read_jsonl` no recupera una última línea cortada a mitad de un carácter multibyte (UnicodeDecodeError; basta con capturar ValueError y un test).
+- Final: minor (deferred, 3b): ningún test llama a `eval_answers.run()`, así que sus guardas (check_frozen del test, no repetir el turno A) no están cubiertas.
+- Final: minor corregidos en el README: qué cubre el congelado, qué se puede reproducir desde el repo y qué revisó el autor en desarrollo.
