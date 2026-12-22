@@ -103,3 +103,7 @@ Revisión del autor de la Task 7 (2026-12-22): aprobada; acepta que las sin perm
 - Task 8: decisión del autor: se mantiene la regla de citas ([n], [n, m] y [1][2]; 【n】 no vale). Se fijó antes de ver los resultados, no es texto del prompt y aceptarla daría como mucho 17/25, así que no cambia el veredicto.
 - Task 8: decisión del autor: el prompt se congela como está en 636d9f42, con 16/25 y el criterio sin cumplir. No hay tercer ajuste. El criterio decide si se ajusta el prompt, no si se publica el proyecto.
 - Para el README (Task 10), limitación del formato de cita: «la regla de citas acepta [n], [n, m] y [1][2]; un formato no aceptado convierte una respuesta correcta en negativa literal; ocurrió en 1 de 35 en dev_r2» (0 de 35 en dev_r1). El caso es dev-015 (b015): es la única respuesta sustituida por formato en las dos rondas y cuenta como negativa indebida porque tenía la evidencia en el contexto.
+
+## Task 9: congelación y test
+
+- Task 9 Step 1 (2026-12-22): `freeze` con el árbol limpio en 24c1d0d8 → eval/freeze_answers.json, huella 9fd9d22f0932; answer_prompt_sha256 752cf1b1c88e (el prompt de 636d9f42). El test se ejecuta una sola vez.
