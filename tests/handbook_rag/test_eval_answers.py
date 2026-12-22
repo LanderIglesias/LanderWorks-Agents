@@ -372,6 +372,15 @@ def test_anchor_needs_question_and_role_and_author_review(tmp_path, monkeypatch)
             ea.load_anchor(spec)
 
 
+def test_anchor_from_versioned_results_keeps_its_cited_text():
+    row = rec("d1", "C3", "Anchor answer [1].") | {"grade": "correcta"}
+    row["grade_claude"] = {"grade": "correcta", "citations": {"1": "sí"}, "reason": "r"}
+    anchor = ea._versioned(row)  # así está en results/: sin el texto de los no citados
+    assert "text" not in anchor["blocks"][1]
+    blind, _ = ea.blind_export([rec("d0", "C3", "A [1].")], [anchor], QS)
+    assert blind["anchors"][0]["cited"] == [{"n": 1, "text": row["blocks"][0]["text"]}]
+
+
 # --- revisión del autor ----------------------------------------------------------------
 
 

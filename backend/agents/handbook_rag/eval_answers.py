@@ -367,7 +367,8 @@ Salida: una lista JSON con un objeto por ítem, \
 
 def blind_item(record: dict, q: Question) -> dict:
     """Lo que ve el corrector de una respuesta: nada de config, rol ni otras notas."""
-    texts = {b["n"]: b["text"] for b in record["blocks"]}  # en C0, la ventana entera
+    # En C0, la ventana entera. Un ancla sale de results/, donde solo los citados llevan texto
+    texts = {b["n"]: b["text"] for b in record["blocks"] if "text" in b}
     return {
         "question": q.question,
         "expected": [[ev.quote for ev in part] for part in q.parts],
