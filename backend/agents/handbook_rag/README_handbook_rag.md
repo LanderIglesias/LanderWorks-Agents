@@ -242,7 +242,7 @@ La ronda 2 se corrigió con conocimiento del ajuste, y con los mismos identifica
 
 ### Test (C0, C3, C5 y C6)
 
-Una sola ejecución con todo congelado (`eval/freeze_answers.json`): 80 respuestas por configuración, 60 «debe responder» y 20 «debe negarse». C0 son ventanas con búsqueda semántica; C3, secciones con búsqueda híbrida; C5, C3 con reordenado; C6, C5 con división de la pregunta. Todos los datos están en `results/answers_test.json`.
+Una sola ejecución con todo congelado (`eval/freeze_answers.json`): 80 respuestas por configuración, 60 «debe responder» y 20 «debe negarse». C0 son ventanas con búsqueda semántica; C3, secciones con búsqueda híbrida; C5, C3 con reordenado; C6, C5 con división de la pregunta. Las respuestas, las notas y las métricas de cada una están en `results/answers_test.json`, sin el texto de los fragmentos.
 
 Desarrollo y test se publican por separado y no son comparables entre sí: son preguntas distintas, de distinto tamaño, y desarrollo se usó para decidir el prompt.
 
@@ -325,4 +325,4 @@ Negativas indebidas: se negó con la evidencia en el contexto. Sin evidencia en 
 
 ## Fuente y licencia
 
-El contenido es el [manual de GitLab](https://gitlab.com/gitlab-com/content-sites/handbook), publicado en [handbook.gitlab.com](https://handbook.gitlab.com). Su `LICENSE` es MIT, pero habla de "software" y no está claro que cubra el texto. Por eso el manual no se copia entero al repositorio: lo descarga `download.py`. Lo que sí se versiona son citas cortas en las preguntas y los sondeos y, desde la fase 3a, el texto de las secciones que cita cada respuesta (`results/answers_*.json`: 199 fragmentos distintos, unas 46.000 palabras), para que las notas se puedan comprobar.
+El contenido es el [manual de GitLab](https://gitlab.com/gitlab-com/content-sites/handbook), publicado en [handbook.gitlab.com](https://handbook.gitlab.com). Su `LICENSE` es MIT, pero habla de "software" y no está claro que cubra el texto. Por eso el manual no se copia entero al repositorio: lo descarga `download.py`. Lo que sí se versiona son citas cortas en las preguntas y los sondeos, y las respuestas que genera el modelo. Los resultados versionados conservan la ruta y el ancla de cada cita, no el texto; para auditar una nota, descarga el manual con el script y comprueba la sección. En C0 el ancla es la del principio de la ventana, que puede abarcar varias secciones.

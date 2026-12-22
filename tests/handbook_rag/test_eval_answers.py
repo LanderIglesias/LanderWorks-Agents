@@ -299,6 +299,12 @@ def write_blind_run(tmp_path, monkeypatch, records, grades_for):
     return blind, grades
 
 
+def write_answers(data_dir, tag, records):
+    data_dir.mkdir(exist_ok=True)
+    lines = "".join(json.dumps(r) + "\n" for r in records)
+    (data_dir / f"answers_{tag}.jsonl").write_text(lines, encoding="utf-8")
+
+
 def test_validate_grades_reports_missing_and_out_of_vocabulary(tmp_path, monkeypatch):
     records = [rec("d0", "C3", "Answer [1]."), rec("d1", "C3", "Other [1].")]
     records.append(rec("u0", "C3", ans.REFUSAL, cites=(), must=False, role="employee"))
@@ -326,9 +332,8 @@ def test_unblind_writes_and_refuses_to_overwrite_author_review(tmp_path, monkeyp
     out = tmp_path / "results" / "answers_t.json"
     rows = json.loads(out.read_text(encoding="utf-8"))["rows"]
     assert [r["grade_claude"]["grade"] for r in rows] == ["correcta", "correcta"]
-    cited, other = rows[0]["blocks"]  # solo se versiona el texto de los bloques citados
-    assert "needle" in cited["text"] and "text" not in other
-    assert other["path"] == PATH and other["n"] == 2
+    # el texto del manual no se versiona: de cada bloque quedan n, ruta y ancla
+    assert rows[0]["blocks"] == [{"n": n, "path": PATH, "anchor": f"s{n}"} for n in (1, 2)]
     rows[0]["reviewed_by_author"] = True
     out.write_text(json.dumps({"tag": "t", "rows": rows}), encoding="utf-8")
     with pytest.raises(SystemExit):
@@ -361,6 +366,8 @@ def test_rubric_carries_the_literal_criterion():
 
 def test_anchor_needs_question_and_role_and_author_review(tmp_path, monkeypatch):
     monkeypatch.setattr(ea, "RESULTS_DIR", tmp_path)
+    monkeypatch.setattr(ea, "DATA_DIR", tmp_path / "data")
+    write_answers(tmp_path / "data", "a", [rec("d0", "C3", "A [1].")])
     reviewed = rec("d0", "C3", "A [1].") | {"grade": "correcta", "reviewed_by_author": True}
     unreviewed = rec("d1", "C3", "B [1].") | {"grade": "parcial"}
     changed = rec("u0", "C3", "C [1].") | {"reviewed_by_author": True, "changed_by_author": True}
@@ -372,13 +379,21 @@ def test_anchor_needs_question_and_role_and_author_review(tmp_path, monkeypatch)
             ea.load_anchor(spec)
 
 
-def test_anchor_from_versioned_results_keeps_its_cited_text():
-    row = rec("d1", "C3", "Anchor answer [1].") | {"grade": "correcta"}
+def test_anchor_takes_its_cited_text_from_data(tmp_path, monkeypatch):
+    monkeypatch.setattr(ea, "RESULTS_DIR", tmp_path)
+    monkeypatch.setattr(ea, "DATA_DIR", tmp_path / "data")
+    generated = rec("d1", "C3", "Anchor answer [1].")
+    row = generated | {"grade": "correcta", "reviewed_by_author": True}
     row["grade_claude"] = {"grade": "correcta", "citations": {"1": "sí"}, "reason": "r"}
-    anchor = ea._versioned(row)  # así está en results/: sin el texto de los no citados
-    assert "text" not in anchor["blocks"][1]
+    versioned = {"tag": "a", "rows": [ea._versioned(row)]}  # results/ no lleva texto
+    (tmp_path / "answers_a.json").write_text(json.dumps(versioned), encoding="utf-8")
+    with pytest.raises(SystemExit):  # sin data/ no se puede enseñar la sección citada
+        ea.load_anchor("a:d1|people_manager")
+    write_answers(tmp_path / "data", "a", [generated])
+    anchor = ea.load_anchor("a:d1|people_manager")
     blind, _ = ea.blind_export([rec("d0", "C3", "A [1].")], [anchor], QS)
-    assert blind["anchors"][0]["cited"] == [{"n": 1, "text": row["blocks"][0]["text"]}]
+    assert blind["anchors"][0]["cited"] == [{"n": 1, "text": generated["blocks"][0]["text"]}]
+    assert blind["anchors"][0]["grade"] == "correcta"
 
 
 # --- revisión del autor ----------------------------------------------------------------

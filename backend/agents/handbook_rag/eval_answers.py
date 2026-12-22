@@ -367,8 +367,7 @@ Salida: una lista JSON con un objeto por ítem, \
 
 def blind_item(record: dict, q: Question) -> dict:
     """Lo que ve el corrector de una respuesta: nada de config, rol ni otras notas."""
-    # En C0, la ventana entera. Un ancla sale de results/, donde solo los citados llevan texto
-    texts = {b["n"]: b["text"] for b in record["blocks"] if "text" in b}
+    texts = {b["n"]: b["text"] for b in record["blocks"]}  # en C0, la ventana entera
     return {
         "question": q.question,
         "expected": [[ev.quote for ev in part] for part in q.parts],
@@ -444,11 +443,9 @@ def apply_grades(records: list[dict], key: dict, grades: list[dict]) -> list[dic
 
 
 def _versioned(row: dict) -> dict:
-    """Lo que va a results/: el texto solo de los bloques citados, para auditar la fidelidad.
-    Los demás conservan n, ruta y ancla; su texto sigue en data/answers_{tag}.jsonl."""
-    cited = {c["n"] for c in row["citations"]}
-    blocks = [b if b["n"] in cited else {k: v for k, v in b.items() if k != "text"}
-              for b in row["blocks"]]  # fmt: skip
+    """Lo que va a results/: los bloques con n, ruta y ancla, sin el texto del manual (su
+    licencia no es clara), que sigue en data/answers_{tag}.jsonl."""
+    blocks = [{k: v for k, v in b.items() if k != "text"} for b in row["blocks"]]
     return row | {"blocks": blocks}
 
 
@@ -459,7 +456,8 @@ def _read_json(path: Path):
 
 
 def load_anchor(spec: str) -> dict:
-    """`TAG:QID|ROL` → la fila revisada por el autor en results/answers_{TAG}.json."""
+    """`TAG:QID|ROL` → la fila revisada por el autor en results/answers_{TAG}.json, con el
+    texto de sus bloques, que solo está en data/."""
     tag, _, ref = spec.partition(":")
     rows = _read_json(RESULTS_DIR / f"answers_{tag}.json")["rows"]
     found = [r for r in rows if r["key"].rsplit("|", 1)[0] == ref]  # pregunta y rol exactos
@@ -469,7 +467,10 @@ def load_anchor(spec: str) -> dict:
         raise SystemExit(f"Ancla {spec}: el autor no la ha revisado")
     if found[0].get("changed_by_author"):  # el motivo es el de Claude y ya no la explica
         raise SystemExit(f"Ancla {spec}: el autor cambió la nota; elige otra")
-    return found[0]
+    generated = {r["key"]: r for r in read_jsonl(DATA_DIR / f"answers_{tag}.jsonl")}
+    if found[0]["key"] not in generated:
+        raise SystemExit(f"Ancla {spec}: falta en data/answers_{tag}.jsonl, que lleva el texto")
+    return found[0] | {"blocks": generated[found[0]["key"]]["blocks"]}
 
 
 def blind(tag: str, anchor_specs: list[str]) -> None:
