@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Handbook RAG</title>
+<meta name="description" content="Answers from GitLab's public handbook, with the section each one comes from.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="app.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header>
+  <div class="in">
+    <div class="bar">
+      <h1>Handbook RAG</h1>
+      <p>Answers from GitLab's public handbook, with the section each one comes from.</p>
+      <div class="role">
+        <label for="role">Viewing as</label>
+        <select id="role" autocomplete="off"></select>
+      </div>
+    </div>
+    <div class="shelf">
+      <b id="shelf-label">This role can search</b>
+      <ul id="shelf" aria-labelledby="shelf-label"></ul>
+      <span>Simulated role · all content is public</span>
+    </div>
+    <form id="form">
+      <label for="question">Your question</label>
+      <div class="field">
+        <textarea id="question" rows="1" autocomplete="off" placeholder="Ask about time off, Slack, code review…"></textarea>
+        <button id="submit">Ask</button>
+      </div>
+    </form>
+  </div>
+</header>
+<main class="in">
+  <noscript><p>This page needs JavaScript to ask questions.</p></noscript>
+  <section id="examples" aria-labelledby="examples-title" hidden>
+    <h2 id="examples-title">Try one of these</h2>
+    <ul id="example-list"></ul>
+  </section>
+  <div id="result" aria-live="polite" tabindex="-1"></div>
+  <div id="panel"></div>
+  <button id="again" class="link" type="button" hidden>Show the examples again</button>
+</main>
+<footer>
+  <div class="in"><span id="index"></span>Roles are simulated: all of this content is public. Source: <a href="https://handbook.gitlab.com/" rel="noopener noreferrer">GitLab Handbook</a>. Not affiliated with GitLab.</div>
+</footer>
+</body>
+</html>

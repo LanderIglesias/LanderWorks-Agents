@@ -1,5 +1,7 @@
 """La API: forma de la respuesta, caché, entradas inválidas y errores sin detalles internos."""
 
+import re
+
 import httpx
 import openai
 import psycopg
@@ -165,7 +167,14 @@ def test_index_of_another_kind_gives_503(api, meta):
 def test_meta_lists_roles_examples_and_index(api):
     body = api.client.get("/api/meta").json()
     assert [r["id"] for r in body["roles"]] == list(ROLES)
-    assert {"id": "finance_legal", "label": "Finance & Legal"} in body["roles"]
+    assert body["roles"][3] == {
+        "id": "finance_legal",
+        "label": "Finance & Legal",
+        "groups": ["general", "finance-legal"],
+    }
+    # la página pinta estas carpetas: salen de access.yml, no de una copia en el JS
+    assert {r["id"]: r["groups"] for r in body["roles"]} == ROLES
+    assert {g["id"] for g in body["groups"]} == set(access.FOLDERS.values())
     assert len(body["examples"]) == 5
     assert all(e["role"] in ROLES for e in body["examples"])
     assert body["index"] == {"commit": "c1", "indexed_at": "2026-12-09T11:30:42+00:00"}
@@ -198,3 +207,28 @@ def test_security_headers(api):
         )
         assert r.headers["x-content-type-options"] == "nosniff"
         assert r.headers["cache-control"] == "no-store"
+
+
+def test_page_is_served_without_inline_or_external_code(api):
+    page = api.client.get("/")
+    assert page.status_code == 200
+    assert "default-src 'none'" in page.headers["content-security-policy"]
+    html = page.text
+    assert not re.search(r"<style|\sstyle=|\son\w+=|javascript:", html, re.I)
+    assert re.findall(r"<script[^>]*>[^<]*</script>", html) == [
+        '<script src="app.js" defer></script>'
+    ]
+    links = re.findall(r'(?:src|href)="([^"]+)"', html)
+    external = [u for u in links if "//" in u]
+    assert external == ["https://handbook.gitlab.com/"]
+    for local in set(links) - set(external):
+        assert api.client.get(f"/{local}").status_code == 200
+
+
+def test_page_script_never_parses_html(api):
+    script = api.client.get("/app.js")
+    assert script.status_code == 200
+    banned = (
+        r"innerHTML|outerHTML|insertAdjacentHTML|document\.write|DOMParser|\beval\b|new Function"
+    )
+    assert not re.search(banned, script.text)

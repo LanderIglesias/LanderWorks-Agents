@@ -9,6 +9,7 @@ elige quien pregunta; el servidor lo traduce a grupos y el cliente no puede envi
 import logging
 import time
 from contextlib import asynccontextmanager
+from pathlib import Path
 from typing import Annotated, Literal
 
 import openai
@@ -16,6 +17,7 @@ import psycopg
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, StringConstraints
 
 from . import access, cache, db
@@ -27,6 +29,7 @@ log = logging.getLogger(__name__)
 
 CONFIG = "C3"
 MAX_QUESTION_CHARS = 500
+STATIC = Path(__file__).with_name("static")
 MAX_EMBEDDING_USD = 0.01  # por proceso: unas decenas de miles de preguntas
 
 LABELS = {
@@ -34,6 +37,13 @@ LABELS = {
     "engineer": "Engineer",
     "people_manager": "People manager",
     "finance_legal": "Finance & Legal",
+    "security": "Security",
+}
+GROUP_LABELS = {
+    "general": "General",
+    "engineering": "Engineering",
+    "people": "People",
+    "finance-legal": "Finance & Legal",
     "security": "Security",
 }
 # De desarrollo, entre las que C3 respondió bien y sin cambiar de contestar a negarse en 5
@@ -177,8 +187,11 @@ def create_app(*, connect=db.connect, embed=None, generate: Generate = ollama_ge
             index = {"commit": data.get("commit"), "indexed_at": data.get("indexed_at")}
         except (psycopg.Error, IndexNotReady) as e:
             log.warning("Sin índice: %s", e)
-        roles = [{"id": r, "label": LABELS[r]} for r in access.ROLES]
-        return {"roles": roles, "examples": EXAMPLES, "index": index}
+        roles = [
+            {"id": r, "label": LABELS[r], "groups": access.groups_for_role(r)} for r in access.ROLES
+        ]
+        groups = [{"id": g, "label": label} for g, label in GROUP_LABELS.items()]
+        return {"roles": roles, "groups": groups, "examples": EXAMPLES, "index": index}
 
     # ponytail: dos preguntas iguales a la vez generan dos veces; un cerrojo por clave si importa
     @app.post("/api/ask")
@@ -211,6 +224,7 @@ def create_app(*, connect=db.connect, embed=None, generate: Generate = ollama_ge
                 cache.put(conn, key, version, result)
             return result | {"cached": False}
 
+    app.mount("/", StaticFiles(directory=STATIC, html=True))  # al final: no tapa /api
     return app
 
 
