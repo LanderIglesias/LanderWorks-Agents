@@ -27,3 +27,10 @@ Diseño y plan aprobados por el autor el 2026-12-23, con ejecución en la sesió
 - Congelado (nota 3): `freeze_answers.json` está versionado y el test falla si falta. `answer_params` da el dict entero congelado, en el test y con `eval_answers freeze` contra las bases reales («Ya congelado con estos parámetros: 9fd9d22f0932»).
 - Ruling: `cache.py` lee `access.PERMISSIONS_SHA256` del módulo en vez de importar el valor, para que la caché y la comprobación del 503 miren siempre el mismo — coste si mal: ninguno.
 - `handbook_dev` tiene 57.571 fragmentos y los permisos actuales: no hace falta reindexar.
+
+## Task 4: API
+
+- `test_index_with_other_permissions_gives_503`: con otro hash en el índice, 503 aunque hubiera una respuesta guardada y sin llamar al modelo; al reindexar con los permisos cargados vuelve a 200. Hay otro test para el caso contrario: cambia el hash cargado y no el índice.
+- Ruling: el 422 tiene un texto fijo. El de FastAPI repite lo recibido, y con un surrogate suelto (`\ud800`) no podía codificarlo y daba 500 — coste si mal: el mensaje no dice qué campo falla.
+- Ruling: con Postgres parado, `/api/meta` responde 200 con `index: null`, para que la página se abra y pueda enseñar el error — coste si mal: ninguno.
+- `security-audit` en modo guía: los límites son petición → rol, texto del manual → modelo → página, y caché entre roles. Sin auditoría completa: es local, sin autenticación ni datos privados.

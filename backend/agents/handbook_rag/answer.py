@@ -291,7 +291,7 @@ def answer(
 def _client():
     from openai import OpenAI  # solo al usar el modelo local
 
-    return OpenAI(base_url=OLLAMA_URL, api_key="ollama")
+    return OpenAI(base_url=OLLAMA_URL, api_key="ollama", timeout=120)
 
 
 def ollama_generate(system: str, user: str) -> Generation:
