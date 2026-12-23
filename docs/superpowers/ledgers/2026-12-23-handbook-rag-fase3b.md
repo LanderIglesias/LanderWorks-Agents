@@ -34,3 +34,10 @@ Diseño y plan aprobados por el autor el 2026-12-23, con ejecución en la sesió
 - Ruling: el 422 tiene un texto fijo. El de FastAPI repite lo recibido, y con un surrogate suelto (`\ud800`) no podía codificarlo y daba 500 — coste si mal: el mensaje no dice qué campo falla.
 - Ruling: con Postgres parado, `/api/meta` responde 200 con `index: null`, para que la página se abra y pueda enseñar el error — coste si mal: ninguno.
 - `security-audit` en modo guía: los límites son petición → rol, texto del manual → modelo → página, y caché entre roles. Sin auditoría completa: es local, sin autenticación ni datos privados.
+
+## Task 5: fugas de extremo a extremo
+
+- 9 tests pasan a la primera, como preveía el plan, porque la Task 4 ya trae el comportamiento. Para probar que detectan fugas se rompió el código a propósito y se restauró:
+  - clave sin el rol: fallan `test_answer_with_permission_is_not_reused_without_it` y `test_every_role_keeps_its_own_cache`;
+  - clave sin los permisos cargados: no falla ninguno de estos, porque el 503 también lo impide (dos barreras); lo detectan los de `test_cache.py`;
+  - sin ninguna de las dos barreras: falla `test_folder_restricted_later_does_not_serve_the_old_answer`.
