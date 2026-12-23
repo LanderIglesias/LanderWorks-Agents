@@ -42,6 +42,12 @@ state those conditions.
 
 # [n] o [n, m]; 【1】, (1) y [1-3] no son citas
 _CITATION = re.compile(r"( ?)\[(\d+(?:\s*,\s*\d+)*)\]")  # con el espacio previo
+# Lo que hay dentro de código marcado no es cita: bloque cercado (sin cierre, llega hasta el
+# final) o código en línea dentro de un párrafo
+_CODE = re.compile(
+    r"(?ms)^ {0,3}(`{3,})[^`\n]*\n.*?(?:^ {0,3}\1`*[ \t]*$|\Z)"
+    r"|(?<!`)(`+)(?!`)(?:(?!\n[ \t]*\n).)+?(?<!`)\2(?!`)"
+)
 
 Count = Callable[[str], int]
 
@@ -120,6 +126,39 @@ def render_context(blocks: list[Block]) -> str:
     return "<handbook>\n" + "\n\n".join(b.text for b in blocks) + "\n</handbook>"
 
 
+def _split_code(text: str) -> list[tuple[str, bool]]:
+    """Tramos (texto, es código marcado) que, unidos, dan el texto original."""
+    out, end = [], 0
+    for m in _CODE.finditer(text):
+        out += [(text[end : m.start()], False), (m[0], True)]
+        end = m.end()
+    return [part for part in [*out, (text[end:], False)] if part[0]]
+
+
+def segments(text: str) -> list[dict]:
+    """La respuesta troceada para la interfaz, que así no repite la regla de citas."""
+    out: list[dict] = []
+    for part, is_code in _split_code(text):
+        if is_code:
+            block = part.lstrip(" ").startswith("```") and "\n" in part
+            if block:
+                body = part.split("\n", 1)[1]
+                code = re.sub(r"(?:^|\n) {0,3}`{3,}[ \t]*\Z", "", body)
+            else:
+                code = part.strip("`")
+            out.append({"kind": "code", "text": code, "block": block})
+            continue
+        end = 0
+        for m in _CITATION.finditer(part):
+            if before := part[end : m.start()] + m[1]:
+                out.append({"kind": "text", "text": before})
+            out.append({"kind": "cite", "ns": [int(n) for n in m[2].split(",")]})
+            end = m.end()
+        if part[end:]:
+            out.append({"kind": "text", "text": part[end:]})
+    return out
+
+
 def apply_citations(raw: str, blocks: list[Block]) -> tuple[str, list[Citation], bool]:
     """(texto sin las citas inválidas, citas válidas en orden de aparición, había alguna cita)."""
     by_n = {b.n: b for b in blocks}
@@ -134,7 +173,12 @@ def apply_citations(raw: str, blocks: list[Block]) -> tuple[str, list[Citation],
         # una cita inválida se va con su espacio previo; la sangría del markdown no se toca
         return f"{match[1]}[{', '.join(map(str, valid))}]" if valid else ""
 
-    text, found = _CITATION.subn(keep, raw)
+    text, found = "", 0
+    for part, is_code in _split_code(raw):
+        if not is_code:
+            part, n = _CITATION.subn(keep, part)
+            found += n
+        text += part
     return text.strip(), list(seen.values()), found > 0
 
 

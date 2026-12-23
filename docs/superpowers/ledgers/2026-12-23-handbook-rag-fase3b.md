@@ -1,0 +1,16 @@
+# Ledger — plan: docs/superpowers/plans/2026-12-23-handbook-rag-fase3b.md
+
+Diseño y plan aprobados por el autor el 2026-12-23, con ejecución en la sesión y revisión independiente al final.
+
+## Antes de empezar
+
+- Interfaces entre tareas: 1→4 (`segments`), 3→4 (`cache.*`, `PERMISSIONS_SHA256`, `generation_params`), 4→5 y 4→6 (`create_app`, forma de `/api/ask`). Sin conflictos.
+- Ruling: el ledger es este archivo versionado, como en las fases 2 y 3a, y no un `progress.md` sin versionar — coste si mal: ninguno.
+- Permisos: el 503 cuando el hash del índice y el de `access.yml` cargado no coinciden es el mecanismo provisional hasta que la fase 4 construya `sync`.
+- Notas del autor que amplían el plan: el test de la congelación compara el dict entero, no un subconjunto (Task 3); el 503 por permisos vuelve a 200 al reindexar (Task 4); comprobar que `**` dentro de código no se toca (Task 6); `/code-review` centrado en la regex de código, la clave de caché, la CSP y el cambio de rol (Task 7).
+
+## Task 1: citas dentro de código
+
+- `[n]` pegado a una palabra sin comillas invertidas sigue siendo cita: de las 413 citas generadas en la 3a, 1 iba pegada («for the year[2].») y era una cita normal. Solo se excluye el código marcado, en línea o en bloque; un bloque sin cerrar llega hasta el final.
+- Comprobación con el código ya cambiado: las 390 respuestas de la 3a (35 + 35 + 320), con 20 tramos de código, dan **0 distintas** en texto, citas y negativa. Las cifras publicadas de la 3a no cambian.
+- Tests RED→GREEN en `test_answer.py`.
