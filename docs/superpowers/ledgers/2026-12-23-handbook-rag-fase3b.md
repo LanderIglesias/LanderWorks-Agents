@@ -20,3 +20,10 @@ Diseño y plan aprobados por el autor el 2026-12-23, con ejecución en la sesió
 - `read_jsonl`: dos tests RED→GREEN (corte multibyte al final, byte roto en medio).
 - `run()`: seis tests. Sin congelado, el test se para tras conectar y no deja ningún archivo, tampoco `run_test.json`. Al quitar `check_frozen` de `run()` fallan dos; restaurado, pasan.
 - Ruling: se añade `test_run_test_when_frozen_checks_first`, que no estaba en el plan, para fijar el orden congelado → búsqueda → generación — coste si mal: ninguno.
+
+## Task 3: caché
+
+- Hash de permisos (nota 2 del autor): el índice ya guardaba `permissions_sha256` con este mismo cálculo. `PERMISSIONS_SHA256` da el mismo valor (`91ca518e…`) que el congelado y que `handbook_dev`, así que no hay dos nombres ni dos algoritmos, y la 3b no invalida nada por cambiar el hash.
+- Congelado (nota 3): `freeze_answers.json` está versionado y el test falla si falta. `answer_params` da el dict entero congelado, en el test y con `eval_answers freeze` contra las bases reales («Ya congelado con estos parámetros: 9fd9d22f0932»).
+- Ruling: `cache.py` lee `access.PERMISSIONS_SHA256` del módulo en vez de importar el valor, para que la caché y la comprobación del 503 miren siempre el mismo — coste si mal: ninguno.
+- `handbook_dev` tiene 57.571 fragmentos y los permisos actuales: no hace falta reindexar.

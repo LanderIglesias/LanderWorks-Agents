@@ -1,11 +1,15 @@
 """Qué grupo protege cada carpeta y qué grupos ve cada rol. Falla cerrado."""
 
+import hashlib
 from pathlib import Path
 
 import yaml
 
 ACCESS_FILE = Path(__file__).with_name("access.yml")
-_config = yaml.safe_load(ACCESS_FILE.read_text(encoding="utf-8"))
+# read_text unifica los saltos de línea: mismo hash en Windows y en Linux
+_text = ACCESS_FILE.read_text(encoding="utf-8")
+PERMISSIONS_SHA256 = hashlib.sha256(_text.encode()).hexdigest()  # de lo cargado, no del disco
+_config = yaml.safe_load(_text)
 ROLES: dict[str, list[str]] = _config["roles"]
 FOLDERS: dict[str, str] = _config["folders"]
 

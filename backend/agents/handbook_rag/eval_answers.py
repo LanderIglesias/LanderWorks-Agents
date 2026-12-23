@@ -23,7 +23,6 @@ tabla en Markdown.
 
 import argparse
 import gc
-import hashlib
 import json
 import random
 import re
@@ -79,19 +78,7 @@ def answer_jobs(questions: list[Question], configs: list[str]) -> list[Job]:
 
 
 def answer_params(conns: dict, configs: list[str]) -> dict:
-    return run_params(conns, configs) | {
-        "limit": ans.CONTEXT_LIMIT,
-        "answer_model": ans.ANSWER_MODEL,
-        "answer_prompt_sha256": hashlib.sha256(ans.ANSWER_PROMPT.encode()).hexdigest(),
-        "refusal": ans.REFUSAL,
-        "temperature": ans.TEMPERATURE,
-        "seed": ans.SEED,
-        "max_tokens": ans.MAX_TOKENS,
-        "reasoning_effort": ans.REASONING_EFFORT,
-        "context_max_chunks": ans.MAX_CONTEXT_CHUNKS,
-        "context_max_tokens": ans.MAX_CONTEXT_TOKENS,
-        "tokenizer": ans.TOKENIZER,
-    }
+    return run_params(conns, configs) | ans.generation_params()
 
 
 def context_hit(blocks: list[dict], q: Question) -> int:

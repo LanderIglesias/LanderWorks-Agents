@@ -8,6 +8,7 @@ import pytest
 
 from backend.agents.handbook_rag import answer as ans
 from backend.agents.handbook_rag import eval_answers as ea
+from backend.agents.handbook_rag import evaluate
 from backend.agents.handbook_rag.answer import Generation
 from backend.agents.handbook_rag.evalset import Evidence, Question
 from backend.agents.handbook_rag.evaluate import check_frozen, freeze_record, questions_digest
@@ -179,6 +180,15 @@ def test_params_change_when_prompt_changes(monkeypatch):
     monkeypatch.setattr(ans, "ANSWER_PROMPT", ans.ANSWER_PROMPT + " Be brief.")
     after = ea.answer_params({}, ea.TEST_CONFIGS)
     assert before["answer_prompt_sha256"] != after["answer_prompt_sha256"]
+
+
+def test_answer_params_are_exactly_the_frozen_ones(monkeypatch):
+    # sin saltarlo si falta el archivo: está versionado y su ausencia es un error
+    frozen = json.loads(ea.ANSWER_FREEZE_FILE.read_text(encoding="utf-8"))["params"]
+    monkeypatch.setattr(evaluate, "read_meta", lambda index: frozen["indexes"][index])
+    params = ea.answer_params({i: i for i in frozen["indexes"]}, ea.TEST_CONFIGS)
+    assert evaluate.frozen_params(params) == frozen
+    assert ans.generation_params() == {k: frozen[k] for k in ans.generation_params()}
 
 
 def test_freeze_is_idempotent_when_params_match(tmp_path):
