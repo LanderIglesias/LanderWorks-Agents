@@ -38,7 +38,7 @@ Que un entrevistador pueda usar en local lo que ya está evaluado: elegir un rol
 ## Precisiones de Claude (por aprobar)
 
 1. **El hash de permisos de la clave es el del `access.yml` que ha cargado el servidor, no solo el del índice.** El del índice se queda en el valor antiguo hasta reindexar, y el `sync` que obligaría a recalcular es de la fase 4 y no existe. Si los dos hashes no coinciden, la API responde 503 en vez de contestar con permisos a medias. Un cambio en `access.yml` exige reindexar y reiniciar.
-2. **La clave incluye todos los metadatos del índice** (commit, permisos, `chunker_version`, modelo de embeddings, dimensiones, fecha) y los parámetros de búsqueda. Así un reindexado con el mismo commit también invalida.
+2. **La clave incluye todos los metadatos del índice** (commit, permisos, `chunker_version`, modelo de embeddings, dimensiones, fecha) y los parámetros de búsqueda. Así un reindexado con el mismo commit también invalida. Desde la revisión de la Task 7 incluye además un hash del código que construye la respuesta, para que corregir la regla de citas no deje servidas respuestas viejas.
 3. **No se guardan** las respuestas vacías o truncadas, ni las generadas mientras cambiaba el índice. Al arrancar se borran las entradas de versiones anteriores.
 4. **La frase sobre C5 y C6 dice «in answers».** El reordenado sí mejoró el orden de la búsqueda en la fase 2 (MRR@10 de 0,72 a 0,86); decir que no demostró mejora, sin más, contradiría el README.
 5. **Tiempos:** embedding de la pregunta, búsqueda (Postgres y montaje del contexto) y generación. Separar la búsqueda densa de la léxica obligaría a tocar `search()`.

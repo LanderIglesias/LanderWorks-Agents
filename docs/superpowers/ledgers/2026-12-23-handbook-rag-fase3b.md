@@ -57,3 +57,26 @@ Diseño y plan aprobados por el autor el 2026-12-23, con ejecución en la sesió
 - Límite conocido: cambiar de rol cancela la espera en la página, pero Ollama termina la generación abandonada antes de empezar la siguiente.
 - Ruling: se añade «Show the examples again», que no estaba en la maqueta; sin él solo se volvía a los ejemplos recargando o cambiando de rol — coste si mal: borrar un botón.
 - `impeccable detect` sin hallazgos y Lighthouse (accesibilidad, sobre la respuesta) 100. Crítica propia, sin revisor aparte.
+
+## Task 7: README y cierre
+
+- Resuelto lo pendiente de la Task 6: `_client()` lleva `max_retries=0`, aprobado por el autor (`test_model_client_does_not_retry`, RED→GREEN). Un intento de generación espera como mucho 120 s antes del 503. Es transporte: no entra en `generation_params()` ni en el congelado.
+- `splitter.py` conserva los reintentos por defecto. C3 no divide la pregunta, así que la API no lo usa, y es parte de lo medido en la 3a.
+- **No-determinación (2026-12-23):** 18 de 35 respuestas de desarrollo cambiaron de texto con el contexto idéntico en las 35. Está en el README, con lo que implica para las tablas de la 3a (una sola ejecución) y para la caché (fija la primera respuesta, aunque sea mala).
+- Ruling: la captura del README se corta antes de los tiempos. La respuesta era una guardada de la ronda 2 y «Search 0.00 s» no era una medida; el pie lo dice — coste si mal: cambiar la imagen.
+- **Generación nueva a través de la página: pendiente por GPU ocupada.** La página se verificó con búsqueda real y respuestas guardadas; con Ollama real solo hay una respuesta completa (174 s, con la GPU saturada) y el error con Ollama parado.
+
+### `/code-review` medio frente a `feat/handbook-rag-fase3a`
+
+Sin defectos en la CSP ni en el cambio de rol. Cada hallazgo se reprodujo antes de corregirlo, con tests RED→GREEN salvo donde se indica:
+
+- **La caché no cambiaba con el código.** Corregir la regla de citas dejaba servidas las respuestas viejas. `version()` incluye ahora un hash de `access.py`, `answer.py`, `api.py`, `retrieve.py` y `search.py`. Ruling: un hash y no un número que haya que acordarse de subir — coste si mal: se regeneran respuestas tras cambiar un comentario.
+- **Regex de código, citas perdidas:** una comilla suelta en un elemento de lista llegaba hasta el siguiente, y un bloque cerrado con «``` [1]» se tragaba el resto. **Citas falsas:** un bloque sangrado 4 espacios o más con una línea en blanco no se reconocía. **Interfaz:** un código en línea de dos líneas perdía la primera.
+- Ruling: `~~~` sigue sin contar como código. La regla aprobada habla de comillas invertidas y hay 0 usos en las 390 respuestas — coste si mal: un índice borrado o una cita de más en esa respuesta.
+- **Peticiones desde otra web:** `/api/ask` exige `Content-Type: application/json`. Con el FastAPI fijado (0.115.6) aceptaba un cuerpo sin tipo, que un navegador puede mandar a otro origen; el entorno local (0.138.0) ya lo rechazaba. El test falla con 0.115.6 sin el arreglo y pasa con él.
+- Recomprobado con la regex nueva: 0 distintas de 390, así que las cifras de la 3a no cambian. Recorrido del navegador repetido a 1280 y 375 px, sin cambios.
+
+### Tests y CI
+
+- `tests/handbook_rag` completa con Docker: todo pasa y nada se salta. También con las versiones fijadas de la CI, donde solo se salta `test_rerank.py:45`, que necesita `torch`.
+- **Pendiente de decidir, bloquea el PR de la 3a:** la CI instala juntos `requirements.txt` (`tiktoken==0.8.0`) y el de este módulo (`tiktoken==0.12.0`, desde `553d6194`, de la 3a), y pip se niega. Propuesta: 0.8.0 en este módulo. Da los mismos tokens que 0.12.0 en los 2.678 fragmentos de las 390 respuestas, así que el congelado no cambia.

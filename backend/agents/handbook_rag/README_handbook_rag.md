@@ -1,8 +1,8 @@
 # Handbook RAG
 
-> **English summary.** Question answering with citations over GitLab's public handbook (4,616 Markdown files, 57,571 section-based chunks). Phases 1, 2 and 3a are done: it searches, answers with a local `gpt-oss:20b` and cites sections, or refuses with a fixed sentence. **There is no API, UI or public demo yet** (phases 3b to 5). Search is semantic (OpenAI `text-embedding-3-small`, 768 dims, `halfvec` in Postgres + pgvector), keyword (Postgres full-text, ranked with `ts_rank_cd`, which is *not* BM25) or hybrid (Reciprocal Rank Fusion). Five simulated roles see different folders; the role filter runs inside the SQL `WHERE`, before the `LIMIT`, and is covered by leak tests in CI against a real Postgres. Measured on 2026-12-09: 265 MB index, exact dense search p95 24 ms locally, 50/50 citation anchors match the live site, total embedding cost $0.215. The 20 probe questions below were used to choose parameters and say nothing about quality. Phase 2 evaluated retrieval on a frozen test set (60 scored questions, 17 configurations, 0 leaks): hybrid search and question splitting add nothing measurable over semantic search, and the local reranker improves ranking (MRR@10 0.72 → 0.86). Phase 3a evaluated the answers on the frozen test set (4 configurations, 320 answers, 0 leaks), graded blind by Claude with a partial author review (21 of the 60 selected items read). The recommended demo configuration (C3) answers 51 of 60 questions correctly and refuses correctly in 20 of 20; window chunking (C0) gets 38 of 60. Neither the reranker nor question splitting shows a measurable improvement in answers. The prompt missed its own acceptance threshold on the development set (16 of 25, 18 required) and was frozen and published anyway.
+> **English summary.** Question answering with citations over GitLab's public handbook (4,616 Markdown files, 57,571 section-based chunks). Phases 1, 2, 3a and 3b are done: it searches, answers with a local `gpt-oss:20b` and cites sections, or refuses with a fixed sentence, through a local API and web page. **There is no public demo yet** (phase 5). Search is semantic (OpenAI `text-embedding-3-small`, 768 dims, `halfvec` in Postgres + pgvector), keyword (Postgres full-text, ranked with `ts_rank_cd`, which is *not* BM25) or hybrid (Reciprocal Rank Fusion). Five simulated roles see different folders; the role filter runs inside the SQL `WHERE`, before the `LIMIT`, and is covered by leak tests in CI against a real Postgres. Measured on 2026-12-09: 265 MB index, exact dense search p95 24 ms locally, 50/50 citation anchors match the live site, total embedding cost $0.215. The 20 probe questions below were used to choose parameters and say nothing about quality. Phase 2 evaluated retrieval on a frozen test set (60 scored questions, 17 configurations, 0 leaks): hybrid search and question splitting add nothing measurable over semantic search, and the local reranker improves ranking (MRR@10 0.72 → 0.86). Phase 3a evaluated the answers on the frozen test set (4 configurations, 320 answers, 0 leaks), graded blind by Claude with a partial author review (21 of the 60 selected items read). The recommended demo configuration (C3) answers 51 of 60 questions correctly and refuses correctly in 20 of 20; window chunking (C0) gets 38 of 60. Neither the reranker nor question splitting shows a measurable improvement in answers. The prompt missed its own acceptance threshold on the development set (16 of 25, 18 required) and was frozen and published anyway. **Answers are not deterministic**, even with a fixed seed and temperature 0: regenerating the 35 development answers from identical context changed the text of 18, and some questions flipped between answering and refusing. The published answer scores come from a single run and do not estimate that variance; the phase 2 retrieval metrics are not affected.
 
-**Estado: fases 1, 2 y 3a de 5. Busca, responde con citas o se niega, y las dos cosas están evaluadas. Aún no tiene API, caché ni interfaz (fase 3b) ni demo pública (fase 5).** El diseño completo está en [`docs/superpowers/specs/2026-12-07-handbook-rag-design.md`](../../../docs/superpowers/specs/2026-12-07-handbook-rag-design.md). El de la fase 3a, que manda sobre él donde difieren, en [`docs/superpowers/specs/2026-12-17-handbook-rag-fase3a-design.md`](../../../docs/superpowers/specs/2026-12-17-handbook-rag-fase3a-design.md). Planes: [fase 1](../../../docs/superpowers/plans/2026-12-07-handbook-rag-fase1.md), [fase 2](../../../docs/superpowers/plans/2026-12-10-handbook-rag-fase2.md) y [fase 3a](../../../docs/superpowers/plans/2026-12-17-handbook-rag-fase3a.md). Las decisiones de la 3a, con sus motivos, están en su [ledger](../../../docs/superpowers/ledgers/2026-12-17-handbook-rag-fase3a.md).
+**Estado: fases 1, 2, 3a y 3b de 5. Busca y responde con citas o se niega, y las dos cosas están evaluadas. Tiene una API y una página que se ejecutan en local, con caché de respuestas. Aún no tiene demo pública (fase 5).** El diseño completo está en [`docs/superpowers/specs/2026-12-07-handbook-rag-design.md`](../../../docs/superpowers/specs/2026-12-07-handbook-rag-design.md). El de la fase 3a, que manda sobre él donde difieren, en [`docs/superpowers/specs/2026-12-17-handbook-rag-fase3a-design.md`](../../../docs/superpowers/specs/2026-12-17-handbook-rag-fase3a-design.md). El de la 3b, en [`docs/superpowers/specs/2026-12-23-handbook-rag-fase3b-design.md`](../../../docs/superpowers/specs/2026-12-23-handbook-rag-fase3b-design.md). Planes: [fase 1](../../../docs/superpowers/plans/2026-12-07-handbook-rag-fase1.md), [fase 2](../../../docs/superpowers/plans/2026-12-10-handbook-rag-fase2.md), [fase 3a](../../../docs/superpowers/plans/2026-12-17-handbook-rag-fase3a.md) y [fase 3b](../../../docs/superpowers/plans/2026-12-23-handbook-rag-fase3b.md). Las decisiones, con sus motivos, están en los ledgers de la [3a](../../../docs/superpowers/ledgers/2026-12-17-handbook-rag-fase3a.md) y la [3b](../../../docs/superpowers/ledgers/2026-12-23-handbook-rag-fase3b.md).
 
 ## Qué hace
 
@@ -11,6 +11,7 @@
 3. Calcula los embeddings y carga todo en Postgres en una sola transacción: si algo falla, queda el índice anterior.
 4. Busca por significado, por palabras o de forma híbrida, siempre con un rol obligatorio.
 5. Responde en inglés con `gpt-oss:20b` en local, solo con los fragmentos encontrados y citando la sección de cada afirmación. Si no queda ninguna cita válida, devuelve una negativa fija.
+6. Lo enseña en una página local: se elige un rol, se pregunta y se ve la respuesta, las secciones citadas y cómo se encontraron.
 
 No se monta en `backend/main.py` y tiene su propio `requirements.txt`.
 
@@ -24,7 +25,7 @@ docker compose -f docker-compose.handbook.yml exec db createdb -U handbook handb
 docker compose -f docker-compose.handbook.yml exec db createdb -U handbook handbook_eval_c0  # fase 2: ventanas C0
 
 export HANDBOOK_DATABASE_URL=postgresql://handbook:handbook@127.0.0.1:5437/handbook_dev
-# OPENAI_API_KEY en .env (index, measure y evaluate lo cargan)
+# OPENAI_API_KEY en .env (index, measure, evaluate y la API lo cargan)
 
 # evaluate run/pool (fase 2) usan sus propias URL, no HANDBOOK_DATABASE_URL, y Ollama
 # en localhost:11434 con gpt-oss:20b. Exportarlas o ponerlas en .env; sin ellas, salen
@@ -52,6 +53,9 @@ python -m backend.agents.handbook_rag.eval_answers apply-review --tag test     #
 python -m backend.agents.handbook_rag.eval_answers accept --tag dev_r1         # criterio de desarrollo
 python -m backend.agents.handbook_rag.eval_answers table --tag test            # la tabla de abajo
 
+# Fase 3b (HANDBOOK_DATABASE_URL con el índice completo, y Ollama con gpt-oss:20b)
+uvicorn backend.agents.handbook_rag.api:app --host 127.0.0.1 --port 8010       # http://127.0.0.1:8010
+
 pytest tests/handbook_rag
 ```
 
@@ -60,6 +64,33 @@ Con lo que hay en el repositorio solo se reproducen `accept` y `table`. Los dem�
 **Coste real:** 0,215 $ en total, con saldo prepago y sin recarga automática. El indexador enseña el coste estimado de los textos que no están en la caché y pide confirmación antes de empezar. Comprueba el gasto antes de cada lote de 100 y se detiene al llegar a `--max-usd` (1 $ por defecto; como mucho se pasa en un lote, menos de 0,01 $) y guarda cada lote en una caché (`data/embeddings.sqlite`) con clave de modelo, dimensiones y hash del texto. Si una ejecución se corta, lo ya pagado no se vuelve a pagar. Si se repite el indexado con la caché llena, cuesta 0 $.
 
 El texto del manual y la caché están en `data/`, que git ignora.
+
+## La página y la API (fase 3b)
+
+![Página de Handbook RAG: una pregunta contestada como Employee, con dos secciones citadas y la tabla de los fragmentos que leyó el modelo](page.png)
+
+*La búsqueda y la tabla son reales. El texto es el que C3 generó para esa pregunta en la evaluación de desarrollo, no una generación hecha para la captura.*
+
+- **Siempre C3**, la configuración recomendada. No hay selector: ni el reordenado ni la división mostraron una mejora medible en las respuestas.
+- **El rol se elige en la página y es simulado.** El servidor lo traduce a carpetas; la petición no puede enviar grupos ni configuración.
+- **«How this was found»** enseña los fragmentos que leyó el modelo, su posición en cada búsqueda y los tiempos.
+- **Solo en local.** No hay autenticación ni límite de peticiones: no la expongas a internet. Los límites de la demo son de la fase 5.
+- **Si falla Postgres, OpenAI u Ollama**, la API responde 503 sin detalles internos y la página conserva la pregunta para reintentar. Un intento de generación puede tardar hasta 120 s antes de devolver el 503; el cliente del modelo no reintenta. Un 503 no deja nada en la caché.
+- **Los cinco ejemplos** salen de las preguntas de desarrollo (dev-001, dev-014, dev-021 con dos roles y dev-028). Se eligieron entre las que C3 contestó bien y no cambiaron de contestar a negarse en 5 repeticiones: son una muestra escogida, no una medida de calidad.
+
+### Caché de respuestas
+
+Está en Postgres. La clave combina el rol, la pregunta (solo se igualan mayúsculas y espacios) y una huella de lo que produce la respuesta. Una entrada deja de valer si cambia:
+
+- el índice: commit, fecha, modelo de embeddings o forma de cortar;
+- los permisos de `access.yml`;
+- la configuración de búsqueda;
+- el modelo, el prompt o los parámetros de generación;
+- el código que busca, monta el contexto, aplica las citas o da forma a la respuesta.
+
+Las respuestas vacías o cortadas no se guardan. Las entradas de otra huella se borran al arrancar.
+
+**Cambiar `access.yml` exige reindexar y reiniciar.** Mientras los permisos del índice y los que cargó el proceso no coincidan, la API responde 503 y no usa la caché.
 
 ## Resultados (2026-12-09)
 
@@ -116,7 +147,14 @@ Una página general puede mencionar o enlazar otra restringida. Ese texto perten
 
 **Pruebas de fuga** (`tests/handbook_rag/test_leaks.py`, en CI contra Postgres real): seis documentos señuelo, uno por grupo y otro en una carpeta sin asignar, con **el mismo vector que la pregunta**. Sin filtro, saldrían los primeros. Cada rol tiene que recibir exactamente los de sus grupos en las siete variantes de búsqueda. Otra prueba coloca 60 documentos prohibidos por delante de uno permitido y comprueba que este sale igualmente, en primera posición. Así se demuestra que el filtro actúa antes del `LIMIT` y que las posiciones no tienen huecos que delaten documentos ocultos. Si se quita el filtro de la búsqueda semántica, fallan 24 pruebas; si se quita el de la búsqueda por palabras, fallan 36.
 
-**Estas pruebas cubren la búsqueda, no el sistema completo.** Las fugas por la caché de respuestas y de extremo a extremo por HTTP se probarán en la fase 3b, cuando existan esas piezas. En la evaluación de la 3a, la ejecución se para si un fragmento del contexto queda fuera de los grupos del rol: 0 en las 320 respuestas de test.
+**De extremo a extremo** (`tests/handbook_rag/test_leaks_http.py`): los mismos señuelos, preguntando por HTTP y con un modelo falso que devuelve todo el contexto que recibe. Comprueban que:
+
+- ni el mensaje al modelo ni la respuesta contienen nada fuera de los grupos del rol;
+- una respuesta obtenida con permiso no se sirve desde la caché a un rol sin él;
+- si una carpeta pasa a estar restringida, la respuesta anterior deja de servirse;
+- «no existe» y «no puedes verlo» dan la misma respuesta, salvo los tiempos.
+
+Los tiempos de respuesta como posible pista de que existe contenido oculto no se prueban. En la evaluación de la 3a, la ejecución se para si un fragmento del contexto queda fuera de los grupos del rol: 0 en las 320 respuestas de test.
 
 ## Búsqueda por palabras: no es BM25
 
@@ -212,7 +250,7 @@ Intervalos del 95 % por bootstrap. Las diferencias de abajo son pareadas (las mi
 2. **Generación.** `gpt-oss:20b` en Ollama, con instrucciones de usar solo esos fragmentos y citar cada afirmación con `[n]`.
 3. **Regla de citas.** Valen `[n]`, `[n, m]` y `[1][2]`. Un número que no está en el contexto se borra. Si no queda ninguna cita válida, la respuesta entera se sustituye por la negativa literal: `I couldn't find this in the documents you have access to.`
 
-**Parámetros:** temperatura 0, semilla 20261217, `reasoning_effort=low` y `max_tokens=2048`, que incluye el razonamiento. Dos llamadas iguales dieron el mismo texto en una repetición, pero Ollama no garantiza determinismo con semilla fija: volver a ejecutar puede dar respuestas distintas.
+**Parámetros:** temperatura 0, semilla 20261217, `reasoning_effort=low` y `max_tokens=2048`, que incluye el razonamiento. Aun así, **volver a ejecutar da respuestas distintas** (ver «Limitaciones de las respuestas»).
 
 **El tope de 2.500 tokens limita los fragmentos, no el prompt entero.** Se cuenta con `tiktoken` (`o200k_base`), el codificador más cercano al de gpt-oss. Ejemplo, dev-011: los fragmentos suman 2.398; el mensaje de usuario, 2.434, y el de sistema, 131, unos 2.565 en total. Ollama informa de 2.640, porque añade la plantilla de gpt-oss y usa su propio tokenizador.
 
@@ -294,6 +332,10 @@ Negativas indebidas: se negó con la evidencia en el contexto. Sin evidencia en 
 
 ### Limitaciones de las respuestas
 
+- **Las respuestas no son deterministas, y estas cifras no miden cuánto varían.** Con semilla fija y temperatura 0, `gpt-oss:20b` en Ollama no repite el mismo texto. El 2026-12-23 se regeneraron las 35 preguntas de desarrollo: el contexto salió idéntico en las 35 y aun así **cambió el texto de 18**. Alguna cambió de categoría: dev-018 pasó de contestar a negarse y, en 5 repeticiones, dev-022 (como `employee`) y dev-024 (como `finance_legal`) contestaron una vez y se negaron cuatro.
+  - Las tablas de esta sección son **una sola ejecución**. Sus intervalos recogen la variación entre preguntas, no la que hay entre generaciones de la misma pregunta.
+  - Las métricas de búsqueda de la fase 2 no se ven afectadas. Que el contexto coincidiera en las 35 no demuestra que la búsqueda sea siempre determinista.
+  - La caché mitiga esto para el mismo contexto: la primera respuesta es la que se sirve a partir de entonces, **aunque sea mala**. Si se borra la caché, la misma pregunta puede dar otra respuesta.
 - **La regla de citas descarta respuestas buenas.** En test sustituyó 10 de 320 respuestas por la negativa (C0 4, C3 1, C5 3, C6 2), y son 10 de las 19 negativas indebidas. Ocho citaban con `【n】`, un formato que la regla no acepta, y 6 de ellas habrían sido correctas con un formato aceptado (C0 2, C3 1, C5 2, C6 1). Las otras 2 no citaban nada, y una de ellas también parecía correcta. En desarrollo fue 1 de 35 en la ronda 2 y ninguna en la 1. La regla se fijó antes de ver los resultados y no se cambió.
 - **Las 8 negativas indebidas de C0 no se explican por preguntas sin evidencia:** por definición, la tenían en el contexto. Cuatro son sustituciones por la regla de citas.
 - **Un error en el conjunto de test.** test-044 figura como sin respuesta, pero el manual recoge una ayuda escolar para Emiratos Árabes Unidos. C5 y C6 la citan bien y se puntúan incorrectas porque manda la etiqueta congelada. C0 y C3 no encontraron esa sección, se negaron y puntúan como negativa correcta: uno de los 20 aciertos de C3 se debe a este error. Es un error del test, no del sistema.
@@ -302,13 +344,13 @@ Negativas indebidas: se negó con la evidencia en el contexto. Sin evidencia en 
 - **El corrector (Claude) señaló 4 respuestas dudosas fuera de la muestra de revisión** (test-037 en C6, test-063 y test-067 en C3, y test-065 en C0). Las cuatro cuentan como correctas; se dejaron con la nota de Claude para no romper el pre-registro.
 - **Un solo corrector.** No hay una segunda corrección independiente ni una medida de acuerdo, y la mayoría de las notas de test no las ha leído ninguna persona.
 - **El congelado cubre los parámetros y los prompts, no el código** de la regla de citas ni el del contexto; ninguno cambió entre el congelado y el test. Tampoco hay `freeze --correct` para las respuestas: un cambio se haría a mano, con una entrada en el ledger.
-- **La regla de citas no distingue el código.** En una respuesta con `arr[0]`, borraría el `[0]`, y `arr[1]` contaría como cita. No ocurrió en ninguna respuesta publicada; se corregirá en la fase 3b, antes de exponer la API.
+- **Código sin marcar.** Un `[n]` dentro de código marcado con comillas invertidas no cuenta como cita. Si el modelo escribe `arr[1]` sin marcarlo, sí cuenta, y `arr[0]` pierde el `[0]`. Lo mismo pasa en un bloque marcado con `~~~`, que el modelo no usó en ninguna de las 390 respuestas de la 3a. Se dejó así porque el modelo a veces pega una cita normal a la palabra anterior.
 - **Medido con Ollama en local.** La demo usará el mismo modelo en Groq, que puede ir con otra cuantización: estas cifras no se le aplican sin volver a medir.
-
-**Queda para la fase 3b:** API, caché de respuestas, interfaz y pruebas de fuga de extremo a extremo.
 
 ## Limitaciones
 
+- **Cambiar de rol no detiene al modelo.** La página deja de esperar, pero Ollama termina la respuesta abandonada antes de empezar la siguiente, así que la siguiente pregunta puede tardar más. Es el coste de tener una sola GPU y un solo modelo.
+- **La interfaz se comprobó a mano**, a 1280 y 375 px, sin tests automáticos de navegador. Los tests cubren la API, la caché, las fugas y que la página no lleve código en línea ni externo.
 - **Cobertura completa en las comparativas:** con desarrollo, solo en 4 a 6 de cada 10 comparativas salen todas las partes entre los 8 primeros, incluso en C6 (0,4). Con el reordenado bajaba: C3 da 0,6 y C5 0,3 (−0,3, intervalo de −0,6 a 0,0, sin diferencia demostrable). El test no confirma esa tendencia: C5 − C3 da +0,00 [−0,16, +0,16] con `websearch` y +0,28 con OR. Con test (25 comparativas) la cobertura es mejor, pero sigue siendo el punto débil: con `websearch`, 0,84 en C1, C3, C5 y C6 y 0,88 en C4, sin diferencias demostrables; con OR, C3 baja a 0,60. Es la limitación más seria de la búsqueda.
 
 - **Pooling y comparación entre desarrollo y test:** las evidencias del test se ampliaron con lo que encontraron estas mismas 17 configuraciones en el pooling: 20 secciones aceptadas, que afectan a 15 de las 60 preguntas puntuadas (4 directas y 8 comparativas con 14 evidencias, y 3 sin permiso con 6, que se puntúan con el rol autorizado). Las de desarrollo no pasaron por pooling. Así, el test contiene por construcción evidencia que el sistema es capaz de encontrar, y la comparación entre desarrollo y test está sesgada a favor del test. El diseño lo preveía (si el mismo dato está en varios sitios, se aceptan todos). Como el pooling se hizo con las 17 configuraciones a la vez, el sesgo es simétrico entre configuraciones, pero no entre desarrollo y test. **Las cifras de test no son directamente comparables con las de desarrollo; la comparación válida es entre configuraciones dentro de test, que es la que publica la tabla.** Por eso que C0 pase de 0,68 a 0,95 en Hit@8 no se lee como una mejora del sistema.
