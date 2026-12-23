@@ -14,7 +14,7 @@ from typing import Annotated, Literal
 
 import openai
 import psycopg
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Header, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
@@ -195,7 +195,11 @@ def create_app(*, connect=db.connect, embed=None, generate: Generate = ollama_ge
 
     # ponytail: dos preguntas iguales a la vez generan dos veces; un cerrojo por clave si importa
     @app.post("/api/ask")
-    def ask(body: Ask) -> dict:
+    def ask(
+        body: Ask,
+        # otra web no puede enviar este tipo sin permiso del navegador, y la API no lo da
+        content_type: Annotated[Literal["application/json"], Header()],
+    ) -> dict:
         embed_s = 0.0
 
         def timed_embed(texts: list[str]) -> list[list[float]]:

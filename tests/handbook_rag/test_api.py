@@ -84,6 +84,14 @@ def test_rejects_bad_requests(api, body):
     assert api.prompts == []
 
 
+@pytest.mark.parametrize("headers", [{}, {"content-type": "text/plain"}])
+def test_requires_json_content_type(api, headers):
+    # otra web puede enviar estos sin permiso del navegador; application/json, no
+    raw = b'{"question": "x", "role": "employee"}'
+    assert api.client.post("/api/ask", content=raw, headers=headers).status_code == 422
+    assert api.prompts == []
+
+
 def test_limits_and_odd_characters(api):
     assert api.ask(f"  {'x' * 500}  ").status_code == 200
     assert api.ask("a\0b").status_code == 200

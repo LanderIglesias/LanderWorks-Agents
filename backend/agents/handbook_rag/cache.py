@@ -5,6 +5,7 @@ import hashlib
 import inspect
 import json
 from dataclasses import asdict
+from pathlib import Path
 
 import psycopg
 from psycopg.types.json import Jsonb
@@ -19,6 +20,16 @@ def _sha256(value) -> str:
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
 
 
+# El código que convierte pregunta, índice y parámetros en lo que se guarda. Cualquier cambio en
+# estos archivos invalida la caché, aunque sea un comentario: de más es barato, de menos no.
+CODE_SHA256 = _sha256(
+    [
+        Path(__file__).with_name(name).read_text(encoding="utf-8")
+        for name in ("access.py", "answer.py", "api.py", "retrieve.py", "search.py")
+    ]
+)
+
+
 def version(meta: dict, config: str) -> str:
     """Huella de lo que produce una respuesta, aparte de la pregunta y el rol. Lleva los permisos
     que ha cargado este proceso además de los del índice (en meta), que no cambian sin reindexar."""
@@ -30,6 +41,7 @@ def version(meta: dict, config: str) -> str:
             "candidates": CANDIDATES,
             "rrf_k": inspect.signature(rrf).parameters["k"].default,
             "generation": generation_params(),
+            "code_sha256": CODE_SHA256,
         }
     )
 

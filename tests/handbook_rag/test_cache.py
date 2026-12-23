@@ -2,7 +2,7 @@
 
 import pytest
 
-from backend.agents.handbook_rag import access
+from backend.agents.handbook_rag import access, cache
 from backend.agents.handbook_rag import answer as ans
 from backend.agents.handbook_rag.access import ROLES
 from backend.agents.handbook_rag.cache import cache_key, create_table, get, purge, put, version
@@ -44,6 +44,12 @@ def test_version_changes_with_each_generation_parameter(monkeypatch, name):
 @pytest.mark.parametrize("field", list(META))
 def test_version_changes_with_the_index(field):
     assert version(META | {field: "otro"}, "C3") != version(META, "C3")
+
+
+def test_version_changes_with_the_code_that_builds_the_answer(monkeypatch):
+    before = version(META, "C3")
+    monkeypatch.setattr(cache, "CODE_SHA256", "otro")
+    assert version(META, "C3") != before
 
 
 def test_version_changes_with_the_config():

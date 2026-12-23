@@ -62,11 +62,13 @@ def generation_params() -> dict:
 # [n] o [n, m]; 【1】, (1) y [1-3] no son citas
 _CITATION = re.compile(r"( ?)\[(\d+(?:\s*,\s*\d+)*)\]")  # con el espacio previo
 # Lo que hay dentro de código marcado no es cita: bloque cercado (sin cierre, llega hasta el
-# final) o código en línea dentro de un párrafo
+# final; tras el cierre puede ir una cita) o código en línea dentro de un párrafo o elemento de
+# lista
 _CODE = re.compile(
-    r"(?ms)^ {0,3}(`{3,})[^`\n]*\n.*?(?:^ {0,3}\1`*[ \t]*$|\Z)"
-    r"|(?<!`)(`+)(?!`)(?:(?!\n[ \t]*\n).)+?(?<!`)\2(?!`)"
+    r"(?ms)^[ \t]*(`{3,})[^`\n]*\n.*?(?:^[ \t]*\1`*(?=[ \t]*(?:$|\[\d))|\Z)"
+    r"|(?<!`)(`+)(?!`)(?:(?!\n[ \t]*(?:\n|[-*+][ \t]|\d+[.)][ \t])).)+?(?<!`)\2(?!`)"
 )
+_FENCE_END = re.compile(r"(?:^|\n)[ \t]*`{3,}[ \t]*\Z")
 
 Count = Callable[[str], int]
 
@@ -145,26 +147,24 @@ def render_context(blocks: list[Block]) -> str:
     return "<handbook>\n" + "\n\n".join(b.text for b in blocks) + "\n</handbook>"
 
 
-def _split_code(text: str) -> list[tuple[str, bool]]:
-    """Tramos (texto, es código marcado) que, unidos, dan el texto original."""
+def _split_code(text: str) -> list[tuple[str, str | None]]:
+    """Tramos (texto, None | "inline" | "block") que, unidos, dan el texto original."""
     out, end = [], 0
     for m in _CODE.finditer(text):
-        out += [(text[end : m.start()], False), (m[0], True)]
+        # un bloque que empieza tras un marcador de lista («1. ```») coincide como código en línea
+        block = m[1] or (re.match(r"```[^`\n]*\n", m[0]) and _FENCE_END.search(m[0]))
+        out += [(text[end : m.start()], None), (m[0], "block" if block else "inline")]
         end = m.end()
-    return [part for part in [*out, (text[end:], False)] if part[0]]
+    return [part for part in [*out, (text[end:], None)] if part[0]]
 
 
 def segments(text: str) -> list[dict]:
     """La respuesta troceada para la interfaz, que así no repite la regla de citas."""
     out: list[dict] = []
-    for part, is_code in _split_code(text):
-        if is_code:
-            block = part.lstrip(" ").startswith("```") and "\n" in part
-            if block:
-                body = part.split("\n", 1)[1]
-                code = re.sub(r"(?:^|\n) {0,3}`{3,}[ \t]*\Z", "", body)
-            else:
-                code = part.strip("`")
+    for part, code_kind in _split_code(text):
+        if code_kind:
+            block = code_kind == "block"
+            code = _FENCE_END.sub("", part.split("\n", 1)[1]) if block else part.strip("`")
             out.append({"kind": "code", "text": code, "block": block})
             continue
         end = 0
@@ -193,8 +193,8 @@ def apply_citations(raw: str, blocks: list[Block]) -> tuple[str, list[Citation],
         return f"{match[1]}[{', '.join(map(str, valid))}]" if valid else ""
 
     text, found = "", 0
-    for part, is_code in _split_code(raw):
-        if not is_code:
+    for part, code_kind in _split_code(raw):
+        if not code_kind:
             part, n = _CITATION.subn(keep, part)
             found += n
         text += part
@@ -291,7 +291,8 @@ def answer(
 def _client():
     from openai import OpenAI  # solo al usar el modelo local
 
-    return OpenAI(base_url=OLLAMA_URL, api_key="ollama", timeout=120)
+    # sin reintentos: quien pregunta espera como mucho un timeout, no tres
+    return OpenAI(base_url=OLLAMA_URL, api_key="ollama", timeout=120, max_retries=0)
 
 
 def ollama_generate(system: str, user: str) -> Generation:
