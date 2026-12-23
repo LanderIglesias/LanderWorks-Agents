@@ -14,3 +14,9 @@ Diseño y plan aprobados por el autor el 2026-12-23, con ejecución en la sesió
 - `[n]` pegado a una palabra sin comillas invertidas sigue siendo cita: de las 413 citas generadas en la 3a, 1 iba pegada («for the year[2].») y era una cita normal. Solo se excluye el código marcado, en línea o en bloque; un bloque sin cerrar llega hasta el final.
 - Comprobación con el código ya cambiado: las 390 respuestas de la 3a (35 + 35 + 320), con 20 tramos de código, dan **0 distintas** en texto, citas y negativa. Las cifras publicadas de la 3a no cambian.
 - Tests RED→GREEN en `test_answer.py`.
+
+## Task 2: `read_jsonl` y `run()`
+
+- `read_jsonl`: dos tests RED→GREEN (corte multibyte al final, byte roto en medio).
+- `run()`: seis tests. Sin congelado, el test se para tras conectar y no deja ningún archivo, tampoco `run_test.json`. Al quitar `check_frozen` de `run()` fallan dos; restaurado, pasan.
+- Ruling: se añade `test_run_test_when_frozen_checks_first`, que no estaba en el plan, para fijar el orden congelado → búsqueda → generación — coste si mal: ninguno.

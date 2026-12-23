@@ -113,8 +113,8 @@ def read_jsonl(path: Path) -> list[dict]:
         if not line.strip():
             continue
         try:
-            rows.append(json.loads(line))
-        except json.JSONDecodeError as e:
+            rows.append(json.loads(line.decode()))
+        except ValueError as e:  # JSON roto o un carácter multibyte cortado
             if i < len(lines):
                 raise ValueError(f"{path.name}: la línea {i} está rota") from e
             path.write_bytes(data[: len(data) - len(line)])

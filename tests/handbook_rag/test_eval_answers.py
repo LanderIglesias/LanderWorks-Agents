@@ -2,6 +2,7 @@
 reanuda. Sin base ni modelos."""
 
 import json
+from types import SimpleNamespace
 
 import pytest
 
@@ -209,6 +210,102 @@ def test_resume_params_ignore_the_commit_but_not_the_prompt(tmp_path):
     ea.check_resume_params(path, PARAMS | {"git_commit": "def", "git_dirty": True})
     with pytest.raises(ValueError, match="answer_prompt_sha256"):
         ea.check_resume_params(path, PARAMS | {"answer_prompt_sha256": "p2"})
+
+
+def test_read_jsonl_recovers_a_line_cut_inside_a_multibyte_character(tmp_path):
+    path = tmp_path / "a.jsonl"
+    whole = b'{"key": "a"}\n'
+    path.write_bytes(whole + '{"key": "ñ'.encode()[:-1])
+    assert ea.read_jsonl(path) == [{"key": "a"}]
+    assert path.read_bytes() == whole
+
+
+def test_read_jsonl_refuses_a_broken_multibyte_in_the_middle(tmp_path):
+    path = tmp_path / "a.jsonl"
+    path.write_bytes(b'{"key": "\xc3"}\n{"key": "b"}\n')
+    with pytest.raises(ValueError, match="línea 1"):
+        ea.read_jsonl(path)
+
+
+# --- run(): que las guardas se llaman, y antes de buscar o generar --------------------
+
+
+@pytest.fixture
+def run_env(tmp_path, monkeypatch):
+    """run() con dobles que anotan sus llamadas; env.params y env.frozen se pueden cambiar."""
+    env = SimpleNamespace(data=tmp_path, calls=[], params=dict(PARAMS), frozen=True)
+
+    def note(name, result=None):
+        def double(*args):
+            env.calls.append(name)
+            return result
+
+        return double
+
+    def check(*args):
+        env.calls.append("check_frozen")
+        if not env.frozen:
+            raise ValueError("El test no está congelado")
+
+    def search_turn(conns, todo, path, max_usd):
+        env.calls.append("search")
+        with path.open("a", encoding="utf-8") as f:
+            for job in todo:
+                hits = [hit_dict(1, "the needle sentence")]
+                ctx = {"hits": hits, "subquestions": [], "fallback": False, "search_s": 0.1}
+                f.write(json.dumps({"key": key(job)} | ctx) + "\n")
+
+    monkeypatch.setattr(ea, "DATA_DIR", tmp_path)
+    monkeypatch.setattr(ea, "load_questions", lambda path: [q("d0", "direct")])
+    monkeypatch.setattr(ea, "eval_connections", note("connect", {}))
+    monkeypatch.setattr(ea, "answer_params", lambda conns, configs: dict(env.params))
+    monkeypatch.setattr(ea, "check_frozen", check)
+    monkeypatch.setattr(ea, "retrieval_turn", search_turn)
+    generation = Generation("Yes [1].", "stop", 1, 1, 0.1)
+    monkeypatch.setattr(ans, "ollama_generate", note("generate", generation))
+    monkeypatch.setattr(ea, "unload_ollama", note("unload"))
+    return env
+
+
+def test_run_test_stops_before_searching_if_not_frozen(run_env):
+    run_env.frozen = False
+    with pytest.raises(SystemExit, match="congelado"):
+        ea.run("test", None, None, None, 1.0)
+    assert run_env.calls == ["connect", "check_frozen"]
+    assert list(run_env.data.iterdir()) == []  # ni run_test.json ni ningún otro a medias
+
+
+def test_run_test_when_frozen_checks_first(run_env):
+    ea.run("test", None, None, None, 1.0)
+    assert run_env.calls == ["connect", "check_frozen", "search", *["generate"] * 4, "unload"]
+
+
+def test_run_dev_does_not_require_the_freeze(run_env):
+    run_env.frozen = False
+    ea.run("dev", 1, None, None, 1.0)
+    assert run_env.calls == ["connect", "search", "generate", "unload"]
+
+
+def test_run_refuses_to_resume_with_other_params(run_env):
+    ea.run("dev", 1, None, None, 1.0)
+    run_env.calls.clear()
+    run_env.params["answer_prompt_sha256"] = "p2"
+    with pytest.raises(SystemExit, match="otros parámetros"):
+        ea.run("dev", 1, None, None, 1.0)
+    assert run_env.calls == ["connect"]
+
+
+def test_run_resumes_without_repeating_the_search_turn(run_env):
+    ea.run("dev", 1, None, None, 1.0)
+    (run_env.data / "answers_dev_r1.jsonl").unlink()
+    ea.run("dev", 1, None, None, 1.0)
+    assert (run_env.calls.count("search"), run_env.calls.count("generate")) == (1, 2)
+
+
+def test_run_rejects_unknown_only_ids(run_env):
+    with pytest.raises(SystemExit, match="nope"):
+        ea.run("dev", 1, ["nope"], "dry", 1.0)
+    assert run_env.calls == []
 
 
 # --- corrección a ciegas ---------------------------------------------------------------
