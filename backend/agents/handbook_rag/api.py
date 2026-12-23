@@ -21,7 +21,7 @@ from pydantic import BaseModel, ConfigDict, StringConstraints
 from . import access, cache, db
 from .answer import Answer, Generate, LeakError, answer, ollama_generate, segments
 from .embeddings import BudgetExceeded, Embedder
-from .retrieve import DIMS
+from .retrieve import CONFIGS, DIMS, check_index
 
 log = logging.getLogger(__name__)
 
@@ -36,7 +36,8 @@ LABELS = {
     "finance_legal": "Finance & Legal",
     "security": "Security",
 }
-# De desarrollo, entre las que C3 respondió bien: son una muestra elegida, no una medida
+# De desarrollo, entre las que C3 respondió bien y sin cambiar de contestar a negarse en 5
+# repeticiones: son una muestra elegida, no una medida
 EXAMPLES = [
     {"question": "Are skip level meetings recorded?", "role": "employee"},
     {
@@ -44,11 +45,11 @@ EXAMPLES = [
         "role": "employee",
     },
     {
-        "question": "Can any engineer merge someone else's change into the GitLab codebase?",
-        "role": "engineer",
+        "question": "How much warning should I give my manager before going on vacation?",
+        "role": "people_manager",
     },
     {
-        "question": "Can any engineer merge someone else's change into the GitLab codebase?",
+        "question": "How much warning should I give my manager before going on vacation?",
         "role": "employee",
     },
     {"question": "Do I get a paid day off when I move to a new house?", "role": "employee"},
@@ -82,8 +83,9 @@ def index_meta(conn: psycopg.Connection) -> dict:
     """Los metadatos del índice, si se cargó con los mismos permisos que este proceso."""
     try:
         meta = db.read_meta(conn)
-    except (psycopg.errors.UndefinedTable, RuntimeError) as e:
-        raise IndexNotReady("No hay índice") from e
+        check_index(conn, CONFIGS[CONFIG].index)
+    except (psycopg.errors.UndefinedTable, RuntimeError, ValueError) as e:
+        raise IndexNotReady(f"No hay un índice que sirva: {e}") from e
     if meta.get("permissions_sha256") != access.PERMISSIONS_SHA256:
         raise IndexNotReady("El índice se cargó con otro access.yml: reindexa y reinicia")
     return meta

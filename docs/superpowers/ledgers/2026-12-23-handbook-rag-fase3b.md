@@ -41,3 +41,10 @@ Diseño y plan aprobados por el autor el 2026-12-23, con ejecución en la sesió
   - clave sin el rol: fallan `test_answer_with_permission_is_not_reused_without_it` y `test_every_role_keeps_its_own_cache`;
   - clave sin los permisos cargados: no falla ninguno de estos, porque el 503 también lo impide (dos barreras); lo detectan los de `test_cache.py`;
   - sin ninguna de las dos barreras: falla `test_folder_restricted_later_does_not_serve_the_old_answer`.
+
+## Task 6: interfaz
+
+- CORRECCIÓN a la Task 3: `handbook_dev` sí hubo que reindexarla. Tenía los fragmentos y los permisos actuales, pero se indexó en la fase 1 y no guardaba `chunking`. `index` estimó 0 textos fuera de la caché y se ejecutó con `--max-usd 0`: 0,0000 $. Las bases de evaluación no se tocaron.
+- Fallo encontrado al arrancar con datos reales: un índice de otro tipo daba 500. Ahora da 503 (`test_index_of_another_kind_gives_503`, RED→GREEN).
+- **Ollama no repite las respuestas.** Se regeneraron las 35 de desarrollo con el código actual: el contexto es idéntico al de la ronda 2 en las 35, y el texto cambia en 18. En las 8 preguntas repetidas 5 veces por rol, dos cambian entre contestar y negarse: dev-022 como `employee` (contesta 1 de 5; con páginas generales, no es una fuga) y dev-024 como `finance_legal` (contesta 1 de 5). dev-018 también pasó de contestar a negarse. Las cifras de la 3a son de una sola ejecución y no recogen esta variación: va al README como limitación.
+- Ruling: el ejemplo de permisos pasa de dev-022 a dev-021 (`people_manager` contesta 5/5, `employee` se niega 5/5). Los otros tres también se mantienen 5/5 — coste si mal: cambiar una constante.

@@ -154,6 +154,14 @@ def test_missing_index_gives_503(api):
     assert api.ask().status_code == 503
 
 
+@pytest.mark.parametrize("meta", [{"chunking": None}, {"chunking": "windows"}, {"model": "otro"}])
+def test_index_of_another_kind_gives_503(api, meta):
+    # p. ej. un índice de la fase 1, que no guardaba chunking
+    api.index([Chunk("handbook/support/a.md", 0, "P", "S", "sec", "decoyword")], **meta)
+    assert api.ask().status_code == 503
+    assert api.client.get("/api/meta").json()["index"] is None
+
+
 def test_meta_lists_roles_examples_and_index(api):
     body = api.client.get("/api/meta").json()
     assert [r["id"] for r in body["roles"]] == list(ROLES)
