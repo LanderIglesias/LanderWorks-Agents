@@ -75,7 +75,7 @@ El texto del manual y la caché están en `data/`, que git ignora.
 - **El rol se elige en la página y es simulado.** El servidor lo traduce a carpetas; la petición no puede enviar grupos ni configuración.
 - **«How this was found»** enseña los fragmentos que leyó el modelo, su posición en cada búsqueda y los tiempos.
 - **Solo en local.** No hay autenticación ni límite de peticiones: no la expongas a internet. Los límites de la demo son de la fase 5.
-- **Si falla Postgres, OpenAI u Ollama**, la API responde 503 sin detalles internos y la página conserva la pregunta para reintentar. Un intento de generación puede tardar hasta 120 s antes de devolver el 503; el cliente del modelo no reintenta. Un 503 no deja nada en la caché.
+- **Si falla Postgres, OpenAI u Ollama**, la API responde 503 sin detalles internos y la página conserva la pregunta para reintentar. Un intento de generación puede tardar hasta 120 s antes de devolver el 503; el cliente del modelo no reintenta. La primera pregunta tras arrancar Ollama se acerca a ese límite, porque carga el modelo: 92 s el 2026-12-28 en el equipo de desarrollo, frente a 1–3 s en las siguientes. Un 503 no deja nada en la caché.
 - **Los cinco ejemplos** salen de las preguntas de desarrollo (dev-001, dev-014, dev-021 con dos roles y dev-028). Se eligieron entre las que C3 contestó bien y no cambiaron de contestar a negarse en 5 repeticiones: son una muestra escogida, no una medida de calidad.
 
 ### Caché de respuestas

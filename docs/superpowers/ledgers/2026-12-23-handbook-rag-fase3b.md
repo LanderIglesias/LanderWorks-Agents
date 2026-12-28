@@ -65,6 +65,7 @@ Diseño y plan aprobados por el autor el 2026-12-23, con ejecución en la sesió
 - **No-determinación (2026-12-23):** 18 de 35 respuestas de desarrollo cambiaron de texto con el contexto idéntico en las 35. Está en el README, con lo que implica para las tablas de la 3a (una sola ejecución) y para la caché (fija la primera respuesta, aunque sea mala).
 - Ruling: la captura del README se corta antes de los tiempos. La respuesta era una guardada de la ronda 2 y «Search 0.00 s» no era una medida; el pie lo dice — coste si mal: cambiar la imagen.
 - **Generación nueva a través de la página: pendiente por GPU ocupada.** La página se verificó con búsqueda real y respuestas guardadas; con Ollama real solo hay una respuesta completa (174 s, con la GPU saturada) y el error con Ollama parado.
+- **Generación nueva, hecha el 2026-12-28 con la GPU libre.** Los cinco ejemplos, pulsados en la página con búsqueda y Ollama reales, dan lo esperado: tres contestan con citas y dos se niegan (la de vacaciones como Employee y la de la mudanza). Generación: 92,1 s la primera, que carga el modelo, y 2,7, 1,2, 0,9 y 0,8 s las demás. Repetir la segunda la sirve desde la caché en 14 ms, con la marca «Cached» y el mismo texto. Sin errores en la consola ni desbordes. La captura del README sigue siendo la aprobada, con la respuesta guardada.
 
 ### `/code-review` medio frente a `feat/handbook-rag-fase3a`
 
@@ -79,4 +80,4 @@ Sin defectos en la CSP ni en el cambio de rol. Cada hallazgo se reprodujo antes 
 ### Tests y CI
 
 - `tests/handbook_rag` completa con Docker: todo pasa y nada se salta. También con las versiones fijadas de la CI, donde solo se salta `test_rerank.py:45`, que necesita `torch`.
-- **Pendiente de decidir, bloquea el PR de la 3a:** la CI instala juntos `requirements.txt` (`tiktoken==0.8.0`) y el de este módulo (`tiktoken==0.12.0`, desde `553d6194`, de la 3a), y pip se niega. Propuesta: 0.8.0 en este módulo. Da los mismos tokens que 0.12.0 en los 2.678 fragmentos de las 390 respuestas, así que el congelado no cambia.
+- **Resuelto (2026-12-28), bloqueaba el PR de la 3a:** tiktoken 0.12.0 → 0.8.0 por conflicto de CI; verificados conteos idénticos en los 57.571 fragmentos del índice y en los contextos de las 390 respuestas; congelado sin cambios. El commit está en la 3a, con el detalle en su ledger, y esta rama se rebasó encima. La suite completa vuelve a pasar sin saltos.
