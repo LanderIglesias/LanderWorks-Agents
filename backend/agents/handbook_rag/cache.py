@@ -20,14 +20,21 @@ def _sha256(value) -> str:
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
 
 
-# El código que convierte pregunta, índice y parámetros en lo que se guarda. Cualquier cambio en
-# estos archivos invalida la caché, aunque sea un comentario: de más es barato, de menos no.
-CODE_SHA256 = _sha256(
-    [
-        Path(__file__).with_name(name).read_text(encoding="utf-8")
-        for name in ("access.py", "answer.py", "api.py", "retrieve.py", "search.py")
-    ]
+# Todo el código del módulo, sin lista que mantener. Cualquier cambio invalida la caché, aunque
+# sea un comentario o un archivo de la evaluación: de más es barato, de menos no.
+ROOT = Path(__file__).parent
+CODE_FILES = sorted(
+    f
+    for f in (p.relative_to(ROOT).as_posix() for p in ROOT.rglob("*.py"))
+    if not f.startswith(("data/", "tests/"))
 )
+
+
+def code_sha256(files: list[str], root: Path = ROOT) -> str:
+    return _sha256([[f, (root / f).read_text(encoding="utf-8")] for f in files])
+
+
+CODE_SHA256 = code_sha256(CODE_FILES)
 
 
 def version(meta: dict, config: str) -> str:

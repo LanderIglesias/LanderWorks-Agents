@@ -117,5 +117,7 @@ def api(conn):
     env = ApiEnv(conn)
     env.index([Chunk("handbook/support/a.md", 0, "Page", "Section", "sec", "decoyword body")])
     app = create_app(connect=env.connect, embed=env.embed, generate=env.generate)
-    with TestClient(app, raise_server_exceptions=False) as env.client:
+    # la API solo acepta los nombres locales, no el «testserver» de TestClient
+    client = TestClient(app, base_url="http://127.0.0.1:8010", raise_server_exceptions=False)
+    with client as env.client:
         yield env

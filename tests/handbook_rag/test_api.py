@@ -12,6 +12,7 @@ from backend.agents.handbook_rag import api as api_module
 from backend.agents.handbook_rag.access import ROLES
 from backend.agents.handbook_rag.answer import REFUSAL
 from backend.agents.handbook_rag.chunker import Chunk
+from backend.agents.handbook_rag.embeddings import BudgetExceeded
 
 UNREACHABLE = openai.APIConnectionError(
     message="secret-host:11434", request=httpx.Request("POST", "http://secret-host:11434")
@@ -92,6 +93,38 @@ def test_requires_json_content_type(api, headers):
     assert api.prompts == []
 
 
+@pytest.mark.parametrize("path", ["/", "/api/meta", "/api/ask"])
+def test_rejects_other_hosts(api, path):
+    # DNS rebinding: otra web que apunta su dominio a 127.0.0.1
+    body = {"question": "decoyword", "role": "employee"}
+    r = api.client.request(
+        "POST" if path == "/api/ask" else "GET",
+        path,
+        json=body if path == "/api/ask" else None,
+        headers={"host": "evil.example"},
+    )
+    assert (r.status_code, api.prompts) == (400, [])
+    assert r.headers["x-content-type-options"] == "nosniff"
+
+
+@pytest.mark.parametrize("host", ["localhost", "localhost:8010", "127.0.0.1", "127.0.0.1:8010"])
+def test_accepts_local_hosts(api, host):
+    assert api.client.get("/api/meta", headers={"host": host}).status_code == 200
+
+
+@pytest.mark.parametrize(
+    "raw,ns",
+    [("[1]\n``\n```[9]\n", [[1]]), ("[1]\n``\n```[1, 9]\n", [[1], [1]])],
+)
+def test_no_citation_without_a_source_reaches_the_page(api, raw, ns):
+    # comillas invertidas mal formadas: al recortar el texto, [9] pasa de código a cita
+    api.text = raw
+    for _ in range(2):  # recién generada y desde la caché
+        body = api.ask().json()
+        assert [s["ns"] for s in body["segments"] if s["kind"] == "cite"] == ns
+        assert [s["n"] for s in body["sources"]] == [1]
+
+
 def test_limits_and_odd_characters(api):
     assert api.ask(f"  {'x' * 500}  ").status_code == 200
     assert api.ask("a\0b").status_code == 200
@@ -112,6 +145,7 @@ def test_empty_or_truncated_answers_are_not_cached(api, text, reason):
     "step,error",
     [
         ("embed", UNREACHABLE),
+        ("embed", BudgetExceeded("secret budget")),
         ("generate", UNREACHABLE),
         ("connect", psycopg.OperationalError("secret-host refused")),
     ],
@@ -201,7 +235,8 @@ def test_startup_purges_old_versions_and_survives_postgres_down(api):
         assert api.cached_rows() == 0
     api.conn.execute("DROP TABLE answer_cache")
     api.fail["connect"] = psycopg.OperationalError("x")
-    with TestClient(api_module.create_app(**build)) as client:
+    app = api_module.create_app(**build)
+    with TestClient(app, base_url="http://127.0.0.1:8010") as client:
         api.fail.clear()
         r = client.post("/api/ask", json={"question": "q", "role": "employee"})
         assert r.status_code == 200

@@ -81,3 +81,16 @@ Sin defectos en la CSP ni en el cambio de rol. Cada hallazgo se reprodujo antes 
 
 - `tests/handbook_rag` completa con Docker: todo pasa y nada se salta. También con las versiones fijadas de la CI, donde solo se salta `test_rerank.py:45`, que necesita `torch`.
 - **Resuelto (2026-12-28), bloqueaba el PR de la 3a:** tiktoken 0.12.0 → 0.8.0 por conflicto de CI; verificados conteos idénticos en los 57.571 fragmentos del índice y en los contextos de las 390 respuestas; congelado sin cambios. El commit está en la 3a, con el detalle en su ledger, y esta rama se rebasó encima. La suite completa vuelve a pasar sin saltos.
+
+## Revisión independiente de la fase 3b (2026-12-28, subagente sin contexto previo)
+
+Veredicto: apta con correcciones menores. Sin hallazgos críticos ni importantes. No logró que la respuesta de un rol llegara a otro, y las 390 respuestas de la 3a dan 0 diferencias. No probó el navegador ni la generación con Ollama. El autor aprobó las seis correcciones:
+
+1. **Hash del código:** todos los `.py` del módulo, en orden y con su nombre, en vez de cinco. Faltaba `chunker.py`, que construye los enlaces de las citas. Sustituye al ruling de la Task 7. Tests RED→GREEN; con la lista vacía, falla `test_the_code_hash_covers_every_module_file` — coste: tocar un archivo de la evaluación también vacía la caché.
+2. **Cita sin fuente:** `segments()` puede sacar una que `apply_citations()` no vio, porque trabaja sobre el texto ya recortado (``[1]\n``\n```[9]\n``). La API la descarta antes de responder y de guardar; la regla de citas no se toca. Tests RED→GREEN, recién generada y desde la caché.
+3. **Citas perdidas por comillas invertidas sueltas:** evaluado y decidido no cambiar la regex. No ocurre en las 390 respuestas y una tercera iteración tiene más riesgo que beneficio. Está en las limitaciones.
+4. **Cabecera `Host`:** `TrustedHostMiddleware` con `localhost` y `127.0.0.1`; cualquier otra da 400. Tests RED→GREEN. El cliente de los tests pasa a usar `127.0.0.1:8010`, porque el nombre por defecto (`testserver`) ya no se acepta; `test_leaks_http.py` pasa sin cambios.
+5. **503 por presupuesto agotado:** el comportamiento ya existía sin test. Al quitar `BudgetExceeded` de los manejadores falla el caso nuevo.
+6. **README:** nivel de evidencia de los 18 de 35 y de las repeticiones (no se guardaron), fecha de los 392 tests y aviso de que cambiar los pesos con la misma etiqueta no invalida la caché.
+
+- Mejora futura, no urgente: incluir en la clave el digest del modelo, que Ollama da en `/api/tags`.

@@ -16,6 +16,7 @@ import openai
 import psycopg
 from fastapi import FastAPI, Header, Request
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, ConfigDict, StringConstraints
@@ -29,6 +30,9 @@ log = logging.getLogger(__name__)
 
 CONFIG = "C3"
 MAX_QUESTION_CHARS = 500
+# Solo en local. Sin esto, una web ajena que apunte su dominio a 127.0.0.1 (DNS rebinding)
+# podría usar la API. Al desplegar (fase 5) hay que añadir el dominio.
+ALLOWED_HOSTS = ["localhost", "127.0.0.1"]
 STATIC = Path(__file__).with_name("static")
 MAX_EMBEDDING_USD = 0.01  # por proceso: unas decenas de miles de preguntas
 
@@ -101,11 +105,18 @@ def index_meta(conn: psycopg.Connection) -> dict:
     return meta
 
 
+def sourced(segs: list[dict], ns: set[int]) -> list[dict]:
+    """Sin las citas que no tienen fuente. La regla de citas ya las quita, pero con comillas
+    invertidas mal formadas puede aparecer una al trocear, y la página no sabría enlazarla."""
+    out = [s | {"ns": [n for n in s["ns"] if n in ns]} if s["kind"] == "cite" else s for s in segs]
+    return [s for s in out if s["kind"] != "cite" or s["ns"]]
+
+
 def payload(a: Answer, embed_s: float, total_s: float) -> dict:
     cited = {c.n for c in a.citations}
     return {
         "refused": a.refused,
-        "segments": segments(a.text),
+        "segments": sourced(segments(a.text), {b.n for b in a.context}),
         "sources": [
             {
                 "n": b.n,
@@ -153,7 +164,9 @@ def create_app(*, connect=db.connect, embed=None, generate: Generate = ollama_ge
 
     app = FastAPI(title="Handbook RAG", lifespan=lifespan, docs_url=None, redoc_url=None)
 
-    @app.middleware("http")
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=ALLOWED_HOSTS)
+
+    @app.middleware("http")  # por fuera del anterior: su 400 también lleva las cabeceras
     async def security_headers(request: Request, call_next):
         response = await call_next(request)
         response.headers.update(HEADERS)

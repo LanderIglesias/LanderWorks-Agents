@@ -1,5 +1,7 @@
 """La caché no puede dar a un rol, o a unos permisos, lo que se guardó con otros."""
 
+from pathlib import Path
+
 import pytest
 
 from backend.agents.handbook_rag import access, cache
@@ -50,6 +52,25 @@ def test_version_changes_with_the_code_that_builds_the_answer(monkeypatch):
     before = version(META, "C3")
     monkeypatch.setattr(cache, "CODE_SHA256", "otro")
     assert version(META, "C3") != before
+
+
+def test_the_code_hash_covers_every_module_file():
+    root = Path(cache.__file__).parent
+    assert cache.CODE_FILES == sorted(cache.CODE_FILES)
+    assert {"access.py", "answer.py", "api.py", "chunker.py", "search.py"} <= set(cache.CODE_FILES)
+    assert {p.name for p in root.glob("*.py")} <= set(cache.CODE_FILES)
+    assert not [f for f in cache.CODE_FILES if f.startswith(("data/", "tests/"))]
+    assert cache.CODE_SHA256 == cache.code_sha256(cache.CODE_FILES)
+
+
+def test_code_hashes_of_different_files_do_not_collide(tmp_path):
+    (tmp_path / "a.py").write_text("x = 1")
+    (tmp_path / "b.py").write_text("x = 1")
+    hashes = {cache.code_sha256(f, tmp_path) for f in ([], ["a.py"], ["b.py"], ["a.py", "b.py"])}
+    assert len(hashes) == 4
+    before = cache.code_sha256(["a.py"], tmp_path)
+    (tmp_path / "a.py").write_text("x = 2")
+    assert cache.code_sha256(["a.py"], tmp_path) != before
 
 
 def test_version_changes_with_the_config():
