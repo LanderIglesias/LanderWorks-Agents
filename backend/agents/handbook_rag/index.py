@@ -5,7 +5,6 @@ python -m backend.agents.handbook_rag.index [--chunking sections|windows] [--sam
 """
 
 import argparse
-import hashlib
 from collections import Counter
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -14,7 +13,7 @@ from pathlib import Path
 from dotenv import load_dotenv
 from openai import OpenAI
 
-from .access import ACCESS_FILE, group_for_path
+from .access import PERMISSIONS_SHA256, group_for_path
 from .chunker import (
     CHUNKER_VERSION,
     MAX_WORDS,
@@ -71,10 +70,7 @@ def index_meta(
         "chunking": chunking,
         "chunker_version": CHUNKER_VERSION,
         "max_words": MAX_WORDS,
-        # read_text unifica los saltos de línea: mismo hash en Windows y en Linux
-        "permissions_sha256": hashlib.sha256(
-            ACCESS_FILE.read_text(encoding="utf-8").encode()
-        ).hexdigest(),
+        "permissions_sha256": PERMISSIONS_SHA256,
         "chunks": len(chunks),
         "total_chunks": len(all_chunks),
         "sample": sample,

@@ -5,11 +5,13 @@ from backend.agents.handbook_rag.answer import (
     REFUSAL,
     Generation,
     LeakError,
+    _client,
     apply_citations,
     build_context,
     count_tokens,
     render_context,
     respond,
+    segments,
 )
 from backend.agents.handbook_rag.retrieve import Retrieval
 from backend.agents.handbook_rag.search import Hit
@@ -102,6 +104,68 @@ def test_dropping_a_citation_keeps_markdown_indentation():
     assert text == "- a [1]\n  - nested\n  - b"
 
 
+@pytest.mark.parametrize(
+    "raw,text,cited",
+    [
+        ("Use `arr[1]`.", "Use `arr[1]`.", []),
+        ("Use `arr[0]` here [1].", "Use `arr[0]` here [1].", [1]),  # [0] no se borra
+        ("Use arr[1].", "Use arr[1].", [1]),  # sin marcar como código, es cita
+        ("Use arr[0] [1].", "Use arr [1].", [1]),  # sin marcar e inválida: se quita
+        ("for the year[2].", "for the year[2].", [2]),  # el caso real de la fase 3a
+        ("A [1]\n```py\nx = [2]\n```\nB", "A [1]\n```py\nx = [2]\n```\nB", [1]),
+        ("A [1]\n```py\nx = [2]", "A [1]\n```py\nx = [2]", [1]),  # bloque sin cerrar
+        ("``a ` [2]`` [1]", "``a ` [2]`` [1]", [1]),
+        ("odd ` tick [1]\n\nnext ` [2]", "odd ` tick [1]\n\nnext ` [2]", [1, 2]),
+        ("- odd ` [1]\n- next ` [2]", "- odd ` [1]\n- next ` [2]", [1, 2]),  # otro elemento
+        ("1. odd ` [1]\n2. next ` [2]", "1. odd ` [1]\n2. next ` [2]", [1, 2]),
+        ("```\na[0]\n``` [1]\nB [2]", "```\na[0]\n``` [1]\nB [2]", [1, 2]),  # cita tras el cierre
+        (
+            "1. A:\n\n    ```\n    a[0]\n\n    b[1]\n    ```",
+            "1. A:\n\n    ```\n    a[0]\n\n    b[1]\n    ```",
+            [],
+        ),
+    ],
+)
+def test_marked_code_is_not_a_citation(raw, text, cited):
+    blocks = build_context([hit(1), hit(2)], count=words)
+    out, citations, _ = apply_citations(raw, blocks)
+    assert (out, [c.n for c in citations]) == (text, cited)
+
+
+def test_segments_split_text_code_and_citations():
+    assert segments("**A** [1, 2] `b[1]`\n```py\nc\n```") == [
+        {"kind": "text", "text": "**A** "},
+        {"kind": "cite", "ns": [1, 2]},
+        {"kind": "text", "text": " "},
+        {"kind": "code", "text": "b[1]", "block": False},
+        {"kind": "text", "text": "\n"},
+        {"kind": "code", "text": "c", "block": True},
+    ]
+
+
+def test_segments_of_an_unclosed_block_and_of_plain_text():
+    assert segments("A\n```py\nx = [2]") == [
+        {"kind": "text", "text": "A\n"},
+        {"kind": "code", "text": "x = [2]", "block": True},
+    ]
+    assert segments(REFUSAL) == [{"kind": "text", "text": REFUSAL}]
+
+
+@pytest.mark.parametrize(
+    "text,code,block",
+    [
+        ("Run ```git status\ngit add .``` now", "git status\ngit add .", False),
+        ("1. ```py\n   a[0]\n   ```\n2. b", "   a[0]", True),
+        ("- A\n\n    ```py\n    a[0]\n    ```\nB", "    a[0]", True),
+        ("```\na\n``` [1]", "a", True),
+        ("```\nuse `x`", "use `x`", True),  # sin cerrar
+    ],
+)
+def test_segments_do_not_lose_code(text, code, block):
+    found = [s for s in segments(text) if s["kind"] == "code"]
+    assert found == [{"kind": "code", "text": code, "block": block}]
+
+
 def test_count_tokens_uses_o200k():
     assert count_tokens("hello world") == 2
 
@@ -146,6 +210,11 @@ def test_no_citation_becomes_literal_refusal():
     assert a.raw == "Leave is 16 weeks."
 
 
+def test_only_citation_inside_code_is_a_refusal():
+    a, _ = run("Use `arr[1]`.")
+    assert a.refused and a.flags == ["no_valid_citation", "no_citations"]
+
+
 def test_only_invalid_citations_becomes_refusal():
     a, _ = run("Leave is 16 weeks [7].")
     assert a.text == REFUSAL
@@ -185,3 +254,9 @@ def test_leaked_context_raises(path):
 
 def test_prompt_carries_the_literal_refusal():
     assert REFUSAL in ANSWER_PROMPT
+
+
+def test_model_client_does_not_retry():
+    # con los 2 reintentos por defecto, un 503 tardaba 3 x 120 s
+    client = _client()
+    assert (client.max_retries, client.timeout) == (0, 120)
