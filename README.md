@@ -108,6 +108,24 @@ Simulates a mechanic shop's diagnosis-to-invoice workflow with a supervisor/rout
 
 ---
 
+### 13. Handbook RAG — Evaluated RAG with Role-Based Access
+Question answering over GitLab's public handbook (4,616 Markdown files, 57,571 chunks). It answers with citations or refuses, using a local `gpt-oss:20b`, and each of five simulated roles only sees the folders it is allowed to. The role filter runs inside the SQL query, and leak tests cover it from search to cache and HTTP. Retrieval and answers were each evaluated on test questions frozen beforehand, and the negative results are published too.
+
+| Configuration | Hit@8 (n = 60) | MRR@10 (n = 60) | Correct answers (n = 60) | Correct refusals (n = 20) |
+|---|---|---|---|---|
+| C0: fixed windows, semantic search | 0.95 | 0.71 | 0.63 | 0.95 |
+| **C3: sections, hybrid search (used by the app)** | 0.92 | 0.72 | **0.85** | **1.00** |
+| C5: C3 + reranker | 0.93 | **0.86** | 0.82 | 0.95 |
+| C6: C5 + question splitting | 0.92 | 0.82 | 0.80 | 0.95 |
+
+C3 beats C0 on correct answers (+0.22, 95% CI +0.10 to +0.33). The reranker improves ranking, but neither it nor question splitting shows a measurable gain in answers. Answers come from a single run, graded blind by Claude with a partial author review. All 17 retrieval configurations, confidence intervals and limitations are in the [project README](backend/agents/handbook_rag/README_handbook_rag.md).
+
+**Status:** runs locally with an API and a web page. There is no public demo yet.  
+**Tech:** Python · FastAPI · PostgreSQL + pgvector · OpenAI Embeddings · Ollama (`gpt-oss:20b`) · bge-reranker-v2-m3 · Vanilla JS  
+**[View project →](backend/agents/handbook_rag/)**
+
+---
+
 ## Stack
 
 ### AI & LLMs
@@ -122,6 +140,8 @@ Simulates a mechanic shop's diagnosis-to-invoice workflow with a supervisor/rout
 | scikit-learn | GradientBoosting, RandomForest, LinearRegression — Job Matcher Agent |
 | faster-whisper | Audio transcription — Meeting Intelligence Agent |
 | MCP SDK | Model Context Protocol server — MCP Agent |
+| Ollama (`gpt-oss:20b`) | Local answer generation — Handbook RAG |
+| bge-reranker-v2-m3 | Reranking in the retrieval evaluation — Handbook RAG |
 
 ### Backend
 | Tool | Used for |
@@ -146,7 +166,7 @@ Simulates a mechanic shop's diagnosis-to-invoice workflow with a supervisor/rout
 ### Data & Storage
 | Tool | Used for |
 |---|---|
-| PostgreSQL + pgvector | Production vector store — Document Intelligence + Meeting Intelligence + MCP Agent |
+| PostgreSQL + pgvector | Production vector store — Document Intelligence + Meeting Intelligence + MCP Agent + Handbook RAG |
 | ChromaDB | Vector store for RAG agents |
 | SQLite | Session state, leads, events, tenants |
 | Pandas + NumPy | Data analysis — BI Agent |
@@ -193,6 +213,7 @@ backend/
     ├── meeting_intel_agent/     # Meeting analyzer (Whisper + Claude + pgvector)
     ├── mcp_agent/               # MCP server — Claude Desktop integration
     ├── mcp_demo/                # MCP demo server (development)
+    ├── handbook_rag/            # Evaluated RAG with role-based access (pgvector + Ollama)
     └── expense_tracker/         # Personal expense PWA (Docker + PostgreSQL)
 ml_intro/                        # Classical ML fundamentals (sklearn)
 tests/
@@ -237,6 +258,8 @@ docker-compose up db_expense_tracker --build
 # Demo available at http://localhost:8000/expense-tracker/demo
 ```
 
+For Handbook RAG (requires Docker, Ollama and a one-time index), follow its [README](backend/agents/handbook_rag/README_handbook_rag.md).
+
 For the MCP Agent (Claude Desktop integration):
 
 Add to `%APPDATA%\Claude\claude_desktop_config.json`:
@@ -265,6 +288,7 @@ de diseño (no está versionada en el repo, se trata como dependencia).
 |---|---|
 | `ANTHROPIC_API_KEY` | All Claude-powered agents |
 | `OPENAI_API_KEY` | RAG agents (embeddings) · Dental agent · Meeting Intel |
+| `HANDBOOK_DATABASE_URL` | Handbook RAG (PostgreSQL, port 5437) |
 | `LANGFUSE_PUBLIC_KEY` | Lead capture agent + Taller Mecánico (LLM observability) |
 | `LANGFUSE_SECRET_KEY` | Lead capture agent + Taller Mecánico (LLM observability) |
 | `ADMIN_TOKEN` | Lead capture agent admin panel |
