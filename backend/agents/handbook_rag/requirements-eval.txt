@@ -1,0 +1,5 @@
+# Solo para la evaluación (reordenado C5/C6 en la GPU del autor). La demo no lo instala.
+# pip install -r backend/agents/handbook_rag/requirements-eval.txt
+--extra-index-url https://download.pytorch.org/whl/cu130
+torch==2.14.1+cu130
+sentence-transformers==6.3.0

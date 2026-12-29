@@ -1,9 +1,12 @@
 from backend.agents.handbook_rag.chunker import (
     MAX_CHARS,
     MAX_WORDS,
+    WINDOW_OVERLAP,
+    WINDOW_WORDS,
     chunk_markdown,
     lost_shortcodes,
     page_url,
+    window_chunks,
 )
 
 FM = "---\ntitle: Support\n---\n"
@@ -110,3 +113,51 @@ def test_unreadable_front_matter_uses_file_name():
 def test_long_list_keeps_its_lines():
     c = chunks("## L\n\n" + "\n".join(f"- item {i} " + "word " * 10 for i in range(60)))
     assert len(c) > 1 and all(x.body.startswith("- item") for x in c)
+
+
+def words(n, start=0):
+    return " ".join(f"w{i}" for i in range(start, start + n))
+
+
+def test_windows_overlap_50_words():
+    assert (WINDOW_WORDS, WINDOW_OVERLAP) == (500, 50)
+    windows = window_chunks("handbook/support/a.md", FM + "## A\n\n" + words(1000) + "\n")
+    assert [w.body.split()[0] for w in windows] == ["w0", "w450", "w900"]
+    assert [len(w.body.split()) for w in windows] == [500, 500, 100]
+    assert [w.ord for w in windows] == [0, 1, 2]
+
+
+def test_window_takes_section_where_it_starts():
+    text = FM + "## A\n\n" + words(300) + "\n\n## B\n\n" + words(700, 300) + "\n"
+    windows = window_chunks("handbook/support/a.md", text)
+    assert [(w.anchor, w.heading_path) for w in windows] == [("a", "A"), ("b", "B"), ("b", "B")]
+    assert windows[0].body.split()[-1] == "w499"  # entra en B sin cortar
+    assert windows[0].title == "Support"
+
+
+def test_windows_never_cross_files_and_skip_drafts():
+    a = window_chunks("handbook/a.md", "## A\n\n" + words(100) + "\n")
+    b = window_chunks("handbook/b.md", "## B\n\n" + words(100, 100) + "\n")
+    assert [(w.path, w.body) for w in a + b] == [
+        ("handbook/a.md", words(100)),
+        ("handbook/b.md", words(100, 100)),
+    ]
+    assert window_chunks("handbook/c.md", "---\ntitle: C\ndraft: true\n---\n## C\n\nx\n") == []
+
+
+def test_windows_strip_shortcodes_like_sections():
+    text = FM + (
+        "intro\n\n## S\n\n{{% alert %}}\nkeep me\n{{% /alert %}} x <!-- hidden -->\n\n"
+        "```\n# code\n```\n\n| a | b |\n|---|---|\n| 1 | 2 |\n"
+    )
+    windows = window_chunks("handbook/support/a.md", text)
+    sections = chunks(text[len(FM) :])
+    assert len(windows) == 1
+    assert windows[0].body.split() == " ".join(c.body for c in sections).split()
+
+
+def test_window_over_max_chars_is_split_by_chars():
+    cjk = "字" * (MAX_CHARS * 2 + 10)
+    windows = window_chunks("handbook/a.md", "## A\n\n" + cjk + "\n")
+    assert [len(w.body) for w in windows] == [MAX_CHARS, MAX_CHARS, 10]
+    assert "".join(w.body for w in windows) == cjk

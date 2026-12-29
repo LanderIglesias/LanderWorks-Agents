@@ -1,7 +1,7 @@
 import pytest
 
-from backend.agents.handbook_rag.chunker import Chunk
-from backend.agents.handbook_rag.index import load_chunks, sample_chunks
+from backend.agents.handbook_rag.chunker import Chunk, window_chunks
+from backend.agents.handbook_rag.index import index_meta, load_chunks, sample_chunks
 
 
 def write(root, path, text="## A\n\ntext\n"):
@@ -43,3 +43,23 @@ def test_sample_is_spread_and_stable():
     assert len(sample) == 200
     assert sample == sample_chunks(chunks[::-1], 200)
     assert {c.path for c in sample} == {c.path for c in chunks}
+
+
+def test_load_chunks_with_windows(tmp_path):
+    write(tmp_path, "handbook/support/a.md", "## A\n\none two\n")
+    write(tmp_path, "handbook/support/b.md", "## B\n\nthree\n")
+    chunks, _ = load_chunks(tmp_path, window_chunks)
+    assert [(c.path, c.body) for c in chunks] == [
+        ("handbook/support/a.md", "one two"),
+        ("handbook/support/b.md", "three"),
+    ]
+
+
+def test_index_meta_records_chunking():
+    one = [Chunk("handbook/a.md", 0, "T", "H", "h", "x")]
+    meta = index_meta("windows", 768, one, one + one, None)
+    assert meta["chunking"] == "windows"
+    assert (meta["window_words"], meta["window_overlap"]) == (500, 50)
+    assert (meta["dims"], meta["chunks"], meta["total_chunks"]) == (768, 1, 2)
+    sections = index_meta("sections", 768, one, one, None)
+    assert sections["chunking"] == "sections" and "window_words" not in sections

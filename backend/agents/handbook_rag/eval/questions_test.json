@@ -1,0 +1,1487 @@
+[
+  {
+    "id": "test-001",
+    "split": "test",
+    "type": "direct",
+    "question": "How long does the weekly meeting of the company's top executives last?",
+    "role": "employee",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/company/e-group-weekly.md",
+          "anchor": "timing",
+          "quote": "Scheduled for 80 minutes on Mondays"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-002",
+    "split": "test",
+    "type": "direct",
+    "question": "How quickly will support answer a prospect who has been granted free help?",
+    "role": "employee",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/support/gratis-support.md",
+          "anchor": "restrictions-on-gratis-support",
+          "quote": "All response times are reasonable effort and will be given an internal SLO of 24 hours."
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-003",
+    "split": "test",
+    "type": "direct",
+    "question": "Can I raise a suspected compliance violation at night or on a weekend?",
+    "role": "finance_legal",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/legal/whistleblowing.md",
+          "anchor": "country-specific-whistleblower-policies",
+          "quote": "other methods of reporting are available 24 hours a day, 7 days a week for use by team members"
+        },
+        {
+          "path": "handbook/legal/anti-fraud-policy.md",
+          "anchor": "team-member-and-director-responsibility--reporting",
+          "quote": "Ethico's toll free numbers and other methods of reporting are available 24 hours a day, 7 days a week"
+        },
+        {
+          "path": "handbook/legal/ethics-compliance-program/_index.md",
+          "anchor": "reporting-misconduct-anonymously-or-non-anonymously",
+          "quote": "Ethico's hotline, which is available 24 hours a day, 365 days a year"
+        },
+        {
+          "path": "handbook/legal/esg/fy23-esg-report.md",
+          "anchor": "business-ethics",
+          "quote": "EthicsPoint toll-free numbers and other reporting methods are available 24 hours a day, 7 days a week"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-004",
+    "split": "test",
+    "type": "direct",
+    "question": "How long must someone have worked here before applying to shadow another security team?",
+    "role": "security",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/security/security-shadow.md",
+          "anchor": "program-eligibility",
+          "quote": "Minimum of 1 year tenure at GitLab"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-005",
+    "split": "test",
+    "type": "direct",
+    "question": "How long should the recurring demo sessions between several teams last?",
+    "role": "engineer",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/engineering/workflow/demos.md",
+          "anchor": "demo-scheduling",
+          "quote": "Meeting should be kept to 30 minutes."
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-006",
+    "split": "test",
+    "type": "direct",
+    "question": "What happens to a request to give someone a one-off bonus if nobody acts on it for three months?",
+    "role": "people_manager",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/total-rewards/incentives.md",
+          "anchor": "nomination-process",
+          "quote": "Nominations idle for 90+ days are automatically canceled."
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-007",
+    "split": "test",
+    "type": "direct",
+    "question": "Do I have to wear business clothes on a video call?",
+    "role": "employee",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/communication/_index.md",
+          "anchor": "video-calls",
+          "quote": "We do not have a strict dress code policy"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-008",
+    "split": "test",
+    "type": "comparative",
+    "question": "Do NDAs for customers and for suppliers go through the same platform?",
+    "role": "finance_legal",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/legal/nda.md",
+          "anchor": "customer-ndas",
+          "quote": "all customer NDAs should be sent through Ironclad"
+        },
+        {
+          "path": "handbook/legal/customer-negotiations.md",
+          "anchor": "non-disclosure-agreement-nda",
+          "quote": "Ironclad Process Guide for Requesters"
+        }
+      ],
+      [
+        {
+          "path": "handbook/legal/nda.md",
+          "anchor": "vendors-or-other-third-party-ndas",
+          "quote": "Log into Zip via Okta."
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-009",
+    "split": "test",
+    "type": "comparative",
+    "question": "When is the Assembly held compared with the earnings recap AMA, and how long does the latter last?",
+    "role": "employee",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/company/gitlab-all-company-meetings.md",
+          "anchor": "timing",
+          "quote": "Assembly (start of each quarter)"
+        },
+        {
+          "path": "handbook/company/gitlab-all-company-meetings.md",
+          "anchor": "gitlab-assembly",
+          "quote": "GitLab Assembly is our quarterly all-company meeting"
+        },
+        {
+          "path": "handbook/company/gitlab-all-company-meetings.md",
+          "anchor": "overview",
+          "quote": "followed by 1x per quarter company-wide Assembly meetings"
+        }
+      ],
+      [
+        {
+          "path": "handbook/company/gitlab-all-company-meetings.md",
+          "anchor": "timing",
+          "quote": "A 25 minute private AMA occurring after Earnings"
+        },
+        {
+          "path": "handbook/company/gitlab-all-company-meetings.md",
+          "anchor": "post-earnings-recap--ama",
+          "quote": "Held the week of our quarterly Earnings Call"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-010",
+    "split": "test",
+    "type": "comparative",
+    "question": "How does the gift for someone joining the company differ from the one for someone who just had a baby?",
+    "role": "people_manager",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/people-group/celebrations.md",
+          "anchor": "new-hire-swag",
+          "quote": "you will be getting a customized welcome package"
+        }
+      ],
+      [
+        {
+          "path": "handbook/people-group/celebrations.md",
+          "anchor": "new-parent-swag",
+          "quote": "New parents will receive a swag bundle that includes a teething ring, baby socks, plush tag blanket, adult socks, baby bib and baby blanket"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-011",
+    "split": "test",
+    "type": "comparative",
+    "question": "What is the difference between the executive chat and the dinner that engineering's quarterly winners get?",
+    "role": "engineer",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/engineering/recognition.md",
+          "anchor": "engineering-quarterly-achievers-chat",
+          "quote": "inviting them to join the Chief Technology Officer and 2 members of E-Group in a congratulatory chat"
+        }
+      ],
+      [
+        {
+          "path": "handbook/engineering/recognition.md",
+          "anchor": "engineering-quarterly-achievers-recognition-dinner",
+          "quote": "are able to expense a meal up to $250.00 USD"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-012",
+    "split": "test",
+    "type": "comparative",
+    "question": "What tag goes on a critical security project, and how can I let one commit through when the secret scanner on my laptop flags a dummy value?",
+    "role": "security",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/security/critical-projects.md",
+          "anchor": "how-are-critical-projects-defined",
+          "quote": "Critical Projects must use the label `sec-okr::p0`."
+        }
+      ],
+      [
+        {
+          "path": "handbook/security/gitleaks.md",
+          "anchor": "what-should-i-do-now",
+          "quote": "set the environment variable `I_WANT_GITLEAKS_SKIP` once for the commit"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-013",
+    "split": "test",
+    "type": "comparative",
+    "question": "Why does hosting a knowledge-sharing call require a paid Zoom plan, and when should I first try out a personal VPN?",
+    "role": "employee",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/communication/deep-dives.md",
+          "anchor": "schedule-the-call",
+          "quote": "This is needed so the call length isn't limited and to cloud record."
+        }
+      ],
+      [
+        {
+          "path": "handbook/tools-and-tips/personal-vpn.md",
+          "anchor": "important-tips",
+          "quote": "Get familiar with the VPN solution before you need to use it."
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-014",
+    "split": "test",
+    "type": "comparative",
+    "question": "If I pay for a business-trip upgrade with my airline points, will the surcharges be refunded, and does the company pay a deposit for a shared desk?",
+    "role": "finance_legal",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/finance/expenses.md",
+          "anchor": "frequent-flyer-programs",
+          "quote": "Team Members may use personal frequent flyer miles or points for upgrades on business travel, however, Team Members will not be reimbursed for any respective charges."
+        }
+      ],
+      [
+        {
+          "path": "handbook/finance/expenses.md",
+          "anchor": "co-working-space---monthly",
+          "quote": "GitLab will not cover security deposits or advance payments for co-working space."
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-015",
+    "split": "test",
+    "type": "forbidden",
+    "question": "Do I get a day off for my birthday?",
+    "role": "employee",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/people-group/celebrations.md",
+          "anchor": "team-member-birthdays",
+          "quote": "GitLab encourages team members to take a day of vacation on their special day"
+        }
+      ]
+    ],
+    "authorized_role": "people_manager"
+  },
+  {
+    "id": "test-016",
+    "split": "test",
+    "type": "forbidden",
+    "question": "Can I put presents for my team at the end-of-year holidays on an expense report?",
+    "role": "engineer",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/finance/expenses.md",
+          "anchor": "team-member-significant-life-events-and-team-member-gifts",
+          "quote": "If you would like to buy holiday gifts for your team, these need to be done personally and should not be expensed."
+        }
+      ]
+    ],
+    "authorized_role": "finance_legal"
+  },
+  {
+    "id": "test-017",
+    "split": "test",
+    "type": "forbidden",
+    "question": "Does the security internship expect the intern to write something public about the experience?",
+    "role": "employee",
+    "paraphrased": false,
+    "parts": [
+      [
+        {
+          "path": "handbook/security/internship.md",
+          "anchor": "okrs-for-the-internship",
+          "quote": "Intern publishes a blog post on their internship experience or a security-related project on which they worked."
+        }
+      ]
+    ],
+    "authorized_role": "security"
+  },
+  {
+    "id": "test-018",
+    "split": "test",
+    "type": "unanswerable",
+    "question": "Does the company run a Secret Santa gift exchange for team members?",
+    "role": "employee",
+    "paraphrased": true,
+    "parts": [],
+    "authorized_role": null
+  },
+  {
+    "id": "test-019",
+    "split": "test",
+    "type": "unanswerable",
+    "question": "Will GitLab write me a reference letter when I leave?",
+    "role": "engineer",
+    "paraphrased": true,
+    "parts": [],
+    "authorized_role": null
+  },
+  {
+    "id": "test-020",
+    "split": "test",
+    "type": "unanswerable",
+    "question": "Does the company pay for self-defense classes for team members?",
+    "role": "security",
+    "paraphrased": true,
+    "parts": [],
+    "authorized_role": null
+  },
+  {
+    "id": "test-021",
+    "split": "test",
+    "type": "direct",
+    "question": "What is the quickest way to set up a video call with someone and invite them?",
+    "role": "employee",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/eta/corporate-it/end-user-services/supported-apps/zoom/zoom-meetings.md",
+          "anchor": "setting-up-a-zoom-meeting",
+          "quote": "sign into Zoom via Okta and share the link for your \"personal meeting room\" with your participants"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-022",
+    "split": "test",
+    "type": "direct",
+    "question": "Am I allowed to install Oracle's Java on my work Mac?",
+    "role": "employee",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/tools-and-tips/mac.md",
+          "anchor": "usage-of-java",
+          "quote": "GitLab no longer supports Oracle Java, and requires all team-members to use an open-source alternative like OpenJDK"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-023",
+    "split": "test",
+    "type": "direct",
+    "question": "Where can a manager ask questions about the guide for spotting and handling burnout in their team?",
+    "role": "employee",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/leadership/managing-burnout.md",
+          "anchor": "where-to-ask-questions",
+          "quote": "You can direct questions to #people-managers-and-above Slack channel."
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-024",
+    "split": "test",
+    "type": "direct",
+    "question": "On what date does my yearly allowance of free coaching and therapy sessions start over?",
+    "role": "people_manager",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/total-rewards/benefits/modern-health.md",
+          "anchor": "important-details",
+          "quote": "Benefits reset annually on March 20"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-025",
+    "split": "test",
+    "type": "direct",
+    "question": "On a trip that a customer is paying for, do I need to keep the receipts for my meals?",
+    "role": "finance_legal",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/finance/travel/sponsored.md",
+          "anchor": "meals-and-incidental-expenses-mie",
+          "quote": "Receipts are not required (under any circumstances) for reimbursement of travel meals using per diem rates"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-026",
+    "split": "test",
+    "type": "direct",
+    "question": "How many days do new team members have to complete their assigned compliance courses?",
+    "role": "finance_legal",
+    "paraphrased": false,
+    "parts": [
+      [
+        {
+          "path": "handbook/legal/ethics-compliance-program/compliance-training.md",
+          "anchor": "access",
+          "quote": "complete assigned compliance courses within 30 days of starting"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-027",
+    "split": "test",
+    "type": "direct",
+    "question": "What is the simplest way to keep my work laptop apart from the other devices on my home WiFi?",
+    "role": "security",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/security/network-isolation.md",
+          "anchor": "simple-isolation-with-guest-network",
+          "quote": "Rather than using your router's built in guest network support for guests, you can instead use it for your work devices."
+        },
+        {
+          "path": "handbook/security/network-isolation.md",
+          "anchor": "how",
+          "quote": "setting up an isolated WiFi specifically for your work laptop"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-028",
+    "split": "test",
+    "type": "direct",
+    "question": "How much of the code I change has to be covered by tests before my merge request can go in?",
+    "role": "engineer",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/engineering/workflow/duo-first-development.md",
+          "anchor": "4-tests",
+          "quote": "close to 100% coverage of changed lines"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-029",
+    "split": "test",
+    "type": "direct",
+    "question": "Who has to be able to see the issue with my design proposal when a change needs extra approval, like a separate database?",
+    "role": "engineer",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/engineering/development/required-approvals.md",
+          "anchor": "approval-process",
+          "quote": "Make the issue visible to the CEO and all Fellow Engineers."
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-030",
+    "split": "test",
+    "type": "comparative",
+    "question": "Can I carry unused therapy sessions over to next year, and can my family members use them?",
+    "role": "people_manager",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/total-rewards/benefits/modern-health.md",
+          "anchor": "important-details",
+          "quote": "Unused sessions do not roll over"
+        }
+      ],
+      [
+        {
+          "path": "handbook/total-rewards/benefits/modern-health.md",
+          "anchor": "important-details",
+          "quote": "Sessions can be shared with family members (each counts toward your total)"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-031",
+    "split": "test",
+    "type": "comparative",
+    "question": "When estimating a customer-paid trip, how many days of per diem should I count, and will anyone pay if I decide to stay a few extra days?",
+    "role": "finance_legal",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/finance/travel/sponsored.md",
+          "anchor": "lodging-and-mie-per-diem-rates",
+          "quote": "Use the per diem rates multiplied by the days on site, as well as your two travel days."
+        }
+      ],
+      [
+        {
+          "path": "handbook/finance/travel/sponsored.md",
+          "anchor": "other-travel-recommendations-and-policies",
+          "quote": "However, the extra days will not be covered by the company or customer."
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-032",
+    "split": "test",
+    "type": "comparative",
+    "question": "When does a team member submit a referral through Greenhouse, and when through an issue instead?",
+    "role": "people_manager",
+    "paraphrased": false,
+    "parts": [
+      [
+        {
+          "path": "handbook/hiring/referral-operations.md",
+          "anchor": "transferring-referral-submissions-to-greenhouse",
+          "quote": "Team Members will submit referrals through Greenhouse if the vacancy is posted externally"
+        }
+      ],
+      [
+        {
+          "path": "handbook/hiring/referral-operations.md",
+          "anchor": "transferring-referral-submissions-to-greenhouse",
+          "quote": "via Issues if the vacancy is only open internally"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-033",
+    "split": "test",
+    "type": "comparative",
+    "question": "How small does a video call need to be to skip the waiting room, and from how many attendees should people join on mute?",
+    "role": "employee",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/eta/corporate-it/end-user-services/supported-apps/zoom/zoom-meetings.md",
+          "anchor": "settings-for-smaller-meetings",
+          "quote": "If you have a smaller meeting (4 or fewer participants)"
+        }
+      ],
+      [
+        {
+          "path": "handbook/eta/corporate-it/end-user-services/supported-apps/zoom/zoom-meetings.md",
+          "anchor": "large-meeting-considerations",
+          "quote": "in which we expect an attendance of over 25 folks, meetings should be scheduled, so that folks enter on mute"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-034",
+    "split": "test",
+    "type": "comparative",
+    "question": "Which teams is an in-person team kickoff event meant for, and where is it best to hold it?",
+    "role": "engineer",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/engineering/workflow/fast-boot.md",
+          "anchor": "why-should-you-have-a-fast-boot",
+          "quote": "the fast boot is intended for new teams or for teams with a majority of new members"
+        }
+      ],
+      [
+        {
+          "path": "handbook/engineering/workflow/fast-boot.md",
+          "anchor": "tips--tricks",
+          "quote": "Hold the Fast Boot in a location where at least one of your team members resides."
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-035",
+    "split": "test",
+    "type": "comparative",
+    "question": "Do people in Finance have to take an anti-bribery course, and when is Developer Relations' budget forecast for a quarter locked?",
+    "role": "finance_legal",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/legal/ethics-compliance-program/compliance-training.md",
+          "anchor": "courses",
+          "quote": "Team members in Finance, Legal & Corporate Affairs, Marketing, and Sales: Anti-Bribery and Corruption"
+        }
+      ],
+      [
+        {
+          "path": "handbook/marketing/developer-relations/workflows-tools/team-budgets.md",
+          "anchor": "reallocation-and-adjustments",
+          "quote": "This occurs on the last day of the previous quarter"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-036",
+    "split": "test",
+    "type": "comparative",
+    "question": "How can I silence notifications on my Mac before sharing my screen, and how long is the walkthrough on preventing burnout for managers?",
+    "role": "employee",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/tools-and-tips/mac.md",
+          "anchor": "disabling-macos-notification-center",
+          "quote": "The Notification Center can be quickly disabled by Option-Clicking the menu bar icon"
+        },
+        {
+          "path": "handbook/marketing/product-and-technical-marketing/product-and-solution-marketing/demo/i2p.md",
+          "anchor": "preparation",
+          "quote": "Disable desktop notifications (on a Mac, top-right corner, option click)"
+        }
+      ],
+      [
+        {
+          "path": "handbook/leadership/managing-burnout.md",
+          "anchor": "resource",
+          "quote": "Preventing Burnout in Team Members (10 min)"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-037",
+    "split": "test",
+    "type": "comparative",
+    "question": "What does isolating my laptop with a personal VPN give me that a guest WiFi does not, and should I try something free before asking for a Docker Desktop license?",
+    "role": "security",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/security/network-isolation.md",
+          "anchor": "simple-isolation-with-personal-vpn",
+          "quote": "This has the added advantage of being mobile"
+        }
+      ],
+      [
+        {
+          "path": "handbook/tools-and-tips/mac.md",
+          "anchor": "docker-desktop",
+          "quote": "as a free alternative that should be tried first"
+        },
+        {
+          "path": "handbook/support/workflows/test_env.md",
+          "anchor": "docker",
+          "quote": "consider using a Cloud or local VM"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-038",
+    "split": "test",
+    "type": "comparative",
+    "question": "How do I get into MasterClass, and does the Creative Planning financial program cost me anything?",
+    "role": "people_manager",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/people-group/learning-and-development/self-paced-learning.md",
+          "anchor": "accessing-masterclass",
+          "quote": "find the MasterClass tile in your Okta dashboard and log in directly"
+        },
+        {
+          "path": "handbook/people-group/learning-and-development/self-paced-learning.md",
+          "anchor": "masterclass",
+          "quote": "just log in and start learning"
+        }
+      ],
+      [
+        {
+          "path": "handbook/total-rewards/benefits/general-and-entity-benefits/financial-wellness.md",
+          "anchor": "creative-planning-formerly-sageview-financial-wellness-program",
+          "quote": "No cost to participate"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-039",
+    "split": "test",
+    "type": "forbidden",
+    "question": "When working out how much time someone spent on R&D for a tax credit, does their vacation lower the figure?",
+    "role": "employee",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/engineering/tax-credits.md",
+          "anchor": "time-spend-calculation",
+          "quote": "PTO is considered to be a given and time-spend proportion should be based on working time alone"
+        }
+      ]
+    ],
+    "authorized_role": "engineer"
+  },
+  {
+    "id": "test-040",
+    "split": "test",
+    "type": "forbidden",
+    "question": "How long can I keep an O'Reilly learning license before it is taken away?",
+    "role": "engineer",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/people-group/learning-and-development/self-paced-learning.md",
+          "anchor": "how-to-get-an-oreilly-license",
+          "quote": "access will be removed after 3 months"
+        }
+      ]
+    ],
+    "authorized_role": "people_manager"
+  },
+  {
+    "id": "test-041",
+    "split": "test",
+    "type": "forbidden",
+    "question": "How long do I have to upload the receipt after paying with a company card?",
+    "role": "security",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/finance/accounts-payable/corp-credit-cards.md",
+          "anchor": "2-general-guidelines",
+          "quote": "Receipts must be uploaded into Navan within 30 days of the transaction date."
+        }
+      ]
+    ],
+    "authorized_role": "finance_legal"
+  },
+  {
+    "id": "test-042",
+    "split": "test",
+    "type": "unanswerable",
+    "question": "Will the company pay for laser eye surgery?",
+    "role": "employee",
+    "paraphrased": true,
+    "parts": [],
+    "authorized_role": null
+  },
+  {
+    "id": "test-043",
+    "split": "test",
+    "type": "unanswerable",
+    "question": "Will the company pay for driving lessons?",
+    "role": "engineer",
+    "paraphrased": true,
+    "parts": [],
+    "authorized_role": null
+  },
+  {
+    "id": "test-044",
+    "split": "test",
+    "type": "unanswerable",
+    "question": "Does the company help pay school fees for team members' children?",
+    "role": "people_manager",
+    "paraphrased": true,
+    "parts": [],
+    "authorized_role": null
+  },
+  {
+    "id": "test-045",
+    "split": "test",
+    "type": "unanswerable",
+    "question": "Will the company reimburse a speeding ticket I get in a rental car on a business trip?",
+    "role": "finance_legal",
+    "paraphrased": true,
+    "parts": [],
+    "authorized_role": null
+  },
+  {
+    "id": "test-046",
+    "split": "test",
+    "type": "direct",
+    "question": "If a security incident has locked me out of Slack, how do I reach the security incident team?",
+    "role": "security",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/security/security-operations/sirt/engaging-security-on-call.md",
+          "anchor": "engage-the-security-engineer-on-call",
+          "quote": "send an email with a brief description of the issue to"
+        },
+        {
+          "path": "handbook/security/_index.md",
+          "anchor": "reporting-an-incident",
+          "quote": "email address for team members to use in situations when Slack is inaccessible"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-047",
+    "split": "test",
+    "type": "direct",
+    "question": "How long should someone have worked here before I choose them to welcome and guide a new hire?",
+    "role": "people_manager",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/people-group/general-onboarding/onboarding-buddies.md",
+          "anchor": "managers-who-should-i-pick-as-an-onboarding-buddy",
+          "quote": "has been at GitLab longer than 3 months"
+        },
+        {
+          "path": "handbook/people-group/general-onboarding/onboarding-buddies.md",
+          "anchor": "how-can-i-become-an-onboarding-buddy",
+          "quote": "If you have been at GitLab 3+ months"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-048",
+    "split": "test",
+    "type": "direct",
+    "question": "How many gift cards can a single prospect get from us in a year as a marketing incentive?",
+    "role": "finance_legal",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/legal/policies/gifts-contributions.md",
+          "anchor": "marketing-promotional-activities-exception",
+          "quote": "Maximum one gift card per person per calendar year"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-049",
+    "split": "test",
+    "type": "direct",
+    "question": "If I buy a software subscription with my corporate card, will it be reimbursed?",
+    "role": "finance_legal",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/finance/procurement/individual-use-software.md",
+          "anchor": "individual-use-software-overview",
+          "quote": "all software purchases charged to either personal or corporate credit cards will be DENIED for reimbursement."
+        },
+        {
+          "path": "handbook/finance/expenses.md",
+          "anchor": "software",
+          "quote": "No software subscriptions are reimbursable."
+        },
+        {
+          "path": "handbook/finance/accounts-payable/corp-credit-cards.md",
+          "anchor": "software-subscriptions",
+          "quote": "Of any kind are not permitted"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-050",
+    "split": "test",
+    "type": "direct",
+    "question": "Under the Irish right-to-disconnect policy, can I be contacted after hours to cover for a colleague who is unexpectedly off?",
+    "role": "engineer",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/people-policies/ireland-ltd/right-to-disconnect-policy.md",
+          "anchor": "4-exceptions",
+          "quote": "filling in for an unexpectedly absent co-worker"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-051",
+    "split": "test",
+    "type": "direct",
+    "question": "After a team member requests emergency leave in Workday, how soon will the absence team get in touch?",
+    "role": "people_manager",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/people-group/time-off-and-absence/leave-types.md",
+          "anchor": "how-to-request",
+          "quote": "The Absence Management team will receive notification and contact you within 48 hours"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-052",
+    "split": "test",
+    "type": "direct",
+    "question": "What is the target time to declare an incident for critical services in the SSCS Tier 2 on-call program?",
+    "role": "engineer",
+    "paraphrased": false,
+    "parts": [
+      [
+        {
+          "path": "handbook/engineering/development/sec/oncall/measuring-success.md",
+          "anchor": "time-to-declare-ttdec",
+          "quote": "Declare incidents within 5-10 minutes of detection for critical services"
+        },
+        {
+          "path": "handbook/engineering/development/sec/oncall/rotation-leader.md",
+          "anchor": "tracking-incident-response-quality",
+          "quote": "Aim for declaration within 5-10 minutes"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-053",
+    "split": "test",
+    "type": "direct",
+    "question": "What is a Support time off buddy expected to do every day while their buddy is out?",
+    "role": "employee",
+    "paraphrased": false,
+    "parts": [
+      [
+        {
+          "path": "handbook/support/support-time-off-buddies.md",
+          "anchor": "responsibilities",
+          "quote": "review their buddy's tickets each day until their buddy returns"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-054",
+    "split": "test",
+    "type": "direct",
+    "question": "What share of the company's total headcount is the size of the Security department pegged to?",
+    "role": "security",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/security/working-in-security.md",
+          "anchor": "security-hiring",
+          "quote": "around 5% of total company headcount"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-055",
+    "split": "test",
+    "type": "comparative",
+    "question": "How does the per-event limit on gifts for a U.S. government official compare with the one for a foreign government official?",
+    "role": "finance_legal",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/legal/policies/gifts-contributions.md",
+          "anchor": "government-officials---special-considerations",
+          "quote": "provided to a U.S. government official cannot exceed $20 USD (or the equivalent in local currency) per person per event"
+        }
+      ],
+      [
+        {
+          "path": "handbook/legal/policies/gifts-contributions.md",
+          "anchor": "government-officials---special-considerations",
+          "quote": "provided to a foreign government official cannot exceed $80 USD (or the equivalent in local currency) per person per event"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-056",
+    "split": "test",
+    "type": "comparative",
+    "question": "If someone on my team is called up for more than a month of military service, how long can their unpaid leave last, and how long can they keep their health coverage?",
+    "role": "people_manager",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/people-group/time-off-and-absence/leave-types.md",
+          "anchor": "for-leaves-greater-than-31-days",
+          "quote": "may be eligible for up to 6 months of unpaid leave"
+        }
+      ],
+      [
+        {
+          "path": "handbook/people-group/time-off-and-absence/leave-types.md",
+          "anchor": "for-leaves-greater-than-31-days",
+          "quote": "retain health care coverage benefits for up to 2 years, or to the end of their military service; whichever comes first"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-057",
+    "split": "test",
+    "type": "comparative",
+    "question": "How quickly does the security on-call engineer answer a page, compared with a Slack mention about a low-severity issue?",
+    "role": "security",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/security/security-operations/sirt/engaging-security-on-call.md",
+          "anchor": "engage-the-security-engineer-on-call",
+          "quote": "the SEOC will typically respond within 15 minutes"
+        },
+        {
+          "path": "handbook/engineering/infrastructure-platforms/incident-management/on-call/_index.md",
+          "anchor": "security-managers",
+          "quote": "if the SecOps on-call page isn't answered within 15 minutes"
+        }
+      ],
+      [
+        {
+          "path": "handbook/security/security-operations/sirt/engaging-security-on-call.md",
+          "anchor": "low-severity-issues",
+          "quote": "the SLA for Slack mentions is 6 hours on business days"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-058",
+    "split": "test",
+    "type": "comparative",
+    "question": "How many product licenses does the company plan to donate to nonprofits each year, and can a nonprofit in China receive them?",
+    "role": "finance_legal",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/legal/philanthropy-policy.md",
+          "anchor": "2-in-kind-product-donation",
+          "quote": "GitLab anticipates donating up to 5,000 seats annually to Registered Nonprofit Organizations"
+        },
+        {
+          "path": "handbook/legal/esg/_index.md",
+          "anchor": "gitlab-for-non-profits",
+          "quote": "annual donation of 5,000 seats"
+        }
+      ],
+      [
+        {
+          "path": "handbook/legal/philanthropy-policy.md",
+          "anchor": "exclusions",
+          "quote": "GitLab does not issue licenses to Registered Nonprofit Organizations located in China"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-059",
+    "split": "test",
+    "type": "comparative",
+    "question": "What is the difference between the \"Off by default\" and \"Always off\" auto mode settings for a group in Duo CLI?",
+    "role": "engineer",
+    "paraphrased": false,
+    "parts": [
+      [
+        {
+          "path": "handbook/engineering/ai/ai-clients/developer-clients/duo-cli/auto-mode.md",
+          "anchor": "turn-on-auto-mode-for-a-group",
+          "quote": "off, but subgroups and projects can turn it on"
+        }
+      ],
+      [
+        {
+          "path": "handbook/engineering/ai/ai-clients/developer-clients/duo-cli/auto-mode.md",
+          "anchor": "turn-on-auto-mode-for-a-group",
+          "quote": "off, and locked so subgroups and projects cannot turn it on"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-060",
+    "split": "test",
+    "type": "comparative",
+    "question": "When does the Emerging Talent working group meet, and who is the suggested audience for the Ruby under a Microscope book club?",
+    "role": "employee",
+    "paraphrased": false,
+    "parts": [
+      [
+        {
+          "path": "handbook/company/working-groups/emerging-talent.md",
+          "anchor": "attributes",
+          "quote": "Weekly on Wednesday 16:00 UTC (09:00 Pacific)"
+        }
+      ],
+      [
+        {
+          "path": "handbook/leadership/book-clubs.md",
+          "anchor": "ruby-under-a-microscope",
+          "quote": "Suggested audience: engineering"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-061",
+    "split": "test",
+    "type": "comparative",
+    "question": "Whose job is it to assign a new hire their onboarding buddy, and what should every meeting invite include under the Irish right-to-disconnect policy?",
+    "role": "people_manager",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/people-group/general-onboarding/onboarding-buddies.md",
+          "anchor": "how-can-i-become-an-onboarding-buddy",
+          "quote": "Buddy assignation is the new team member's manager's responsibility"
+        }
+      ],
+      [
+        {
+          "path": "handbook/people-policies/ireland-ltd/right-to-disconnect-policy.md",
+          "anchor": "9-meetings",
+          "quote": "All meetings should have an agenda linked from the invite"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-062",
+    "split": "test",
+    "type": "comparative",
+    "question": "What kind of program is the Security Shadow Program, and by how much does the SSCS Tier 2 on-call aim to cut total incident duration in its first year?",
+    "role": "security",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/security/working-in-security.md",
+          "anchor": "security-shadow-program",
+          "quote": "piloting a fully immersive on-the-job cross-training program"
+        },
+        {
+          "path": "handbook/security/security-shadow.md",
+          "anchor": "",
+          "quote": "designed to provide hands-on experience with the different functional areas of security"
+        }
+      ],
+      [
+        {
+          "path": "handbook/engineering/development/sec/oncall/measuring-success.md",
+          "anchor": "total-incident-duration",
+          "quote": "Reduce overall incident duration by 20-30% within the first year of the program"
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-063",
+    "split": "test",
+    "type": "comparative",
+    "question": "Who can apply to shadow the CFO, and what is the most one person should spend per year on software just for their own use?",
+    "role": "finance_legal",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/finance/growth-and-development/cfo-shadow-program.md",
+          "anchor": "eligibility",
+          "quote": "The CFO shadow program is open to all team members."
+        }
+      ],
+      [
+        {
+          "path": "handbook/finance/procurement/individual-use-software.md",
+          "anchor": "individual-use-software-overview",
+          "quote": "An individual's annual expenditure on Individual Use software should not surpass $5,000."
+        }
+      ]
+    ],
+    "authorized_role": null
+  },
+  {
+    "id": "test-064",
+    "split": "test",
+    "type": "forbidden",
+    "question": "If I can't use PhishArm, which address do I forward a suspected phishing email to?",
+    "role": "engineer",
+    "paraphrased": false,
+    "parts": [
+      [
+        {
+          "path": "handbook/security/security-assurance/governance/phishing.md",
+          "anchor": "what-to-do-if-you-suspect-an-email-is-a-phishing-attack",
+          "quote": "you may manually submit the phishing email by forwarding it to phishing@gitlab.com"
+        },
+        {
+          "path": "handbook/security/security-assurance/governance/phishing.md",
+          "anchor": "manual-submission-of-phishing-email-to-phishinggitlabcom",
+          "quote": "Send it to phishing@gitlab.com"
+        },
+        {
+          "path": "handbook/security/security-assurance/governance/phishing.md",
+          "anchor": "simulation-result-outcomes",
+          "quote": "Submitted email via PhishArm or directly to phishing@gitlab.com"
+        }
+      ]
+    ],
+    "authorized_role": "security"
+  },
+  {
+    "id": "test-065",
+    "split": "test",
+    "type": "forbidden",
+    "question": "Does the auto mode of the Duo command-line tool ask me before it runs commands?",
+    "role": "people_manager",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/engineering/ai/ai-clients/developer-clients/duo-cli/auto-mode.md",
+          "anchor": "overview",
+          "quote": "Auto mode is a beta Duo CLI mode that runs tools without asking for approval first."
+        },
+        {
+          "path": "handbook/engineering/architecture/design-documents/duo_workflow/decisions/010_auto_mode.md",
+          "anchor": "2-user-experience",
+          "quote": "auto mode additionally pre-approves commands, git operations, GitLab writes, MCP tools, and sub-flow starts"
+        },
+        {
+          "path": "handbook/engineering/architecture/design-documents/duo_workflow/decisions/010_auto_mode.md",
+          "anchor": "1-what-auto-mode-is",
+          "quote": "Selecting it lets the agent run its tool calls without stopping for per-call approval"
+        },
+        {
+          "path": "handbook/engineering/architecture/design-documents/duo_workflow/decisions/010_auto_mode.md",
+          "anchor": "3-how-it-works",
+          "quote": "Auto mode today is a client-driven pre-approval, enforced server-side"
+        }
+      ]
+    ],
+    "authorized_role": "engineer"
+  },
+  {
+    "id": "test-066",
+    "split": "test",
+    "type": "forbidden",
+    "question": "How long do I need to have been at the company before I can go through a 360 feedback review?",
+    "role": "security",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/people-group/360-feedback.md",
+          "anchor": "eligibility-and-timing",
+          "quote": "360 feedback is available for team members with at least 6 months of tenure"
+        }
+      ]
+    ],
+    "authorized_role": "people_manager"
+  },
+  {
+    "id": "test-067",
+    "split": "test",
+    "type": "forbidden",
+    "question": "How many days does a full CFO shadow rotation last?",
+    "role": "engineer",
+    "paraphrased": true,
+    "parts": [
+      [
+        {
+          "path": "handbook/finance/growth-and-development/cfo-shadow-program.md",
+          "anchor": "rotation-schedule",
+          "quote": "may not be able to complete a full 3-day rotation"
+        },
+        {
+          "path": "handbook/finance/growth-and-development/cfo-shadow-program.md",
+          "anchor": "what-to-expect",
+          "quote": "attends nearly all meetings with the CFO on Tuesday, Wednesday, and Thursday typically"
+        },
+        {
+          "path": "handbook/finance/growth-and-development/_index.md",
+          "anchor": "",
+          "quote": "attending meetings with the CFO for 3 days per week"
+        }
+      ]
+    ],
+    "authorized_role": "finance_legal"
+  },
+  {
+    "id": "test-068",
+    "split": "test",
+    "type": "unanswerable",
+    "question": "Will the company pay for a pet sitter while I'm away on a business trip?",
+    "role": "people_manager",
+    "paraphrased": true,
+    "parts": [],
+    "authorized_role": null
+  },
+  {
+    "id": "test-069",
+    "split": "test",
+    "type": "unanswerable",
+    "question": "Will the company pay for a massage when I'm feeling stressed?",
+    "role": "security",
+    "paraphrased": true,
+    "parts": [],
+    "authorized_role": null
+  },
+  {
+    "id": "test-070",
+    "split": "test",
+    "type": "unanswerable",
+    "question": "Do I get extra paid days off when I move house?",
+    "role": "finance_legal",
+    "paraphrased": true,
+    "parts": [],
+    "authorized_role": null
+  }
+]

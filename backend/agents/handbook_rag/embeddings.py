@@ -41,6 +41,18 @@ class Embedder:
                 found |= {key: self._read(db, key) for key, _ in batch}
         return [found[key] for key in keys]
 
+    def uncached(self, texts: list[str]) -> list[str]:
+        """Textos distintos que habría que pagar: los demás ya están en la caché."""
+        with closing(self._open()) as db:
+            return [
+                t
+                for t in dict.fromkeys(texts)
+                if not db.execute(
+                    "SELECT 1 FROM embeddings WHERE model = ? AND dims = ? AND sha256 = ?",
+                    (MODEL, self.dims, hashlib.sha256(t.encode()).hexdigest()),
+                ).fetchone()
+            ]
+
     def _request(self, db: sqlite3.Connection, batch: list[tuple[str, str]]) -> None:
         if self.spent_usd >= self.max_usd:
             raise BudgetExceeded(

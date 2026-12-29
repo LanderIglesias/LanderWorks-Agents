@@ -12,6 +12,9 @@ from markdown_it import MarkdownIt
 MAX_WORDS = 350
 MAX_CHARS = 6000
 CHUNKER_VERSION = 1  # súbelo si cambia el texto o el ancla de algún fragmento
+# Línea base C0: ventanas de palabras que ignoran la estructura salvo al elegir el ancla
+WINDOW_WORDS = 500
+WINDOW_OVERLAP = 50
 
 SITE = "https://handbook.gitlab.com/"
 
@@ -56,19 +59,51 @@ def lost_shortcodes(text: str) -> Counter[str]:
 
 
 def chunk_markdown(path: str, text: str) -> list[Chunk]:
-    text = text.lstrip("﻿").replace("\r\n", "\n").replace("\0", "")
-    meta, text = _front_matter(text)
-    if meta.get("draft") is True:
+    if not (prepared := _prepare(path, text)):
         return []
-    title = str(meta.get("title") or _file_title(path))
-    text = _SHORTCODE.sub("", text)
-    text = _CODE_OR_COMMENT.sub(lambda m: "" if m[0].startswith("<!--") else m[0], text)
-
+    title, text = prepared
     chunks: list[Chunk] = []
     for heading_path, anchor, blocks in _sections(text):
         for body in _pack(blocks):
             chunks.append(Chunk(path, len(chunks), title, heading_path, anchor, body))
     return chunks
+
+
+def window_chunks(path: str, text: str) -> list[Chunk]:
+    """Ventanas de WINDOW_WORDS palabras solapadas WINDOW_OVERLAP; ancla de donde empiezan."""
+    if not (prepared := _prepare(path, text)):
+        return []
+    title, text = prepared
+    words: list[tuple[str, int]] = []  # (palabra, sección)
+    sections = []
+    for heading_path, anchor, blocks in _sections(text):
+        body = " ".join(_text(lines) for _, lines in blocks)
+        words += [(w, len(sections)) for w in body.split()]
+        sections.append((heading_path, anchor))
+
+    chunks: list[Chunk] = []
+    for start in range(0, max(len(words) - WINDOW_OVERLAP, 1), WINDOW_WORDS - WINDOW_OVERLAP):
+        window = words[start : start + WINDOW_WORDS]
+        if not window:
+            break
+        heading_path, anchor = sections[window[0][1]]
+        body = " ".join(w for w, _ in window)
+        # Texto sin espacios (CJK): se parte por caracteres como en las secciones
+        for piece in _split_line(body, WINDOW_WORDS, MAX_CHARS):
+            chunks.append(Chunk(path, len(chunks), title, heading_path, anchor, piece))
+    return chunks
+
+
+def _prepare(path: str, text: str) -> tuple[str, str] | None:
+    """(título, texto visible) o None si es un borrador."""
+    text = text.lstrip("\ufeff").replace("\r\n", "\n").replace("\0", "")
+    meta, text = _front_matter(text)
+    if meta.get("draft") is True:
+        return None
+    title = str(meta.get("title") or _file_title(path))
+    text = _SHORTCODE.sub("", text)
+    text = _CODE_OR_COMMENT.sub(lambda m: "" if m[0].startswith("<!--") else m[0], text)
+    return title, text
 
 
 def _front_matter(text: str) -> tuple[dict, str]:

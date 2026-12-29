@@ -20,6 +20,7 @@ from dotenv import load_dotenv
 
 from .chunker import page_url
 from .db import connect, read_meta
+from .evalset import normalize
 from .search import COMMON_SHARE, question_terms, search
 
 RESULTS_DIR = Path(__file__).with_name("results")
@@ -97,14 +98,12 @@ def load_probes() -> list[dict]:
     return json.loads(PROBES_FILE.read_text(encoding="utf-8"))
 
 
-def _flat(text: str) -> str:
-    return " ".join(text.split())
-
-
 def probes(conn: psycopg.Connection, embed) -> dict:
     items = load_probes()
     for p in items:  # una cita que ya no está invalidaría la medición entera
-        if _flat(p["quote"]) not in _flat((CONTENT_DIR / p["path"]).read_text(encoding="utf-8")):
+        if normalize(p["quote"]) not in normalize(
+            (CONTENT_DIR / p["path"]).read_text(encoding="utf-8")
+        ):
             raise SystemExit(f"La cita no está en {p['path']}: {p['quote']!r}")
     vectors = dict(
         zip([p["question"] for p in items], embed([p["question"] for p in items]), strict=True)
@@ -119,7 +118,7 @@ def probes(conn: psycopg.Connection, embed) -> dict:
 
     def rank(p, hits):
         for n, h in enumerate(hits, 1):
-            if h.path == p["path"] and _flat(p["quote"]) in _flat(h.body):
+            if h.path == p["path"] and normalize(p["quote"]) in normalize(h.body):
                 return n
         return None
 
@@ -175,10 +174,10 @@ def anchor_status(page: str, anchor: str, heading: str) -> str:
     if anchor in ids:
         return "ok"
     titles = {
-        _flat(html.unescape(re.sub(r"<[^>]+>", "", t))).lower()
+        normalize(html.unescape(re.sub(r"<[^>]+>", "", t)))
         for t in re.findall(r"<h[1-6][^>]*>(.*?)</h[1-6]>", page, re.S)
     }
-    return "wrong_anchor" if _flat(heading).lower() in titles else "changed"
+    return "wrong_anchor" if normalize(heading) in titles else "changed"
 
 
 def links(conn: psycopg.Connection) -> dict:
