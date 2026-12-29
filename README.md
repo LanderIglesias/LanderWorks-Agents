@@ -113,7 +113,7 @@ Question answering over GitLab's public handbook (4,616 Markdown files, 57,571 c
 
 | Configuration | Hit@8 (n = 60) | MRR@10 (n = 60) | Correct answers (n = 60) | Correct refusals (n = 20) |
 |---|---|---|---|---|
-| C0: fixed windows, semantic search | 0.95 | 0.71 | 0.63 | 0.95 |
+| C0: fixed windows, semantic search | **0.95** | 0.71 | 0.63 | 0.95 |
 | **C3: sections, hybrid search (used by the app)** | 0.92 | 0.72 | **0.85** | **1.00** |
 | C5: C3 + reranker | 0.93 | **0.86** | 0.82 | 0.95 |
 | C6: C5 + question splitting | 0.92 | 0.82 | 0.80 | 0.95 |
