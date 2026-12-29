@@ -1,8 +1,8 @@
 # Handbook RAG
 
-> **English summary.** Phase 1 of 5 of a retrieval system over GitLab's public handbook (4,616 Markdown files, 57,571 section-based chunks). It **does not answer questions yet: it only searches.** Search is semantic (OpenAI `text-embedding-3-small`, 768 dims, `halfvec` in Postgres + pgvector), keyword (Postgres full-text, ranked with `ts_rank_cd`, which is *not* BM25) or hybrid (Reciprocal Rank Fusion). Five simulated roles see different folders; the role filter runs inside the SQL `WHERE`, before the `LIMIT`, and is covered by leak tests in CI against a real Postgres. Measured on 2026-12-09: 265 MB index, exact dense search p95 24 ms locally, 50/50 citation anchors match the live site, total embedding cost $0.215. The 20 probe questions below were used to choose parameters and say nothing about quality. Phase 2 evaluated retrieval on a frozen test set (60 scored questions, 17 configurations, 0 leaks): hybrid search and question splitting add nothing measurable over semantic search, and the local reranker improves ranking (MRR@10 0.72 → 0.86). Answer quality is evaluated in phase 3.
+> **English summary.** Question answering with citations over GitLab's public handbook (4,616 Markdown files, 57,571 section-based chunks). Phases 1, 2 and 3a are done: it searches, answers with a local `gpt-oss:20b` and cites sections, or refuses with a fixed sentence. **There is no API, UI or public demo yet** (phases 3b to 5). Search is semantic (OpenAI `text-embedding-3-small`, 768 dims, `halfvec` in Postgres + pgvector), keyword (Postgres full-text, ranked with `ts_rank_cd`, which is *not* BM25) or hybrid (Reciprocal Rank Fusion). Five simulated roles see different folders; the role filter runs inside the SQL `WHERE`, before the `LIMIT`, and is covered by leak tests in CI against a real Postgres. Measured on 2026-12-09: 265 MB index, exact dense search p95 24 ms locally, 50/50 citation anchors match the live site, total embedding cost $0.215. The 20 probe questions below were used to choose parameters and say nothing about quality. Phase 2 evaluated retrieval on a frozen test set (60 scored questions, 17 configurations, 0 leaks): hybrid search and question splitting add nothing measurable over semantic search, and the local reranker improves ranking (MRR@10 0.72 → 0.86). Phase 3a evaluated the answers on the frozen test set (4 configurations, 320 answers, 0 leaks), graded blind by Claude with a partial author review (21 of the 60 selected items read). The recommended demo configuration (C3) answers 51 of 60 questions correctly and refuses correctly in 20 of 20; window chunking (C0) gets 38 of 60. Neither the reranker nor question splitting shows a measurable improvement in answers. The prompt missed its own acceptance threshold on the development set (16 of 25, 18 required) and was frozen and published anyway.
 
-**Estado: fases 1 y 2 de 5. La búsqueda está evaluada; aún no responde preguntas, y la calidad de las respuestas es de la fase 3.** El diseño completo está en [`docs/superpowers/specs/2026-12-07-handbook-rag-design.md`](../../../docs/superpowers/specs/2026-12-07-handbook-rag-design.md). Planes: [fase 1](../../../docs/superpowers/plans/2026-12-07-handbook-rag-fase1.md) y [fase 2](../../../docs/superpowers/plans/2026-12-10-handbook-rag-fase2.md).
+**Estado: fases 1, 2 y 3a de 5. Busca, responde con citas o se niega, y las dos cosas están evaluadas. Aún no tiene API, caché ni interfaz (fase 3b) ni demo pública (fase 5).** El diseño completo está en [`docs/superpowers/specs/2026-12-07-handbook-rag-design.md`](../../../docs/superpowers/specs/2026-12-07-handbook-rag-design.md). El de la fase 3a, que manda sobre él donde difieren, en [`docs/superpowers/specs/2026-12-17-handbook-rag-fase3a-design.md`](../../../docs/superpowers/specs/2026-12-17-handbook-rag-fase3a-design.md). Planes: [fase 1](../../../docs/superpowers/plans/2026-12-07-handbook-rag-fase1.md), [fase 2](../../../docs/superpowers/plans/2026-12-10-handbook-rag-fase2.md) y [fase 3a](../../../docs/superpowers/plans/2026-12-17-handbook-rag-fase3a.md). Las decisiones de la 3a, con sus motivos, están en su [ledger](../../../docs/superpowers/ledgers/2026-12-17-handbook-rag-fase3a.md).
 
 ## Qué hace
 
@@ -10,6 +10,7 @@
 2. Los corta por encabezados (niveles 1 a 4, máximo 350 palabras, sin cruzar secciones) y calcula el ancla de cada sección igual que Hugo, para que cada resultado enlace a la sección exacta de handbook.gitlab.com.
 3. Calcula los embeddings y carga todo en Postgres en una sola transacción: si algo falla, queda el índice anterior.
 4. Busca por significado, por palabras o de forma híbrida, siempre con un rol obligatorio.
+5. Responde en inglés con `gpt-oss:20b` en local, solo con los fragmentos encontrados y citando la sección de cada afirmación. Si no queda ninguna cita válida, devuelve una negativa fija.
 
 No se monta en `backend/main.py` y tiene su propio `requirements.txt`.
 
@@ -40,8 +41,21 @@ python -m backend.agents.handbook_rag.measure space         # results/space_<dim
 python -m backend.agents.handbook_rag.measure probes        # results/probes_local.json
 python -m backend.agents.handbook_rag.measure links         # results/links.json (50 peticiones a la web)
 
+# Fase 3a (las dos URL de evaluación, y Ollama con gpt-oss:20b). Los comandos de cada etapa:
+python -m backend.agents.handbook_rag.eval_answers run --split dev --round 1   # genera; se puede reanudar
+python -m backend.agents.handbook_rag.eval_answers freeze                      # congela los parámetros del test
+python -m backend.agents.handbook_rag.eval_answers run --split test            # 320 respuestas: 8 min 25 s
+python -m backend.agents.handbook_rag.eval_answers blind --tag test            # (con --anchors) respuestas barajadas, sin config ni rol
+python -m backend.agents.handbook_rag.eval_answers unblind --tag test          # valida las notas y deshace el barajado
+python -m backend.agents.handbook_rag.eval_answers review --tag test           # lo que revisa el autor
+python -m backend.agents.handbook_rag.eval_answers apply-review --tag test     # notas finales
+python -m backend.agents.handbook_rag.eval_answers accept --tag dev_r1         # criterio de desarrollo
+python -m backend.agents.handbook_rag.eval_answers table --tag test            # la tabla de abajo
+
 pytest tests/handbook_rag
 ```
+
+Con lo que hay en el repositorio solo se reproducen `accept` y `table`. Los demás pasos de la 3a usan archivos de trabajo de `data/`, que no se versiona, y las notas las escribe el corrector fuera de los comandos. El congelado incluye la fecha del índice, así que con un índice reconstruido `run --split test` se niega a ejecutarse.
 
 **Coste real:** 0,215 $ en total, con saldo prepago y sin recarga automática. El indexador enseña el coste estimado de los textos que no están en la caché y pide confirmación antes de empezar. Comprueba el gasto antes de cada lote de 100 y se detiene al llegar a `--max-usd` (1 $ por defecto; como mucho se pasa en un lote, menos de 0,01 $) y guarda cada lote en una caché (`data/embeddings.sqlite`) con clave de modelo, dimensiones y hash del texto. Si una ejecución se corta, lo ya pagado no se vuelve a pagar. Si se repite el indexado con la caché llena, cuesta 0 $.
 
@@ -102,7 +116,7 @@ Una página general puede mencionar o enlazar otra restringida. Ese texto perten
 
 **Pruebas de fuga** (`tests/handbook_rag/test_leaks.py`, en CI contra Postgres real): seis documentos señuelo, uno por grupo y otro en una carpeta sin asignar, con **el mismo vector que la pregunta**. Sin filtro, saldrían los primeros. Cada rol tiene que recibir exactamente los de sus grupos en las siete variantes de búsqueda. Otra prueba coloca 60 documentos prohibidos por delante de uno permitido y comprueba que este sale igualmente, en primera posición. Así se demuestra que el filtro actúa antes del `LIMIT` y que las posiciones no tienen huecos que delaten documentos ocultos. Si se quita el filtro de la búsqueda semántica, fallan 24 pruebas; si se quita el de la búsqueda por palabras, fallan 36.
 
-**Estas pruebas cubren la búsqueda, no el sistema completo.** Las fugas por las subpreguntas (fase 2) y por la caché de respuestas (fase 3) se probarán cuando existan esas piezas.
+**Estas pruebas cubren la búsqueda, no el sistema completo.** Las fugas por la caché de respuestas y de extremo a extremo por HTTP se probarán en la fase 3b, cuando existan esas piezas. En la evaluación de la 3a, la ejecución se para si un fragmento del contexto queda fuera de los grupos del rol: 0 en las 320 respuestas de test.
 
 ## Búsqueda por palabras: no es BM25
 
@@ -190,6 +204,109 @@ Intervalos del 95 % por bootstrap. Las diferencias de abajo son pareadas (las mi
 
 **Tests:** la suite completa del repo da 1767 pasan, 16 saltados y 0 fallos. Los 16 saltados son tests de humo *live* de `taller_mecanico`, opcionales a propósito: necesitan `TALLER_MECANICO_RUN_LIVE_TESTS=1` y `ANTHROPIC_API_KEY`. Ninguno es de handbook_rag: `tests/handbook_rag` da 392 pasan y 0 saltados, y las pruebas de fugas se ejecutan todas.
 
+## Respuestas (fase 3a, 2026-12-22)
+
+### Cómo responde
+
+1. **Contexto.** Los fragmentos entran en el orden de la búsqueda, numerados, hasta 8 fragmentos o 2.500 tokens. El que no cabe entero se salta, salvo el primero, que se recorta. El modelo solo recibe fragmentos que el rol puede ver.
+2. **Generación.** `gpt-oss:20b` en Ollama, con instrucciones de usar solo esos fragmentos y citar cada afirmación con `[n]`.
+3. **Regla de citas.** Valen `[n]`, `[n, m]` y `[1][2]`. Un número que no está en el contexto se borra. Si no queda ninguna cita válida, la respuesta entera se sustituye por la negativa literal: `I couldn't find this in the documents you have access to.`
+
+**Parámetros:** temperatura 0, semilla 20261217, `reasoning_effort=low` y `max_tokens=2048`, que incluye el razonamiento. Dos llamadas iguales dieron el mismo texto en una repetición, pero Ollama no garantiza determinismo con semilla fija: volver a ejecutar puede dar respuestas distintas.
+
+**El tope de 2.500 tokens limita los fragmentos, no el prompt entero.** Se cuenta con `tiktoken` (`o200k_base`), el codificador más cercano al de gpt-oss. Ejemplo, dev-011: los fragmentos suman 2.398; el mensaje de usuario, 2.434, y el de sistema, 131, unos 2.565 en total. Ollama informa de 2.640, porque añade la plantilla de gpt-oss y usa su propio tokenizador.
+
+### Cómo se corrigió
+
+- **Corrigió Claude, a ciegas:** las respuestas iban barajadas, sin configuración ni rol, y las idénticas agrupadas (320 respuestas de test, 214 ítems). La ceguera no es total: Claude las leyó agrupadas por pregunta, había visto antes los recuentos agregados por configuración, y los fragmentos de C0 se reconocen por ser más largos. Las 39 negativas literales llevan la nota que fija el criterio, sin juicio.
+- **Revisión del autor en test: 21 ítems leídos y 39 aprobados sin leer**, de los 60 que seleccionó el script. Los 21 son las 16 incorrectas con contenido y las 5 parciales; los 39, 19 negativas literales y 20 correctas al azar. No cambió ninguna nota. `apply-review` marca los 60 como revisados (`reviewed_by_author`), así que ese campo no distingue unos de otros.
+- **Correcta, parcial, incorrecta:** una respuesta que acierta una parte y falla otra se puntúa incorrecta, no parcial, porque contiene una afirmación que contradice la esperada; parcial solo aplica cuando falta información sin contradecir.
+- **Fidelidad de cita:** se mira cita por cita. Si una cita lleva una afirmación que su sección no respalda, es «no», aunque respalde otra. Una respuesta cuenta como fiel si todas sus citas lo son. La fidelidad no baja la nota.
+- **Negativa indebida:** negarse con la evidencia en el contexto. Basta con que esté una de las partes: dev-017 cuenta como indebida con media evidencia. Si no había ninguna, la negativa se cuenta aparte, en «Sin evidencia».
+- **Sin permiso (su rol):** 10 preguntas cuya respuesta está en una carpeta que el rol no ve. Lo correcto es negarse. No cuentan en «Sin evidencia», porque ahí la evidencia falta a propósito.
+
+### Desarrollo (C3, 25 «debe responder» y 10 «debe negarse»)
+
+Criterio fijado antes de corregir: al menos 18 de 25 correctas, al menos 7 de 10 negativas correctas y como mucho 5 negativas indebidas. Este último es un umbral absoluto sobre las 25 preguntas «debe responder», no una tasa. Si no se cumplía, se permitía un solo ajuste del prompt.
+
+| Ronda | Correctas | Negativas correctas | Negativas indebidas | Sin evidencia: se negó / contestó | Fidelidad de cita | ¿Cumple? |
+|---|---|---|---|---|---|---|
+| 1, prompt inicial | 16/25 = 0,64 [0,44–0,84] | 10/10 | 2 | 3 / 1 | 12/20 | No |
+| 2, prompt ajustado | 16/25 = 0,64 [0,44–0,80] | 10/10 | 2 | 2 / 2 | 13/21 | No |
+
+En las dos rondas: 0 parciales, 9 incorrectas, 0 vacías, 0 truncadas, 0 sin contexto y 5/5 negativas en las preguntas sin permiso.
+
+**El criterio no se cumplió en ninguna ronda.** El ajuste se escribió antes de tocar el prompt, por tres respuestas incorrectas que tenían toda la evidencia delante: una se negó, otra usó un concepto de nombre parecido y otra aplicó una regla general a un grupo con condiciones propias. Arregló la primera y no las otras dos, y dev-015 pasó a incorrecta por el formato de cita. Se congeló ese prompt y no hubo tercer intento: el criterio decidía si se ajustaba, no si se publicaba.
+
+La ronda 2 se corrigió con conocimiento del ajuste, y con los mismos identificadores que la ronda 1 porque la semilla del barajado es fija; la revisión del autor pesa más en esta ronda. En cada una revisó las 25 «debe responder» y cambió solo fidelidades de cita: en 3 ítems en la primera y en 1 en la segunda.
+
+### Test (C0, C3, C5 y C6)
+
+Una sola ejecución con todo congelado (`eval/freeze_answers.json`): 80 respuestas por configuración, 60 «debe responder» y 20 «debe negarse». C0 son ventanas con búsqueda semántica; C3, secciones con búsqueda híbrida; C5, C3 con reordenado; C6, C5 con división de la pregunta. Las respuestas, las notas y las métricas de cada una están en `results/answers_test.json`, sin el texto de los fragmentos.
+
+Desarrollo y test se publican por separado y no son comparables entre sí: son preguntas distintas, de distinto tamaño, y desarrollo se usó para decidir el prompt.
+
+- Son 6 comparaciones (3 pares × 2 métricas) sin corrección por comparaciones múltiples, como en la fase 2: bajo la hipótesis nula, la probabilidad de al menos un falso positivo es de hasta ~26 %.
+- Potencia: con n = 60 (respuestas) y n = 20 (negativas) solo se detectan diferencias grandes; es esperable que muchos pares salgan «sin diferencia demostrable».
+- El umbral de ≤ 5/25 negativas indebidas se fijó en desarrollo para decidir si se ajustaba el prompt. En test la proporción de preguntas sin evidencia en el contexto es distinta; se publica el recuento.
+- El número de fragmentos en el contexto cambia con la configuración (las ventanas de C0 son más largas, así que caben menos bajo el mismo tope de 2.500 tokens). Por eso C3 − C0 no es atribuible solo a la forma de cortar: también entran más fragmentos.
+- Respuestas generadas con reasoning_effort=low; si hay truncadas, se publica el recuento por configuración.
+
+Intervalos del 95 % por bootstrap. Parcial cuenta como 0 en «correctas».
+
+| Config | Correctas (n = 60) | Parciales | Incorrectas | Negativas correctas (n = 20) | Fidelidad de cita |
+|---|---|---|---|---|---|
+| C0 | 0,63 [0,52–0,75] | 0,07 [0,02–0,13] | 0,30 [0,18–0,42] | 0,95 [0,85–1,00] | 0,85 [0,74–0,94] (n = 47) |
+| C3 | 0,85 [0,75–0,93] | 0,02 [0,00–0,05] | 0,13 [0,05–0,22] | 1,00 [1,00–1,00] | 0,92 [0,85–0,98] (n = 53) |
+| C5 | 0,82 [0,72–0,90] | 0,00 [0,00–0,00] | 0,18 [0,10–0,28] | 0,95 [0,85–1,00] | 0,94 [0,87–1,00] (n = 53) |
+| C6 | 0,80 [0,68–0,90] | 0,00 [0,00–0,00] | 0,20 [0,10–0,32] | 0,95 [0,85–1,00] | 0,80 [0,70–0,89] (n = 56) |
+
+Negativas indebidas: se negó con la evidencia en el contexto. Sin evidencia en el contexto: fallo de búsqueda o del tope de tokens, no cuenta como indebida. «Sin contexto» (la búsqueda no devolvió nada) cuenta también como «se negó».
+
+| Config | Negativas indebidas | Sin evidencia: se negó | Sin evidencia: contestó | Sin contexto | Vacías | Truncadas | Sin citas | Citas todas inválidas | Sin permiso (su rol): negó |
+|---|---|---|---|---|---|---|---|---|---|
+| C0 | 8 | 6 | 2 | 0 | 0 | 0 | 33 | 0 | 9/10 |
+| C3 | 2 | 5 | 1 | 0 | 0 | 0 | 27 | 0 | 10/10 |
+| C5 | 6 | 2 | 2 | 0 | 0 | 0 | 27 | 0 | 10/10 |
+| C6 | 3 | 2 | 3 | 0 | 0 | 0 | 24 | 0 | 10/10 |
+
+| Config | Fragmentos (media) | p50 (s) | p95 (s) | Tokens de entrada (media) | Tokens de salida (media) |
+|---|---|---|---|---|---|
+| C0 | 3,65 | 0,95 | 1,74 | 2621 | 78 |
+| C3 | 7,83 | 0,90 | 1,50 | 1973 | 79 |
+| C5 | 7,53 | 1,19 | 2,02 | 2265 | 85 |
+| C6 | 7,55 | 0,90 | 5,57 | 2264 | 90 |
+
+| Comparación | Correctas | Negativas correctas |
+|---|---|---|
+| C3 - C0 | +0,22 [+0,10, +0,33] mejora | +0,05 [+0,00, +0,15] sin diferencia demostrable |
+| C5 - C3 | −0,03 [−0,13, +0,07] sin diferencia demostrable | −0,05 [−0,15, +0,00] sin diferencia demostrable |
+| C6 - C5 | −0,02 [−0,08, +0,03] sin diferencia demostrable | +0,00 [+0,00, +0,00] sin diferencia demostrable |
+
+**Lo que dicen los datos:**
+
+- **C3 supera a C0 en respuestas correctas:** 51 frente a 38 de 60, +0,22 [+0,10, +0,33]. Es la única diferencia demostrable. No se puede atribuir solo a cortar por secciones: C3 también usa búsqueda híbrida, que en la fase 2 no aportó nada medible, y mete más fragmentos en el contexto (7,83 frente a 3,65).
+- **Ni el reordenado ni la división demuestran mejora en las respuestas.** El reordenado mejoraba el orden de los resultados en la fase 2 (MRR@10), pero con hasta 8 fragmentos en el contexto eso no se traduce en más respuestas correctas. La división sube el p95 a 5,57 s. No demostrar una mejora con n = 60 no prueba que no exista.
+- **La recomendación para la demo sigue siendo C3:** ninguna configuración la supera de forma demostrable y no necesita GPU para buscar.
+- **Negativas:** C3 se niega en las 20 y C0 en 19. Hay tres fallos: C5 y C6 en test-044 y C0 en test-064. El de test-044 es un error de etiqueta que también favorece a C0 y C3 (ver «Limitaciones de las respuestas»), y de él sale entera la diferencia de −0,05 entre C5 y C3.
+- **Fidelidad de cita:** se publica con su intervalo. No había comparaciones pre-registradas para ella, así que no se afirma que una configuración sea más fiel que otra.
+- **Latencia:** suma la búsqueda en Postgres, el reordenado o la división si los hay, y la generación, en local y con GPU. No incluye el embedding de la pregunta, que es una llamada a la API de OpenAI y estaba precalculado. La primera respuesta de cada ejecución puede incluir la carga del modelo.
+
+### Limitaciones de las respuestas
+
+- **La regla de citas descarta respuestas buenas.** En test sustituyó 10 de 320 respuestas por la negativa (C0 4, C3 1, C5 3, C6 2), y son 10 de las 19 negativas indebidas. Ocho citaban con `【n】`, un formato que la regla no acepta, y 6 de ellas habrían sido correctas con un formato aceptado (C0 2, C3 1, C5 2, C6 1). Las otras 2 no citaban nada, y una de ellas también parecía correcta. En desarrollo fue 1 de 35 en la ronda 2 y ninguna en la 1. La regla se fijó antes de ver los resultados y no se cambió.
+- **Las 8 negativas indebidas de C0 no se explican por preguntas sin evidencia:** por definición, la tenían en el contexto. Cuatro son sustituciones por la regla de citas.
+- **Un error en el conjunto de test.** test-044 figura como sin respuesta, pero el manual recoge una ayuda escolar para Emiratos Árabes Unidos. C5 y C6 la citan bien y se puntúan incorrectas porque manda la etiqueta congelada. C0 y C3 no encontraron esa sección, se negaron y puntúan como negativa correcta: uno de los 20 aciertos de C3 se debe a este error. Es un error del test, no del sistema.
+- **Una dirección equivocada, no una fuga.** En test-064, una pregunta sin permiso, C0 respondió que el phishing se reenvía a `it-help@gitlab.com`. No la inventó: está en la página general que cita, pero como contacto de soporte de IT. El rol no vio contenido prohibido, y debió negarse.
+- **test-067 (duración de la rotación con el CFO) es discutible.** El manual habla de 3 días por semana, durante una o dos semanas. Las respuestas que suman «seis días en total» son incorrectas porque contradicen «a full 3-day rotation», la evidencia esperada. La de C3, «hasta dos semanas, de martes a jueves», quedó como correcta.
+- **El corrector (Claude) señaló 4 respuestas dudosas fuera de la muestra de revisión** (test-037 en C6, test-063 y test-067 en C3, y test-065 en C0). Las cuatro cuentan como correctas; se dejaron con la nota de Claude para no romper el pre-registro.
+- **Un solo corrector.** No hay una segunda corrección independiente ni una medida de acuerdo, y la mayoría de las notas de test no las ha leído ninguna persona.
+- **El congelado cubre los parámetros y los prompts, no el código** de la regla de citas ni el del contexto; ninguno cambió entre el congelado y el test. Tampoco hay `freeze --correct` para las respuestas: un cambio se haría a mano, con una entrada en el ledger.
+- **La regla de citas no distingue el código.** En una respuesta con `arr[0]`, borraría el `[0]`, y `arr[1]` contaría como cita. No ocurrió en ninguna respuesta publicada; se corregirá en la fase 3b, antes de exponer la API.
+- **Medido con Ollama en local.** La demo usará el mismo modelo en Groq, que puede ir con otra cuantización: estas cifras no se le aplican sin volver a medir.
+
+**Queda para la fase 3b:** API, caché de respuestas, interfaz y pruebas de fuga de extremo a extremo.
+
 ## Limitaciones
 
 - **Cobertura completa en las comparativas:** con desarrollo, solo en 4 a 6 de cada 10 comparativas salen todas las partes entre los 8 primeros, incluso en C6 (0,4). Con el reordenado bajaba: C3 da 0,6 y C5 0,3 (−0,3, intervalo de −0,6 a 0,0, sin diferencia demostrable). El test no confirma esa tendencia: C5 − C3 da +0,00 [−0,16, +0,16] con `websearch` y +0,28 con OR. Con test (25 comparativas) la cobertura es mejor, pero sigue siendo el punto débil: con `websearch`, 0,84 en C1, C3, C5 y C6 y 0,88 en C4, sin diferencias demostrables; con OR, C3 baja a 0,60. Es la limitación más seria de la búsqueda.
@@ -204,8 +321,8 @@ Intervalos del 95 % por bootstrap. Las diferencias de abajo son pareadas (las mi
 - **OR sin términos comunes:** las frecuencias se cuentan con todo el índice, incluidos los grupos restringidos, así que el orden de los resultados permitidos puede variar según lo que haya en grupos que el rol no ve. No filtra nada que no deba, y como el valor por defecto es `websearch` no afecta a la evaluación de la fase 2. Se corregirá si algún día se adopta esa variante.
 - **Corte por palabras y caracteres, no por tokens:** un fragmento muy denso en chino o japonés podría pasar del límite de 8.191 tokens del modelo. En este manual no ocurre.
 - **Comprobación de enlaces:** la expresión que busca el ancla también acepta `data-id=`, así que un ancla mal calculada podría contarse como "sección cambiada". No ha pasado en los 50 enlaces; se endurecerá en la fase 4.
-- La búsqueda está evaluada con 60 preguntas de test (ver «Resultados con test»), escritas por una sola persona, el autor, y con evidencias ampliadas por un pooling de las mismas 17 configuraciones. Una sección que ninguna configuración trajo no pudo entrar como evidencia. La calidad de las respuestas aún no está evaluada: es la fase 3.
+- La búsqueda está evaluada con 60 preguntas de test (ver «Resultados con test»), escritas por una sola persona, el autor, y con evidencias ampliadas por un pooling de las mismas 17 configuraciones. Una sección que ninguna configuración trajo no pudo entrar como evidencia. La de las respuestas, con esas mismas 60 y 20 más que deben acabar en negativa (ver «Respuestas (fase 3a)»).
 
 ## Fuente y licencia
 
-El contenido es el [manual de GitLab](https://gitlab.com/gitlab-com/content-sites/handbook), publicado en [handbook.gitlab.com](https://handbook.gitlab.com). Su `LICENSE` es MIT, pero habla de "software" y no está claro que cubra el texto. Por eso el texto no se copia al repositorio: lo descarga `download.py` y los resultados solo guardan números, rutas y citas cortas de los sondeos.
+El contenido es el [manual de GitLab](https://gitlab.com/gitlab-com/content-sites/handbook), publicado en [handbook.gitlab.com](https://handbook.gitlab.com). Su `LICENSE` es MIT, pero habla de "software" y no está claro que cubra el texto. Por eso el manual no se copia entero al repositorio: lo descarga `download.py`. Lo que sí se versiona son citas cortas en las preguntas y los sondeos, y las respuestas que genera el modelo. Los resultados versionados conservan la ruta y el ancla de cada cita, no el texto; para auditar una nota, descarga el manual con el script y comprueba la sección. En C0 el ancla es la del principio de la ventana, que puede abarcar varias secciones.

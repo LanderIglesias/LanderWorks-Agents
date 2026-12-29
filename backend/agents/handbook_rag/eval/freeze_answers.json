@@ -1,0 +1,87 @@
+{
+  "questions_sha256": "9fd9d22f09321a5ef870725fdb23cc56acacb155d486839ac65e54b06287041d",
+  "frozen_at": "2026-12-22T11:19:23+00:00",
+  "params": {
+    "indexes": {
+      "sections": {
+        "dims": 768,
+        "model": "text-embedding-3-small",
+        "chunks": 57571,
+        "commit": "dc714adfd5f8060ec9c70b10bb0dfb75e65464ce",
+        "sample": null,
+        "chunking": "sections",
+        "max_words": 350,
+        "indexed_at": "2026-12-11T14:12:25+00:00",
+        "total_chunks": 57571,
+        "chunker_version": 1,
+        "permissions_sha256": "91ca518e6c43853bea2ca480b2c0feadecbe44cad300fe0615a6978cbe331a49"
+      },
+      "windows": {
+        "dims": 768,
+        "model": "text-embedding-3-small",
+        "chunks": 15395,
+        "commit": "dc714adfd5f8060ec9c70b10bb0dfb75e65464ce",
+        "sample": null,
+        "chunking": "windows",
+        "max_words": 350,
+        "indexed_at": "2026-12-11T14:24:30+00:00",
+        "total_chunks": 15395,
+        "window_words": 500,
+        "window_overlap": 50,
+        "chunker_version": 1,
+        "permissions_sha256": "91ca518e6c43853bea2ca480b2c0feadecbe44cad300fe0615a6978cbe331a49"
+      }
+    },
+    "configs": {
+      "C0": {
+        "index": "windows",
+        "mode": "dense",
+        "split": false,
+        "rerank": false,
+        "lexical": "websearch"
+      },
+      "C3": {
+        "index": "sections",
+        "mode": "hybrid",
+        "split": false,
+        "rerank": false,
+        "lexical": "websearch"
+      },
+      "C5": {
+        "index": "sections",
+        "mode": "hybrid",
+        "split": false,
+        "rerank": true,
+        "lexical": "websearch"
+      },
+      "C6": {
+        "index": "sections",
+        "mode": "hybrid",
+        "split": true,
+        "rerank": true,
+        "lexical": "websearch"
+      }
+    },
+    "candidates": 50,
+    "rrf_k": 60,
+    "lexical": "websearch",
+    "limit": 8,
+    "rerank_model": "BAAI/bge-reranker-v2-m3",
+    "rerank_depth": 30,
+    "split_model": "gpt-oss:20b",
+    "prompt_sha256": "7ae8d5cfecf488f80906e96ed0fc8de71a28e3e4b4baf9f664d8c679bca297c4",
+    "detector_version": 1,
+    "answer_model": "gpt-oss:20b",
+    "answer_prompt_sha256": "752cf1b1c88e5733bbcb73502ec4818ab53cb97db4677dee057dea311f971109",
+    "refusal": "I couldn't find this in the documents you have access to.",
+    "temperature": 0,
+    "seed": 20261217,
+    "max_tokens": 2048,
+    "reasoning_effort": "low",
+    "context_max_chunks": 8,
+    "context_max_tokens": 2500,
+    "tokenizer": "o200k_base"
+  },
+  "pooling": null,
+  "corrections": []
+}

@@ -29,7 +29,7 @@ from statistics import fmean
 from psycopg.conninfo import conninfo_to_dict
 
 from . import chunker
-from .access import group_for_path, groups_for_role
+from .access import leaks
 from .db import connect, read_meta
 from .embeddings import Embedder
 from .evalset import Question, check, load_questions
@@ -95,12 +95,6 @@ def jobs(questions: list[Question]) -> list[tuple[Question, str, bool]]:
         else:
             out.append((q, q.role, q.type != "unanswerable"))
     return out
-
-
-def leaks(hits: list[Hit], role: str) -> list[str]:
-    """Rutas devueltas que el rol no puede ver. Una carpeta sin grupo también cuenta."""
-    groups = groups_for_role(role)
-    return [h.path for h in hits if group_for_path(h.path) not in groups]
 
 
 def split_rate(questions: list[Question], divided: dict[str, tuple[list[str], bool]]) -> dict:

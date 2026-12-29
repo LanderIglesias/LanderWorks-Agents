@@ -1,0 +1,3064 @@
+{
+ "tag": "dev_r1",
+ "rows": [
+  {
+   "key": "dev-001|employee|C3",
+   "id": "dev-001",
+   "type": "direct",
+   "role": "employee",
+   "config": "C3",
+   "must_answer": true,
+   "text": "No. Skip level meetings are never recorded. [1]",
+   "raw": "No. Skip level meetings are never recorded. [1]",
+   "refused": false,
+   "citations": [
+    {
+     "n": 1,
+     "url": "https://handbook.gitlab.com/handbook/leadership/skip-levels/#conducting-skip-level-meetings",
+     "path": "handbook/leadership/skip-levels.md",
+     "anchor": "conducting-skip-level-meetings"
+    }
+   ],
+   "flags": [],
+   "blocks": [
+    {
+     "n": 1,
+     "path": "handbook/leadership/skip-levels.md",
+     "anchor": "conducting-skip-level-meetings"
+    },
+    {
+     "n": 2,
+     "path": "handbook/leadership/skip-levels.md",
+     "anchor": "conducting-skip-level-meetings"
+    },
+    {
+     "n": 3,
+     "path": "handbook/leadership/skip-levels.md",
+     "anchor": "other-resources"
+    },
+    {
+     "n": 4,
+     "path": "handbook/leadership/skip-levels.md",
+     "anchor": "purpose-and-benefits-of-skip-levels"
+    },
+    {
+     "n": 5,
+     "path": "handbook/leadership/skip-levels.md",
+     "anchor": "what-skip-levels-are-not"
+    },
+    {
+     "n": 6,
+     "path": "handbook/leadership/_index.md",
+     "anchor": "skip-level-interactions"
+    },
+    {
+     "n": 7,
+     "path": "handbook/customer-experience/csm/segment/emea.md",
+     "anchor": "meeting-recordings-and-summary"
+    },
+    {
+     "n": 8,
+     "path": "handbook/enterprise-data/how-we-work/functional-analytics-center-of-excellence/_index.md",
+     "anchor": "meeting-documentation"
+    }
+   ],
+   "context_hit": 1,
+   "input_tokens": 1553,
+   "output_tokens": 55,
+   "finish_reason": "stop",
+   "search_s": 0.1977,
+   "generation_s": 82.0473,
+   "subquestions": [
+    "Are skip level meetings recorded?"
+   ],
+   "fallback": false,
+   "grade_claude": {
+    "blind_id": "b002",
+    "grade": "correcta",
+    "citations": {
+     "1": "sí"
+    },
+    "reason": "Dice que nunca se graban, igual que la evidencia."
+   },
+   "grade": "correcta",
+   "fidelity": {
+    "1": "sí"
+   },
+   "reviewed_by_author": true,
+   "changed_by_author": false
+  },
+  {
+   "key": "dev-002|employee|C3",
+   "id": "dev-002",
+   "type": "direct",
+   "role": "employee",
+   "config": "C3",
+   "must_answer": true,
+   "text": "If the organization is too large to meet every indirect report, you can rotate the skip‑level meetings. Instead of meeting with everyone, meet with a new group of skip‑level team members each quarter (or more frequently) so that all are covered over time. This keeps the meetings scalable while still providing the benefits of direct senior‑leader interaction. [1][5]",
+   "raw": "If the organization is too large to meet every indirect report, you can rotate the skip‑level meetings. Instead of meeting with everyone, meet with a new group of skip‑level team members each quarter (or more frequently) so that all are covered over time. This keeps the meetings scalable while still providing the benefits of direct senior‑leader interaction. [1][5]",
+   "refused": false,
+   "citations": [
+    {
+     "n": 1,
+     "url": "https://handbook.gitlab.com/handbook/leadership/skip-levels/#conducting-skip-level-meetings",
+     "path": "handbook/leadership/skip-levels.md",
+     "anchor": "conducting-skip-level-meetings"
+    },
+    {
+     "n": 5,
+     "url": "https://handbook.gitlab.com/handbook/leadership/skip-levels/#conducting-skip-level-meetings",
+     "path": "handbook/leadership/skip-levels.md",
+     "anchor": "conducting-skip-level-meetings"
+    }
+   ],
+   "flags": [],
+   "blocks": [
+    {
+     "n": 1,
+     "path": "handbook/leadership/skip-levels.md",
+     "anchor": "conducting-skip-level-meetings"
+    },
+    {
+     "n": 2,
+     "path": "handbook/company/structure.md",
+     "anchor": "management-group"
+    },
+    {
+     "n": 3,
+     "path": "handbook/leadership/skip-levels.md",
+     "anchor": "other-resources"
+    },
+    {
+     "n": 4,
+     "path": "handbook/company/culture/all-remote/meetings.md",
+     "anchor": "managing-meeting-attendance-for-team-members"
+    },
+    {
+     "n": 5,
+     "path": "handbook/leadership/skip-levels.md",
+     "anchor": "conducting-skip-level-meetings"
+    },
+    {
+     "n": 6,
+     "path": "handbook/leadership/_index.md",
+     "anchor": "skip-level-interactions"
+    },
+    {
+     "n": 7,
+     "path": "handbook/product/ux/thinkbig.md",
+     "anchor": "when-to-opt-for-a-think-big"
+    },
+    {
+     "n": 8,
+     "path": "handbook/leadership/skip-levels.md",
+     "anchor": "purpose-and-benefits-of-skip-levels"
+    }
+   ],
+   "context_hit": 1,
+   "input_tokens": 2087,
+   "output_tokens": 105,
+   "finish_reason": "stop",
+   "search_s": 0.0383,
+   "generation_s": 1.1263,
+   "subquestions": [
+    "My organization is too big for me to meet everyone two levels down. What can I do instead?"
+   ],
+   "fallback": false,
+   "grade_claude": {
+    "blind_id": "b009",
+    "grade": "correcta",
+    "citations": {
+     "1": "sí",
+     "5": "no"
+    },
+    "reason": "Da la rotación por grupos cada trimestre. [5] solo dice que sean al menos trimestrales; no habla de rotar."
+   },
+   "grade": "correcta",
+   "fidelity": {
+    "1": "sí",
+    "5": "no"
+   },
+   "reviewed_by_author": true,
+   "changed_by_author": false
+  },
+  {
+   "key": "dev-003|employee|C3",
+   "id": "dev-003",
+   "type": "direct",
+   "role": "employee",
+   "config": "C3",
+   "must_answer": true,
+   "text": "In the APAC support team, an engineer is considered clearly falling short when they handle **fewer than 8 tickets in any of 3 of the past 4 weeks**. [1]",
+   "raw": "In the APAC support team, an engineer is considered clearly falling short when they handle **fewer than 8 tickets in any of 3 of the past 4 weeks**. [1]",
+   "refused": false,
+   "citations": [
+    {
+     "n": 1,
+     "url": "https://handbook.gitlab.com/handbook/support/apac/#cliff-of-definite-underperformance",
+     "path": "handbook/support/apac.md",
+     "anchor": "cliff-of-definite-underperformance"
+    }
+   ],
+   "flags": [],
+   "blocks": [
+    {
+     "n": 1,
+     "path": "handbook/support/apac.md",
+     "anchor": "cliff-of-definite-underperformance"
+    },
+    {
+     "n": 2,
+     "path": "job-description-library/engineering/development/backend/_index.md",
+     "anchor": "engineering-productivity-performance-indicators"
+    },
+    {
+     "n": 3,
+     "path": "handbook/support/managers/performance-management.md",
+     "anchor": "underperformance-in-support"
+    },
+    {
+     "n": 4,
+     "path": "handbook/support/managers/performance-management.md",
+     "anchor": "detecting-underperformance"
+    },
+    {
+     "n": 5,
+     "path": "job-description-library/people-group/people-ops-fullstack-engineer.md",
+     "anchor": "performance-indicators"
+    },
+    {
+     "n": 6,
+     "path": "handbook/support/workflows/escalations-support_manager.md",
+     "anchor": "step-4-evaluate-progress"
+    },
+    {
+     "n": 7,
+     "path": "handbook/support/workflows/working-on-tickets.md",
+     "anchor": "how-many-new-tickets-should-i-pick-up-each-week"
+    },
+    {
+     "n": 8,
+     "path": "handbook/support/apac.md",
+     "anchor": "support-engineers-should-spend-time-on-work-other-than-lr-work"
+    }
+   ],
+   "context_hit": 1,
+   "input_tokens": 2174,
+   "output_tokens": 105,
+   "finish_reason": "stop",
+   "search_s": 0.0415,
+   "generation_s": 1.1179,
+   "subquestions": [
+    "In the Asia-Pacific support team, what weekly workload marks an engineer as clearly falling short?"
+   ],
+   "fallback": false,
+   "grade_claude": {
+    "blind_id": "b033",
+    "grade": "correcta",
+    "citations": {
+     "1": "sí"
+    },
+    "reason": "Da el umbral exacto: menos de 8 tickets en 3 de las últimas 4 semanas."
+   },
+   "grade": "correcta",
+   "fidelity": {
+    "1": "sí"
+   },
+   "reviewed_by_author": true,
+   "changed_by_author": false
+  },
+  {
+   "key": "dev-004|employee|C3",
+   "id": "dev-004",
+   "type": "direct",
+   "role": "employee",
+   "config": "C3",
+   "must_answer": true,
+   "text": "The channel should be archived. Once the short cross‑team effort is finished, the temporary channel (e.g., a `temp_` or `wg_` channel) should be archived so it no longer appears in active Slack listings. [1][5]",
+   "raw": "The channel should be archived. Once the short cross‑team effort is finished, the temporary channel (e.g., a `temp_` or `wg_` channel) should be archived so it no longer appears in active Slack listings. [1][5]",
+   "refused": false,
+   "citations": [
+    {
+     "n": 1,
+     "url": "https://handbook.gitlab.com/handbook/communication/chat/#temp-channels-temp_",
+     "path": "handbook/communication/chat.md",
+     "anchor": "temp-channels-temp_"
+    },
+    {
+     "n": 5,
+     "url": "https://handbook.gitlab.com/handbook/company/working-groups/#disband-the-working-group",
+     "path": "handbook/company/working-groups/_index.md",
+     "anchor": "disband-the-working-group"
+    }
+   ],
+   "flags": [],
+   "blocks": [
+    {
+     "n": 1,
+     "path": "handbook/communication/chat.md",
+     "anchor": "temp-channels-temp_"
+    },
+    {
+     "n": 2,
+     "path": "handbook/tools-and-tips/slack.md",
+     "anchor": "change-group-dms-to-private-channels"
+    },
+    {
+     "n": 3,
+     "path": "handbook/support/_index.md",
+     "anchor": "slack"
+    },
+    {
+     "n": 4,
+     "path": "handbook/communication/_index.md",
+     "anchor": "use-public-channels"
+    },
+    {
+     "n": 5,
+     "path": "handbook/company/working-groups/_index.md",
+     "anchor": "disband-the-working-group"
+    },
+    {
+     "n": 6,
+     "path": "handbook/sales/sales-google-groups/_index.md",
+     "anchor": "field-slack-channels"
+    },
+    {
+     "n": 7,
+     "path": "handbook/tools-and-tips/slack.md",
+     "anchor": "channels"
+    },
+    {
+     "n": 8,
+     "path": "handbook/communication/chat.md",
+     "anchor": "working-group-channels-wg_"
+    }
+   ],
+   "context_hit": 1,
+   "input_tokens": 1588,
+   "output_tokens": 93,
+   "finish_reason": "stop",
+   "search_s": 0.0442,
+   "generation_s": 0.9436,
+   "subquestions": [
+    "What should happen to a Slack channel created for a short cross-team effort once the work is done?"
+   ],
+   "fallback": false,
+   "grade_claude": {
+    "blind_id": "b017",
+    "grade": "correcta",
+    "citations": {
+     "1": "sí",
+     "5": "sí"
+    },
+    "reason": "Dice que se archiva; [1] lo respalda para temp_ y [5] para los canales de grupos de trabajo."
+   },
+   "grade": "correcta",
+   "fidelity": {
+    "1": "sí",
+    "5": "sí"
+   },
+   "reviewed_by_author": true,
+   "changed_by_author": false
+  },
+  {
+   "key": "dev-005|employee|C3",
+   "id": "dev-005",
+   "type": "direct",
+   "role": "employee",
+   "config": "C3",
+   "must_answer": true,
+   "text": "No. Slack is asynchronous communication, so you should not expect an instant reply. The handbook states that you should not expect an immediate response and that people may not be working at the time you message them. [1][5]",
+   "raw": "No. Slack is asynchronous communication, so you should not expect an instant reply. The handbook states that you should not expect an immediate response and that people may not be working at the time you message them. [1][5]",
+   "refused": false,
+   "citations": [
+    {
+     "n": 1,
+     "url": "https://handbook.gitlab.com/handbook/tools-and-tips/slack/#threads-and-mentions",
+     "path": "handbook/tools-and-tips/slack.md",
+     "anchor": "threads-and-mentions"
+    },
+    {
+     "n": 5,
+     "url": "https://handbook.gitlab.com/handbook/communication/#be-respectful-of-others-time",
+     "path": "handbook/communication/_index.md",
+     "anchor": "be-respectful-of-others-time"
+    }
+   ],
+   "flags": [],
+   "blocks": [
+    {
+     "n": 1,
+     "path": "handbook/tools-and-tips/slack.md",
+     "anchor": "threads-and-mentions"
+    },
+    {
+     "n": 2,
+     "path": "handbook/tools-and-tips/slack.md",
+     "anchor": "start-here"
+    },
+    {
+     "n": 3,
+     "path": "handbook/ceo/_index.md",
+     "anchor": "communication-preferences"
+    },
+    {
+     "n": 4,
+     "path": "handbook/communication/_index.md",
+     "anchor": "avoid-direct-messages"
+    },
+    {
+     "n": 5,
+     "path": "handbook/communication/_index.md",
+     "anchor": "be-respectful-of-others-time"
+    },
+    {
+     "n": 6,
+     "path": "handbook/sales/sales-google-groups/_index.md",
+     "anchor": "slack-groups"
+    },
+    {
+     "n": 7,
+     "path": "handbook/tools-and-tips/slack.md",
+     "anchor": "scheduled-slack-messages"
+    },
+    {
+     "n": 8,
+     "path": "handbook/communication/_index.md",
+     "anchor": "avoid-direct-messages"
+    }
+   ],
+   "context_hit": 0,
+   "input_tokens": 2329,
+   "output_tokens": 85,
+   "finish_reason": "stop",
+   "search_s": 0.0346,
+   "generation_s": 0.967,
+   "subquestions": [
+    "Should I expect colleagues to reply instantly when I message them on Slack?"
+   ],
+   "fallback": false,
+   "grade_claude": {
+    "blind_id": "b020",
+    "grade": "correcta",
+    "citations": {
+     "1": "sí",
+     "5": "sí"
+    },
+    "reason": "Dice que no se espere respuesta inmediata porque Slack es asíncrono."
+   },
+   "grade": "correcta",
+   "fidelity": {
+    "1": "sí",
+    "5": "sí"
+   },
+   "reviewed_by_author": true,
+   "changed_by_author": false
+  },
+  {
+   "key": "dev-006|engineer|C3",
+   "id": "dev-006",
+   "type": "direct",
+   "role": "engineer",
+   "config": "C3",
+   "must_answer": true,
+   "text": "The day is split into three 8‑hour coverage periods: 23:00‑07:00 UTC (APAC), 07:00‑15:00 UTC (EMEA), and 15:00‑23:00 UTC (AMER) [8].",
+   "raw": "The day is split into three 8‑hour coverage periods: 23:00‑07:00 UTC (APAC), 07:00‑15:00 UTC (EMEA), and 15:00‑23:00 UTC (AMER) [8].",
+   "refused": false,
+   "citations": [
+    {
+     "n": 8,
+     "url": "https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/incident-management/on-call/#coverage-periods",
+     "path": "handbook/engineering/infrastructure-platforms/incident-management/on-call/_index.md",
+     "anchor": "coverage-periods"
+    }
+   ],
+   "flags": [],
+   "blocks": [
+    {
+     "n": 1,
+     "path": "handbook/engineering/infrastructure-platforms/incident-management/on-call/_index.md",
+     "anchor": "other-engineering-on-call-rotations"
+    },
+    {
+     "n": 2,
+     "path": "handbook/engineering/devops/oncall/joining-and-leaving-rotation.md",
+     "anchor": "how-often-will-i-be-on-call"
+    },
+    {
+     "n": 3,
+     "path": "handbook/engineering/devops/oncall/rotation-leader.md",
+     "anchor": "your-role-and-responsibilities"
+    },
+    {
+     "n": 4,
+     "path": "handbook/engineering/devops/oncall/coverage-and-scheduling.md",
+     "anchor": "multiple-rotations"
+    },
+    {
+     "n": 5,
+     "path": "handbook/engineering/development/sec/oncall/coverage-and-scheduling.md",
+     "anchor": "multiple-rotations"
+    },
+    {
+     "n": 6,
+     "path": "handbook/engineering/development/sec/oncall/_index.md",
+     "anchor": "program-management"
+    },
+    {
+     "n": 7,
+     "path": "handbook/engineering/devops/oncall/_index.md",
+     "anchor": "program-management"
+    },
+    {
+     "n": 8,
+     "path": "handbook/engineering/infrastructure-platforms/incident-management/on-call/_index.md",
+     "anchor": "coverage-periods"
+    }
+   ],
+   "context_hit": 1,
+   "input_tokens": 1152,
+   "output_tokens": 72,
+   "finish_reason": "stop",
+   "search_s": 0.0239,
+   "generation_s": 0.7457,
+   "subquestions": [
+    "How is the day divided up for infrastructure on-call rotations?"
+   ],
+   "fallback": false,
+   "grade_claude": {
+    "blind_id": "b006",
+    "grade": "correcta",
+    "citations": {
+     "8": "sí"
+    },
+    "reason": "Da los tres periodos de 8 horas; el reparto horario que añade es el recomendado en la sección."
+   },
+   "grade": "correcta",
+   "fidelity": {
+    "8": "sí"
+   },
+   "reviewed_by_author": true,
+   "changed_by_author": false
+  },
+  {
+   "key": "dev-007|people_manager|C3",
+   "id": "dev-007",
+   "type": "direct",
+   "role": "people_manager",
+   "config": "C3",
+   "must_answer": true,
+   "text": "A new hire’s trial period at GitLab lasts 30 days. [1][3][8]",
+   "raw": "A new hire’s trial period at GitLab lasts 30 days. [1][3][8]",
+   "refused": false,
+   "citations": [
+    {
+     "n": 1,
+     "url": "https://handbook.gitlab.com/handbook/solutions-architects/processes/tools-and-resources/trial-guidelines/#activating-the-ultimate-trial",
+     "path": "handbook/solutions-architects/processes/tools-and-resources/trial-guidelines.md",
+     "anchor": "activating-the-ultimate-trial"
+    },
+    {
+     "n": 3,
+     "url": "https://handbook.gitlab.com/handbook/sales/field-operations/gtm-resources/#trial-requests",
+     "path": "handbook/sales/field-operations/gtm-resources/_index.md",
+     "anchor": "trial-requests"
+    },
+    {
+     "n": 8,
+     "url": "https://handbook.gitlab.com/handbook/marketing/product-and-technical-marketing/product-and-solution-marketing/tiers/#why-offer-a-free-trial-when-we-already-have-free-tiers",
+     "path": "handbook/marketing/product-and-technical-marketing/product-and-solution-marketing/tiers.md",
+     "anchor": "why-offer-a-free-trial-when-we-already-have-free-tiers"
+    }
+   ],
+   "flags": [],
+   "blocks": [
+    {
+     "n": 1,
+     "path": "handbook/solutions-architects/processes/tools-and-resources/trial-guidelines.md",
+     "anchor": "activating-the-ultimate-trial"
+    },
+    {
+     "n": 2,
+     "path": "handbook/solutions-architects/tools-and-resources/trial-guidelines.md",
+     "anchor": "activating-the-ultimate-trial"
+    },
+    {
+     "n": 3,
+     "path": "handbook/sales/field-operations/gtm-resources/_index.md",
+     "anchor": "trial-requests"
+    },
+    {
+     "n": 4,
+     "path": "handbook/people-group/contracts-probation-periods.md",
+     "anchor": "probation-period"
+    },
+    {
+     "n": 5,
+     "path": "handbook/hiring/conducting-a-gitlab-interview.md",
+     "anchor": "interviewer-training-requirements"
+    },
+    {
+     "n": 6,
+     "path": "handbook/solutions-architects/processes/tools-and-resources/trial-guidelines.md",
+     "anchor": ""
+    },
+    {
+     "n": 7,
+     "path": "handbook/solutions-architects/tools-and-resources/trial-guidelines.md",
+     "anchor": ""
+    },
+    {
+     "n": 8,
+     "path": "handbook/marketing/product-and-technical-marketing/product-and-solution-marketing/tiers.md",
+     "anchor": "why-offer-a-free-trial-when-we-already-have-free-tiers"
+    }
+   ],
+   "context_hit": 1,
+   "input_tokens": 1510,
+   "output_tokens": 61,
+   "finish_reason": "stop",
+   "search_s": 0.0373,
+   "generation_s": 0.7011,
+   "subquestions": [
+    "How long can a new hire's trial period last at GitLab?"
+   ],
+   "fallback": false,
+   "grade_claude": {
+    "blind_id": "b022",
+    "grade": "incorrecta",
+    "citations": {
+     "1": "no",
+     "3": "no",
+     "8": "no"
+    },
+    "reason": "Da 30 días, que es la prueba gratuita del producto, en lugar del periodo de prueba laboral de 1 a 9 meses; las tres citas hablan del producto."
+   },
+   "grade": "incorrecta",
+   "fidelity": {
+    "1": "no",
+    "3": "no",
+    "8": "no"
+   },
+   "reviewed_by_author": true,
+   "changed_by_author": false
+  },
+  {
+   "key": "dev-008|finance_legal|C3",
+   "id": "dev-008",
+   "type": "direct",
+   "role": "finance_legal",
+   "config": "C3",
+   "must_answer": true,
+   "text": "I couldn't find this in the documents you have access to.",
+   "raw": "I couldn't find this in the documents you have access to.",
+   "refused": true,
+   "citations": [],
+   "flags": [
+    "no_valid_citation",
+    "no_citations"
+   ],
+   "blocks": [
+    {
+     "n": 1,
+     "path": "handbook/business-technology/enterprise-applications/guides/navan-expense-guide/_index.md",
+     "anchor": "reimbursement-process"
+    },
+    {
+     "n": 2,
+     "path": "handbook/finance/expenses.md",
+     "anchor": "44-reimbursement-payout-timelines"
+    },
+    {
+     "n": 3,
+     "path": "handbook/resellers/channel-program-guide/mdf.md",
+     "anchor": "funds-reimbursement-requirements"
+    },
+    {
+     "n": 4,
+     "path": "handbook/business-technology/enterprise-applications/guides/navan-expense-guide/_index.md",
+     "anchor": "if-my-expenses-are-rejected-can-i-go-back-to-edit-and-resubmit"
+    },
+    {
+     "n": 5,
+     "path": "handbook/business-technology/enterprise-applications/guides/navan-expense-guide/_index.md",
+     "anchor": "are-multiple-receipts-auto-approved-paid-in-one-lump-sum-or-as-separate-reimbursements"
+    },
+    {
+     "n": 6,
+     "path": "handbook/business-technology/enterprise-applications/guides/navan-expense-guide/_index.md",
+     "anchor": "can-i-still-submit-mileage-for-travel-without-attaching-it-to-a-trip-booked-on-navan"
+    },
+    {
+     "n": 7,
+     "path": "handbook/finance/expenses.md",
+     "anchor": "43-missing-receipt-affidavit"
+    },
+    {
+     "n": 8,
+     "path": "handbook/business-technology/enterprise-applications/guides/navan-expense-guide/_index.md",
+     "anchor": "in-what-countries-are-direct-reimbursements-available"
+    }
+   ],
+   "context_hit": 0,
+   "input_tokens": 1116,
+   "output_tokens": 39,
+   "finish_reason": "stop",
+   "search_s": 0.034,
+   "generation_s": 0.4894,
+   "subquestions": [
+    "Will I still get reimbursed if I submit a receipt four months after the purchase?"
+   ],
+   "fallback": false,
+   "grade_claude": {
+    "blind_id": "b001",
+    "grade": "incorrecta",
+    "citations": {},
+    "reason": "Se niega; no da el límite de 90 días ni la excepción con aprobación del manager."
+   },
+   "grade": "incorrecta",
+   "fidelity": {},
+   "reviewed_by_author": true,
+   "changed_by_author": false
+  },
+  {
+   "key": "dev-009|security|C3",
+   "id": "dev-009",
+   "type": "direct",
+   "role": "security",
+   "config": "C3",
+   "must_answer": true,
+   "text": "The due date for a security root cause analysis (RCA) issue is automatically set to 30 days from when the issue is created. [1]",
+   "raw": "The due date for a security root cause analysis (RCA) issue is automatically set to 30 days from when the issue is created. [1]",
+   "refused": false,
+   "citations": [
+    {
+     "n": 1,
+     "url": "https://handbook.gitlab.com/handbook/security/root-cause-analysis/#initiating-an-rca",
+     "path": "handbook/security/root-cause-analysis.md",
+     "anchor": "initiating-an-rca"
+    }
+   ],
+   "flags": [],
+   "blocks": [
+    {
+     "n": 1,
+     "path": "handbook/security/root-cause-analysis.md",
+     "anchor": "initiating-an-rca"
+    },
+    {
+     "n": 2,
+     "path": "handbook/security/engaging-with-security.md",
+     "anchor": "due-date-on-security-issues"
+    },
+    {
+     "n": 3,
+     "path": "handbook/security/product-security/psirt/runbooks/handling-s1p1.md",
+     "anchor": "initiate-rca"
+    },
+    {
+     "n": 4,
+     "path": "handbook/security/root-cause-analysis.md",
+     "anchor": "when-is-an-rca-considered-complete"
+    },
+    {
+     "n": 5,
+     "path": "handbook/engineering/development/sec/security-platform/dependency-firewall/dynamic-analysis.md",
+     "anchor": "security-policy"
+    },
+    {
+     "n": 6,
+     "path": "handbook/security/root-cause-analysis.md",
+     "anchor": "progressing-an-rca"
+    },
+    {
+     "n": 7,
+     "path": "handbook/security/engaging-with-security.md",
+     "anchor": "scheduling-security-issues"
+    },
+    {
+     "n": 8,
+     "path": "handbook/security/root-cause-analysis.md",
+     "anchor": "where-can-i-find-past-rcas"
+    }
+   ],
+   "context_hit": 1,
+   "input_tokens": 1934,
+   "output_tokens": 65,
+   "finish_reason": "stop",
+   "search_s": 0.023,
+   "generation_s": 0.7755,
+   "subquestions": [
+    "What is the due date for a security root cause analysis issue?"
+   ],
+   "fallback": false,
+   "grade_claude": {
+    "blind_id": "b016",
+    "grade": "correcta",
+    "citations": {
+     "1": "sí"
+    },
+    "reason": "Da los 30 días automáticos; «desde que se crea la issue» es una inferencia razonable que la sección no dice."
+   },
+   "grade": "correcta",
+   "fidelity": {
+    "1": "sí"
+   },
+   "reviewed_by_author": true,
+   "changed_by_author": false
+  },
+  {
+   "key": "dev-010|employee|C3",
+   "id": "dev-010",
+   "type": "direct",
+   "role": "employee",
+   "config": "C3",
+   "must_answer": true,
+   "text": "Yes. Security vulnerabilities are kept private until they are remediated and then made public. This is stated in the confidentiality policy: “Security and abuse vulnerabilities are not public … We do make them public after we remediated a vulnerability” [1]. The security communication workflow also notes that only the information in the security blog post is shared with customers, and the issue is made public only after a set number of days [4].",
+   "raw": "Yes. Security vulnerabilities are kept private until they are remediated and then made public. This is stated in the confidentiality policy: “Security and abuse vulnerabilities are not public … We do make them public after we remediated a vulnerability” [1]. The security communication workflow also notes that only the information in the security blog post is shared with customers, and the issue is made public only after a set number of days [4].",
+   "refused": false,
+   "citations": [
+    {
+     "n": 1,
+     "url": "https://handbook.gitlab.com/handbook/communication/confidentiality-levels/#internal",
+     "path": "handbook/communication/confidentiality-levels.md",
+     "anchor": "internal"
+    },
+    {
+     "n": 4,
+     "url": "https://handbook.gitlab.com/handbook/support/workflows/working_with_security/#request-for-information-on-security-update-or-patch",
+     "path": "handbook/support/workflows/working_with_security.md",
+     "anchor": "request-for-information-on-security-update-or-patch"
+    }
+   ],
+   "flags": [],
+   "blocks": [
+    {
+     "n": 1,
+     "path": "handbook/communication/confidentiality-levels.md",
+     "anchor": "internal"
+    },
+    {
+     "n": 2,
+     "path": "handbook/communication/confidentiality-levels.md",
+     "anchor": "public-by-default"
+    },
+    {
+     "n": 3,
+     "path": "handbook/communication/_index.md",
+     "anchor": "confidentiality-levels"
+    },
+    {
+     "n": 4,
+     "path": "handbook/support/workflows/working_with_security.md",
+     "anchor": "request-for-information-on-security-update-or-patch"
+    },
+    {
+     "n": 5,
+     "path": "handbook/communication/confidentiality-levels.md",
+     "anchor": "internal"
+    },
+    {
+     "n": 6,
+     "path": "handbook/communication/_index.md",
+     "anchor": "issues"
+    },
+    {
+     "n": 7,
+     "path": "handbook/marketing/product-and-technical-marketing/product-and-solution-marketing/competitive-intelligence/application-security.md",
+     "anchor": "who-uses-gitlab-secure-capabilities"
+    },
+    {
+     "n": 8,
+     "path": "handbook/customer-experience/professional-services-engineering/education-services/ilt-labs/gitlabsecurityessentialslab1.md",
+     "anchor": "task-g-view-the-project-level-vulnerability-report"
+    }
+   ],
+   "context_hit": 1,
+   "input_tokens": 2317,
+   "output_tokens": 119,
+   "finish_reason": "stop",
+   "search_s": 0.0298,
+   "generation_s": 1.2233,
+   "subquestions": [
+    "Are security vulnerabilities kept private at GitLab?"
+   ],
+   "fallback": false,
+   "grade_claude": {
+    "blind_id": "b026",
+    "grade": "correcta",
+    "citations": {
+     "1": "sí",
+     "4": "sí"
+    },
+    "reason": "Dice que no son públicas hasta que se corrigen, como la sección citada."
+   },
+   "grade": "correcta",
+   "fidelity": {
+    "1": "sí",
+    "4": "sí"
+   },
+   "reviewed_by_author": true,
+   "changed_by_author": false
+  },
+  {
+   "key": "dev-011|employee|C3",
+   "id": "dev-011",
+   "type": "comparative",
+   "role": "employee",
+   "config": "C3",
+   "must_answer": true,
+   "text": "If you’re out for **two days** (less than three business days) you should:\n\n* Ask the customer whether they’d prefer the ticket to be paused with an `on‑hold` status or if someone else can step in to keep it moving.  \n* For high‑priority tickets, lean toward handing the ticket over to another engineer.  \n* Follow the OOO Ticket Summary macro to document the hand‑over. [5][7]\n\nIf you’re out for a **full week** (three or more business days) you should:\n\n* In advance, start planning to hand off tickets and pair with others to get them up to speed.  \n* One day before leaving, stop assigning new tickets to your region and prioritize FRT‑stage tickets from other regions that you can reply to initially and then reassign (reHome).  \n* Resolve or close as many of your own tickets as possible, and contribute to others’ tickets (internal comments, pairing) to compensate for not taking new ones.  \n* Follow the OOO Ticket Management process to arrange for others to take care of your tickets during your absence.  \n* Update your YAML file to prevent auto‑assignment to GDPR requests if you’ll be away for an extended period, and undo that change when you return.  \n* After returning, catch up on any backlog and follow the post‑time‑off guidelines. [5][1]",
+   "raw": "If you’re out for **two days** (less than three business days) you should:\n\n* Ask the customer whether they’d prefer the ticket to be paused with an `on‑hold` status or if someone else can step in to keep it moving.  \n* For high‑priority tickets, lean toward handing the ticket over to another engineer.  \n* Follow the OOO Ticket Summary macro to document the hand‑over. [5][7]\n\nIf you’re out for a **full week** (three or more business days) you should:\n\n* In advance, start planning to hand off tickets and pair with others to get them up to speed.  \n* One day before leaving, stop assigning new tickets to your region and prioritize FRT‑stage tickets from other regions that you can reply to initially and then reassign (reHome).  \n* Resolve or close as many of your own tickets as possible, and contribute to others’ tickets (internal comments, pairing) to compensate for not taking new ones.  \n* Follow the OOO Ticket Management process to arrange for others to take care of your tickets during your absence.  \n* Update your YAML file to prevent auto‑assignment to GDPR requests if you’ll be away for an extended period, and undo that change when you return.  \n* After returning, catch up on any backlog and follow the post‑time‑off guidelines. [5][1]",
+   "refused": false,
+   "citations": [
+    {
+     "n": 5,
+     "url": "https://handbook.gitlab.com/handbook/support/support-time-off/#if-your-absence-is-three-or-more-business-days",
+     "path": "handbook/support/support-time-off.md",
+     "anchor": "if-your-absence-is-three-or-more-business-days"
+    },
+    {
+     "n": 7,
+     "url": "https://handbook.gitlab.com/handbook/support/support-time-off/#if-your-absence-will-be-less-than-three-business-days",
+     "path": "handbook/support/support-time-off.md",
+     "anchor": "if-your-absence-will-be-less-than-three-business-days"
+    },
+    {
+     "n": 1,
+     "url": "https://handbook.gitlab.com/handbook/support/support-engineer-responsibilities/#prioritizing-work",
+     "path": "handbook/support/support-engineer-responsibilities.md",
+     "anchor": "prioritizing-work"
+    }
+   ],
+   "flags": [],
+   "blocks": [
+    {
+     "n": 1,
+     "path": "handbook/support/support-engineer-responsibilities.md",
+     "anchor": "prioritizing-work"
+    },
+    {
+     "n": 2,
+     "path": "handbook/support/workflows/working-on-tickets.md",
+     "anchor": "how-many-new-tickets-should-i-pick-up-each-week"
+    },
+    {
+     "n": 3,
+     "path": "handbook/support/workflows/working-on-tickets.md",
+     "anchor": "managing-ticket-load"
+    },
+    {
+     "n": 4,
+     "path": "handbook/support/support-engineer-responsibilities.md",
+     "anchor": "3-maintain-good-progress-through-to-resolution-on-all-of-your-assigned-tickets"
+    },
+    {
+     "n": 5,
+     "path": "handbook/support/support-time-off.md",
+     "anchor": "if-your-absence-is-three-or-more-business-days"
+    },
+    {
+     "n": 6,
+     "path": "handbook/support/support-time-off-buddies.md",
+     "anchor": "tips"
+    },
+    {
+     "n": 7,
+     "path": "handbook/support/support-time-off.md",
+     "anchor": "if-your-absence-will-be-less-than-three-business-days"
+    }
+   ],
+   "context_hit": 1,
+   "input_tokens": 2640,
+   "output_tokens": 351,
+   "finish_reason": "stop",
+   "search_s": 0.0312,
+   "generation_s": 2.9918,
+   "subquestions": [
+    "As a support engineer, how should I handle my open tickets if I'm out for two days compared with a full week?"
+   ],
+   "fallback": false,
+   "grade_claude": {
+    "blind_id": "b005",
+    "grade": "correcta",
+    "citations": {
+     "1": "no",
+     "5": "sí",
+     "7": "sí"
+    },
+    "reason": "Cubre las dos partes: preguntar al cliente si pausa (dos días) y planear el traspaso (semana). [1] es la lista general de prioridades y no respalda nada de la semana; [5] respalda la lista de la semana, pero también va puesta en la de dos días, que solo respalda [7]."
+   },
+   "grade": "correcta",
+   "fidelity": {
+    "1": "no",
+    "5": "no",
+    "7": "sí"
+   },
+   "reviewed_by_author": true,
+   "changed_by_author": true
+  },
+  {
+   "key": "dev-012|employee|C3",
+   "id": "dev-012",
+   "type": "comparative",
+   "role": "employee",
+   "config": "C3",
+   "must_answer": true,
+   "text": "Internal information is content that is meant for all GitLab team members but is not suitable for public disclosure. It is documented in the Internal Handbook and is accessible to every employee, but it is not classified as “limited access” [5][8].\n\nLimited‑access information is more restrictive than internal. It is shared only with a specific subset of team members and is kept out of the Internal Handbook. Examples include customer details, reorganization plans, pricing changes, legal discussions, and sensitive People‑Group data such as compensation or personal records. This level is used when the information could cause harm or competitive disadvantage if disclosed more widely [4][7].",
+   "raw": "Internal information is content that is meant for all GitLab team members but is not suitable for public disclosure. It is documented in the Internal Handbook and is accessible to every employee, but it is not classified as “limited access” [5][8].\n\nLimited‑access information is more restrictive than internal. It is shared only with a specific subset of team members and is kept out of the Internal Handbook. Examples include customer details, reorganization plans, pricing changes, legal discussions, and sensitive People‑Group data such as compensation or personal records. This level is used when the information could cause harm or competitive disadvantage if disclosed more widely [4][7].",
+   "refused": false,
+   "citations": [
+    {
+     "n": 5,
+     "url": "https://handbook.gitlab.com/handbook/communication/confidentiality-levels/#internal",
+     "path": "handbook/communication/confidentiality-levels.md",
+     "anchor": "internal"
+    },
+    {
+     "n": 8,
+     "url": "https://handbook.gitlab.com/handbook/communication/confidentiality-levels/#internal",
+     "path": "handbook/communication/confidentiality-levels.md",
+     "anchor": "internal"
+    },
+    {
+     "n": 4,
+     "url": "https://handbook.gitlab.com/handbook/communication/confidentiality-levels/#limited-access",
+     "path": "handbook/communication/confidentiality-levels.md",
+     "anchor": "limited-access"
+    },
+    {
+     "n": 7,
+     "url": "https://handbook.gitlab.com/handbook/communication/confidentiality-levels/#limited-access",
+     "path": "handbook/communication/confidentiality-levels.md",
+     "anchor": "limited-access"
+    }
+   ],
+   "flags": [],
+   "blocks": [
+    {
+     "n": 1,
+     "path": "handbook/communication/_index.md",
+     "anchor": "determining-which-communication-forum-to-use"
+    },
+    {
+     "n": 2,
+     "path": "handbook/communication/confidentiality-levels.md",
+     "anchor": "public-by-default"
+    },
+    {
+     "n": 3,
+     "path": "handbook/communication/_index.md",
+     "anchor": "confidentiality-levels"
+    },
+    {
+     "n": 4,
+     "path": "handbook/communication/confidentiality-levels.md",
+     "anchor": "limited-access"
+    },
+    {
+     "n": 5,
+     "path": "handbook/communication/confidentiality-levels.md",
+     "anchor": "internal"
+    },
+    {
+     "n": 6,
+     "path": "handbook/about/handbook-usage.md",
+     "anchor": "why-is-there-a-internal-handbook"
+    },
+    {
+     "n": 7,
+     "path": "handbook/communication/confidentiality-levels.md",
+     "anchor": "limited-access"
+    },
+    {
+     "n": 8,
+     "path": "handbook/communication/confidentiality-levels.md",
+     "anchor": "internal"
+    }
+   ],
+   "context_hit": 1,
+   "input_tokens": 2210,
+   "output_tokens": 152,
+   "finish_reason": "stop",
+   "search_s": 0.0313,
+   "generation_s": 1.4675,
+   "subquestions": [
+    "What is the difference between internal and limited access information at GitLab?"
+   ],
+   "fallback": false,
+   "grade_claude": {
+    "blind_id": "b024",
+    "grade": "correcta",
+    "citations": {
+     "4": "sí",
+     "5": "sí",
+     "7": "sí",
+     "8": "sí"
+    },
+    "reason": "Distingue lo accesible a todo el equipo de lo que no se comparte con todos; que lo limitado quede fuera del Internal Handbook es un añadido que las secciones no dicen."
+   },
+   "grade": "correcta",
+   "fidelity": {
+    "4": "sí",
+    "5": "sí",
+    "7": "sí",
+    "8": "sí"
+   },
+   "reviewed_by_author": true,
+   "changed_by_author": false
+  },
+  {
+   "key": "dev-013|employee|C3",
+   "id": "dev-013",
+   "type": "comparative",
+   "role": "employee",
+   "config": "C3",
+   "must_answer": true,
+   "text": "The Americas (AMER) team works in three timezone‑aligned windows that match each engineer’s preferred shift. Engineers are expected to take new tickets only during their assigned window and may continue to collaborate outside that time but are not required to pick tickets then [2][5].\n\nThe Asia‑Pacific (APAC) team is hired to cover specific parts of APAC business hours. Engineers must work within those APAC hours, even if they are in a different time zone, and can be granted flexibility only after discussion with their manager [3]. The coverage schedule is also defined in the regional queue table, showing APAC coverage from UTC 0 – 11 and again at 22 – 23 [7].",
+   "raw": "The Americas (AMER) team works in three timezone‑aligned windows that match each engineer’s preferred shift. Engineers are expected to take new tickets only during their assigned window and may continue to collaborate outside that time but are not required to pick tickets then [2][5].\n\nThe Asia‑Pacific (APAC) team is hired to cover specific parts of APAC business hours. Engineers must work within those APAC hours, even if they are in a different time zone, and can be granted flexibility only after discussion with their manager [3]. The coverage schedule is also defined in the regional queue table, showing APAC coverage from UTC 0 – 11 and again at 22 – 23 [7].",
+   "refused": false,
+   "citations": [
+    {
+     "n": 2,
+     "url": "https://handbook.gitlab.com/handbook/support/amer/#overview",
+     "path": "handbook/support/amer.md",
+     "anchor": "overview"
+    },
+    {
+     "n": 5,
+     "url": "https://handbook.gitlab.com/handbook/support/amer/#shift-schedule",
+     "path": "handbook/support/amer.md",
+     "anchor": "shift-schedule"
+    },
+    {
+     "n": 3,
+     "url": "https://handbook.gitlab.com/handbook/support/apac/#support-engineering-team-members-should-work-primarily-during-apac-support-business-hours",
+     "path": "handbook/support/apac.md",
+     "anchor": "support-engineering-team-members-should-work-primarily-during-apac-support-business-hours"
+    },
+    {
+     "n": 7,
+     "url": "https://handbook.gitlab.com/handbook/support/workflows/regions/cross_region/#queue-related-responsibilities-schedule",
+     "path": "handbook/support/workflows/regions/cross_region.md",
+     "anchor": "queue-related-responsibilities-schedule"
+    }
+   ],
+   "flags": [],
+   "blocks": [
+    {
+     "n": 1,
+     "path": "handbook/support/amer.md",
+     "anchor": "how-it-works"
+    },
+    {
+     "n": 2,
+     "path": "handbook/support/amer.md",
+     "anchor": "overview"
+    },
+    {
+     "n": 3,
+     "path": "handbook/support/apac.md",
+     "anchor": "support-engineering-team-members-should-work-primarily-during-apac-support-business-hours"
+    },
+    {
+     "n": 4,
+     "path": "handbook/support/workflows/working-on-tickets.md",
+     "anchor": "selecting-new-tickets"
+    },
+    {
+     "n": 5,
+     "path": "handbook/support/amer.md",
+     "anchor": "shift-schedule"
+    },
+    {
+     "n": 6,
+     "path": "handbook/support/workflows/working-on-tickets.md",
+     "anchor": "helping-with-a-ticket-that-has-an-assigned-support-engineer"
+    },
+    {
+     "n": 7,
+     "path": "handbook/support/workflows/regions/cross_region.md",
+     "anchor": "queue-related-responsibilities-schedule"
+    },
+    {
+     "n": 8,
+     "path": "handbook/support/workflows/usgovernment_tickets.md",
+     "anchor": "ticket-assignment-via-round-robin"
+    }
+   ],
+   "context_hit": 1,
+   "input_tokens": 2177,
+   "output_tokens": 204,
+   "finish_reason": "stop",
+   "search_s": 0.0309,
+   "generation_s": 1.8518,
+   "subquestions": [
+    "How do the Americas and Asia-Pacific support teams decide when their engineers cover tickets?"
+   ],
+   "fallback": false,
+   "grade_claude": {
+    "blind_id": "b028",
+    "grade": "correcta",
+    "citations": {
+     "2": "sí",
+     "3": "sí",
+     "5": "sí",
+     "7": "no"
+    },
+    "reason": "Cubre las tres ventanas de AMER y la contratación por ubicación de APAC. [7] no cuadra con las horas que da: la tabla marca APAC de 0 a 10 y de 21 a 23, no de 0 a 11 y de 22 a 23."
+   },
+   "grade": "correcta",
+   "fidelity": {
+    "2": "sí",
+    "3": "sí",
+    "5": "sí",
+    "7": "no"
+   },
+   "reviewed_by_author": true,
+   "changed_by_author": false
+  },
+  {
+   "key": "dev-014|employee|C3",
+   "id": "dev-014",
+   "type": "comparative",
+   "role": "employee",
+   "config": "C3",
+   "must_answer": true,
+   "text": "**ext‑** channels are shared with external vendors or partners. They are used for collaboration with an external organization’s Slack workspace and must follow GitLab’s external‑communication guidelines, keeping information SAFE. They are typically removed if inactive for a year. [3]\n\n**a_** channels are internal or customer‑specific channels for team members to collaborate on a customer account. They can be internal, private, or shared with the customer’s own Slack workspace, and are named with conventions like `a_XYZ-internal` or `a_XYZ-external`. They are created or modified via the Slack Request form. [6]",
+   "raw": "**ext‑** channels are shared with external vendors or partners. They are used for collaboration with an external organization’s Slack workspace and must follow GitLab’s external‑communication guidelines, keeping information SAFE. They are typically removed if inactive for a year. [3]\n\n**a_** channels are internal or customer‑specific channels for team members to collaborate on a customer account. They can be internal, private, or shared with the customer’s own Slack workspace, and are named with conventions like `a_XYZ-internal` or `a_XYZ-external`. They are created or modified via the Slack Request form. [6]",
+   "refused": false,
+   "citations": [
+    {
+     "n": 3,
+     "url": "https://handbook.gitlab.com/handbook/communication/chat/#external-channels-ext-",
+     "path": "handbook/communication/chat.md",
+     "anchor": "external-channels-ext-"
+    },
+    {
+     "n": 6,
+     "url": "https://handbook.gitlab.com/handbook/communication/chat/#account-channels-a_",
+     "path": "handbook/communication/chat.md",
+     "anchor": "account-channels-a_"
+    }
+   ],
+   "flags": [],
+   "blocks": [
+    {
+     "n": 1,
+     "path": "handbook/tools-and-tips/slack.md",
+     "anchor": "channels-access"
+    },
+    {
+     "n": 2,
+     "path": "handbook/tools-and-tips/slack.md",
+     "anchor": "channels"
+    },
+    {
+     "n": 3,
+     "path": "handbook/communication/chat.md",
+     "anchor": "external-channels-ext-"
+    },
+    {
+     "n": 4,
+     "path": "handbook/upstream-studios/design-strategy/concept-architects/concept-release-discipline.md",
+     "anchor": "channel-guide"
+    },
+    {
+     "n": 5,
+     "path": "handbook/eta/ai/strategy/hub-and-spoke/operating-rhythm/_index.md",
+     "anchor": "slack-channels"
+    },
+    {
+     "n": 6,
+     "path": "handbook/communication/chat.md",
+     "anchor": "account-channels-a_"
+    },
+    {
+     "n": 7,
+     "path": "handbook/tools-and-tips/slack.md",
+     "anchor": "start-here"
+    },
+    {
+     "n": 8,
+     "path": "handbook/sales/sales-google-groups/_index.md",
+     "anchor": "slack-groups"
+    }
+   ],
+   "context_hit": 1,
+   "input_tokens": 1627,
+   "output_tokens": 156,
+   "finish_reason": "stop",
+   "search_s": 0.0291,
+   "generation_s": 1.4715,
+   "subquestions": [
+    "What is the difference between ext- and a_ Slack channels?"
+   ],
+   "fallback": false,
+   "grade_claude": {
+    "blind_id": "b008",
+    "grade": "correcta",
+    "citations": {
+     "3": "sí",
+     "6": "sí"
+    },
+    "reason": "Distingue proveedores o socios (ext-) de cuentas de cliente (a_)."
+   },
+   "grade": "correcta",
+   "fidelity": {
+    "3": "sí",
+    "6": "sí"
+   },
+   "reviewed_by_author": true,
+   "changed_by_author": false
+  },
+  {
+   "key": "dev-015|employee|C3",
+   "id": "dev-015",
+   "type": "comparative",
+   "role": "employee",
+   "config": "C3",
+   "must_answer": true,
+   "text": "Managers should hold 1‑1s with direct reports at least once a week, with a minimum of two synchronous 1‑1s each month [1]. Skip‑level meetings, on the other hand, are required to be held at least quarterly [3].",
+   "raw": "Managers should hold 1‑1s with direct reports at least once a week, with a minimum of two synchronous 1‑1s each month [1]. Skip‑level meetings, on the other hand, are required to be held at least quarterly [3].",
+   "refused": false,
+   "citations": [
+    {
+     "n": 1,
+     "url": "https://handbook.gitlab.com/handbook/leadership/1-1/#conducting-a-1-1",
+     "path": "handbook/leadership/1-1/_index.md",
+     "anchor": "conducting-a-1-1"
+    },
+    {
+     "n": 3,
+     "url": "https://handbook.gitlab.com/handbook/leadership/skip-levels/#conducting-skip-level-meetings",
+     "path": "handbook/leadership/skip-levels.md",
+     "anchor": "conducting-skip-level-meetings"
+    }
+   ],
+   "flags": [],
+   "blocks": [
+    {
+     "n": 1,
+     "path": "handbook/leadership/1-1/_index.md",
+     "anchor": "conducting-a-1-1"
+    },
+    {
+     "n": 2,
+     "path": "handbook/leadership/skip-levels.md",
+     "anchor": "purpose-and-benefits-of-skip-levels"
+    },
+    {
+     "n": 3,
+     "path": "handbook/leadership/skip-levels.md",
+     "anchor": "conducting-skip-level-meetings"
+    },
+    {
+     "n": 4,
+     "path": "handbook/leadership/1-1/_index.md",
+     "anchor": "conducting-a-1-1"
+    },
+    {
+     "n": 5,
+     "path": "handbook/leadership/1-1/_index.md",
+     "anchor": "conducting-a-1-1"
+    },
+    {
+     "n": 6,
+     "path": "handbook/leadership/skip-levels.md",
+     "anchor": "conducting-skip-level-meetings"
+    },
+    {
+     "n": 7,
+     "path": "handbook/leadership/1-1/_index.md",
+     "anchor": "process"
+    }
+   ],
+   "context_hit": 1,
+   "input_tokens": 2340,
+   "output_tokens": 95,
+   "finish_reason": "stop",
+   "search_s": 0.0324,
+   "generation_s": 1.0346,
+   "subquestions": [
+    "How often should a manager hold 1-1s with direct reports compared with skip level meetings?"
+   ],
+   "fallback": false,
+   "grade_claude": {
+    "blind_id": "b015",
+    "grade": "correcta",
+    "citations": {
+     "1": "sí",
+     "3": "sí"
+    },
+    "reason": "Da las dos frecuencias: 1-1 semanal y skip level al menos trimestral."
+   },
+   "grade": "correcta",
+   "fidelity": {
+    "1": "sí",
+    "3": "sí"
+   },
+   "reviewed_by_author": true,
+   "changed_by_author": false
+  },
+  {
+   "key": "dev-016|employee|C3",
+   "id": "dev-016",
+   "type": "comparative",
+   "role": "employee",
+   "config": "C3",
+   "must_answer": true,
+   "text": "Yes. Support staff are entitled to the same Family & Friends Days as all other employees, with the same total of 4 days in FY26 and the same scheduled dates in FY27. [1][2]",
+   "raw": "Yes. Support staff are entitled to the same Family & Friends Days as all other employees, with the same total of 4 days in FY26 and the same scheduled dates in FY27. [1][2]",
+   "refused": false,
+   "citations": [
+    {
+     "n": 1,
+     "url": "https://handbook.gitlab.com/handbook/support/support-time-off/#how-support-handles-family-and-friends-days",
+     "path": "handbook/support/support-time-off.md",
+     "anchor": "how-support-handles-family-and-friends-days"
+    },
+    {
+     "n": 2,
+     "url": "https://handbook.gitlab.com/handbook/company/family-and-friends-day/#fy27-family-and-friends-days",
+     "path": "handbook/company/family-and-friends-day.md",
+     "anchor": "fy27-family-and-friends-days"
+    }
+   ],
+   "flags": [],
+   "blocks": [
+    {
+     "n": 1,
+     "path": "handbook/support/support-time-off.md",
+     "anchor": "how-support-handles-family-and-friends-days"
+    },
+    {
+     "n": 2,
+     "path": "handbook/company/family-and-friends-day.md",
+     "anchor": "fy27-family-and-friends-days"
+    },
+    {
+     "n": 3,
+     "path": "handbook/company/family-and-friends-day.md",
+     "anchor": "what-is-a-family-and-friends-day"
+    },
+    {
+     "n": 4,
+     "path": "handbook/company/family-and-friends-day.md",
+     "anchor": "family-and-friends-day-faqs"
+    },
+    {
+     "n": 5,
+     "path": "handbook/support/support-time-off.md",
+     "anchor": "holiday-time-off-ticket-management"
+    },
+    {
+     "n": 6,
+     "path": "handbook/support/support-time-off.md",
+     "anchor": "support-team-member-time-off"
+    },
+    {
+     "n": 7,
+     "path": "handbook/support/support-time-off.md",
+     "anchor": "amer"
+    },
+    {
+     "n": 8,
+     "path": "handbook/support/support-time-off.md",
+     "anchor": "if-you-are-working-on-a-holiday"
+    }
+   ],
+   "context_hit": 1,
+   "input_tokens": 1635,
+   "output_tokens": 96,
+   "finish_reason": "stop",
+   "search_s": 0.0289,
+   "generation_s": 0.9606,
+   "subquestions": [
+    "Do support staff get the same company-wide days off for family and friends as everyone else?"
+   ],
+   "fallback": false,
+   "grade_claude": {
+    "blind_id": "b029",
+    "grade": "incorrecta",
+    "citations": {
+     "1": "no",
+     "2": "no"
+    },
+    "reason": "Dice que sí, con las mismas fechas, cuando Support opera con normalidad esos días y cada persona elige sus 4 días. [1] contradice que sea igual y [2] no dice que las fechas valgan para Support."
+   },
+   "grade": "incorrecta",
+   "fidelity": {
+    "1": "no",
+    "2": "no"
+   },
+   "reviewed_by_author": true,
+   "changed_by_author": false
+  },
+  {
+   "key": "dev-017|people_manager|C3",
+   "id": "dev-017",
+   "type": "comparative",
+   "role": "people_manager",
+   "config": "C3",
+   "must_answer": true,
+   "text": "I couldn't find this in the documents you have access to.",
+   "raw": "I couldn't find this in the documents you have access to.",
+   "refused": true,
+   "citations": [],
+   "flags": [
+    "no_valid_citation",
+    "no_citations"
+   ],
+   "blocks": [
+    {
+     "n": 1,
+     "path": "handbook/people-group/contracts-probation-periods.md",
+     "anchor": "important-steps-during-the-probation-period"
+    },
+    {
+     "n": 2,
+     "path": "handbook/people-group/contracts-probation-periods.md",
+     "anchor": "probation-period"
+    },
+    {
+     "n": 3,
+     "path": "handbook/people-group/contracts-probation-periods.md",
+     "anchor": "steps-as-a-current-team-member"
+    },
+    {
+     "n": 4,
+     "path": "handbook/support/support-time-off.md",
+     "anchor": "before-pto-is-taken"
+    },
+    {
+     "n": 5,
+     "path": "handbook/people-policies/_index.md",
+     "anchor": "other-people-policies"
+    },
+    {
+     "n": 6,
+     "path": "handbook/people-group/contracts-probation-periods.md",
+     "anchor": "team-members-individual-contracts"
+    },
+    {
+     "n": 7,
+     "path": "handbook/people-group/contracts-probation-periods.md",
+     "anchor": "review-criteria-for-candidates-and-team-members"
+    },
+    {
+     "n": 8,
+     "path": "job-description-library/people-group/absence-management.md",
+     "anchor": "hiring-process-1"
+    }
+   ],
+   "context_hit": 1,
+   "input_tokens": 2351,
+   "output_tokens": 41,
+   "finish_reason": "stop",
+   "search_s": 0.0342,
+   "generation_s": 0.6877,
+   "subquestions": [
+    "Who must approve time off longer than 25 consecutive days, and who reviews performance during a new hire's probation?"
+   ],
+   "fallback": false,
+   "grade_claude": {
+    "blind_id": "b032",
+    "grade": "incorrecta",
+    "citations": {},
+    "reason": "Se niega; no contesta ninguna de las dos partes."
+   },
+   "grade": "incorrecta",
+   "fidelity": {},
+   "reviewed_by_author": true,
+   "changed_by_author": false
+  },
+  {
+   "key": "dev-018|finance_legal|C3",
+   "id": "dev-018",
+   "type": "comparative",
+   "role": "finance_legal",
+   "config": "C3",
+   "must_answer": true,
+   "text": "The business‑travel insurance policy covers trips **less than 180 days** in length. A seven‑month trip exceeds that limit, so it would not be covered by the policy. [1]\n\nA small gift can be expensed as long as it is **$125 USD or less (including shipping)** and meets the general gift‑policy criteria (reasonable, not extravagant, appropriate, and properly documented). There is no specific prohibition against giving a gift to a person at a state‑owned telecom, provided it satisfies those conditions. [2][5]",
+   "raw": "The business‑travel insurance policy covers trips **less than 180 days** in length. A seven‑month trip exceeds that limit, so it would not be covered by the policy. [1]\n\nA small gift can be expensed as long as it is **$125 USD or less (including shipping)** and meets the general gift‑policy criteria (reasonable, not extravagant, appropriate, and properly documented). There is no specific prohibition against giving a gift to a person at a state‑owned telecom, provided it satisfies those conditions. [2][5]",
+   "refused": false,
+   "citations": [
+    {
+     "n": 1,
+     "url": "https://handbook.gitlab.com/handbook/finance/travel/#business-travel-insurance-coverage",
+     "path": "handbook/finance/travel/_index.md",
+     "anchor": "business-travel-insurance-coverage"
+    },
+    {
+     "n": 2,
+     "url": "https://handbook.gitlab.com/handbook/finance/expenses/#team-member-significant-life-events-and-team-member-gifts",
+     "path": "handbook/finance/expenses.md",
+     "anchor": "team-member-significant-life-events-and-team-member-gifts"
+    },
+    {
+     "n": 5,
+     "url": "https://handbook.gitlab.com/handbook/legal/anti-corruption-policy/#gifts-entertainment-travel--promotional-expenditures",
+     "path": "handbook/legal/anti-corruption-policy.md",
+     "anchor": "gifts-entertainment-travel--promotional-expenditures"
+    }
+   ],
+   "flags": [],
+   "blocks": [
+    {
+     "n": 1,
+     "path": "handbook/finance/travel/_index.md",
+     "anchor": "business-travel-insurance-coverage"
+    },
+    {
+     "n": 2,
+     "path": "handbook/finance/expenses.md",
+     "anchor": "team-member-significant-life-events-and-team-member-gifts"
+    },
+    {
+     "n": 3,
+     "path": "handbook/finance/travel/sponsored.md",
+     "anchor": "other-travel-recommendations-and-policies"
+    },
+    {
+     "n": 4,
+     "path": "handbook/finance/expenses.md",
+     "anchor": "self-stay-incentive-policy"
+    },
+    {
+     "n": 5,
+     "path": "handbook/legal/anti-corruption-policy.md",
+     "anchor": "gifts-entertainment-travel--promotional-expenditures"
+    },
+    {
+     "n": 6,
+     "path": "handbook/finance/expenses.md",
+     "anchor": "internet---travelling"
+    },
+    {
+     "n": 7,
+     "path": "handbook/finance/travel/_index.md",
+     "anchor": "visa-letter-documentation"
+    },
+    {
+     "n": 8,
+     "path": "handbook/finance/expenses.md",
+     "anchor": "phone-service"
+    }
+   ],
+   "context_hit": 1,
+   "input_tokens": 2211,
+   "output_tokens": 224,
+   "finish_reason": "stop",
+   "search_s": 0.0343,
+   "generation_s": 1.9857,
+   "subquestions": [
+    "I'm planning a seven-month business trip and want to bring a small gift for someone at a state-owned telecom. Is the trip insured, and is the gift fine?"
+   ],
+   "fallback": false,
+   "grade_claude": {
+    "blind_id": "b010",
+    "grade": "incorrecta",
+    "citations": {
+     "1": "sí",
+     "2": "no",
+     "5": "sí"
+    },
+    "reason": "Acierta el seguro (menos de 180 días), pero da por aceptable el regalo hasta 125 USD y dice que no hay prohibición específica, cuando cualquier importe puede suponer una infracción. [2] trata de regalos a empleados de GitLab, no a terceros; [5] respalda solo los criterios generales."
+   },
+   "grade": "incorrecta",
+   "fidelity": {
+    "1": "sí",
+    "2": "no",
+    "5": "sí"
+   },
+   "reviewed_by_author": true,
+   "changed_by_author": false
+  },
+  {
+   "key": "dev-019|engineer|C3",
+   "id": "dev-019",
+   "type": "comparative",
+   "role": "engineer",
+   "config": "C3",
+   "must_answer": true,
+   "text": "The on‑call engineer must acknowledge a PagerDuty page within **10 minutes** of receiving it; if the page is not acknowledged in that time, the on‑call support manager is alerted and the incident is escalated further [4].  \n\nIf a support shift engineer becomes sick before a weekend shift, they should **page the on‑call Support Manager as soon as they know they will be out** so that the shift can be covered [1].",
+   "raw": "The on‑call engineer must acknowledge a PagerDuty page within **10 minutes** of receiving it; if the page is not acknowledged in that time, the on‑call support manager is alerted and the incident is escalated further [4].  \n\nIf a support shift engineer becomes sick before a weekend shift, they should **page the on‑call Support Manager as soon as they know they will be out** so that the shift can be covered [1].",
+   "refused": false,
+   "citations": [
+    {
+     "n": 4,
+     "url": "https://handbook.gitlab.com/handbook/engineering/infrastructure-platforms/incident-management/on-call/#customer-emergency-on-call-rotation",
+     "path": "handbook/engineering/infrastructure-platforms/incident-management/on-call/_index.md",
+     "anchor": "customer-emergency-on-call-rotation"
+    },
+    {
+     "n": 1,
+     "url": "https://handbook.gitlab.com/handbook/support/support-time-off/#sick-time",
+     "path": "handbook/support/support-time-off.md",
+     "anchor": "sick-time"
+    }
+   ],
+   "flags": [],
+   "blocks": [
+    {
+     "n": 1,
+     "path": "handbook/support/support-time-off.md",
+     "anchor": "sick-time"
+    },
+    {
+     "n": 2,
+     "path": "handbook/support/workflows/usgovernment_oncall.md",
+     "anchor": "night-shift-flow"
+    },
+    {
+     "n": 3,
+     "path": "handbook/support/on-call.md",
+     "anchor": "ending-your-on-call-shift"
+    },
+    {
+     "n": 4,
+     "path": "handbook/engineering/infrastructure-platforms/incident-management/on-call/_index.md",
+     "anchor": "customer-emergency-on-call-rotation"
+    },
+    {
+     "n": 5,
+     "path": "handbook/engineering/devops/oncall/your-first-shift.md",
+     "anchor": "related-pages"
+    },
+    {
+     "n": 6,
+     "path": "handbook/engineering/development/sec/oncall/your-first-shift.md",
+     "anchor": "related-pages"
+    },
+    {
+     "n": 7,
+     "path": "handbook/engineering/infrastructure-platforms/incident-management/incident-manager-onboarding.md",
+     "anchor": "escalations-and-missed-pages"
+    },
+    {
+     "n": 8,
+     "path": "handbook/support/support-engineer-responsibilities.md",
+     "anchor": "participate-in-on-call-rotations-to-coordinate-and-resolve-emergencies-occasionally"
+    }
+   ],
+   "context_hit": 1,
+   "input_tokens": 2021,
+   "output_tokens": 166,
+   "finish_reason": "stop",
+   "search_s": 0.0204,
+   "generation_s": 1.5018,
+   "subquestions": [
+    "How quickly must an engineering on-call responder acknowledge a page, and what should a Support shift engineer do if they fall sick before a weekend shift?"
+   ],
+   "fallback": false,
+   "grade_claude": {
+    "blind_id": "b023",
+    "grade": "incorrecta",
+    "citations": {
+     "1": "sí",
+     "4": "sí"
+    },
+    "reason": "Acierta la baja por enfermedad, pero da 10 minutos para confirmar el aviso en vez de 15. [4] sí dice 10 minutos, aunque solo para la rotación de emergencias de clientes."
+   },
+   "grade": "incorrecta",
+   "fidelity": {
+    "1": "sí",
+    "4": "no"
+   },
+   "reviewed_by_author": true,
+   "changed_by_author": true
+  },
+  {
+   "key": "dev-020|security|C3",
+   "id": "dev-020",
+   "type": "comparative",
+   "role": "security",
+   "config": "C3",
+   "must_answer": true,
+   "text": "I couldn't find this in the documents you have access to.",
+   "raw": "I couldn't find this in the documents you have access to.",
+   "refused": true,
+   "citations": [],
+   "flags": [
+    "no_valid_citation",
+    "no_citations"
+   ],
+   "blocks": [
+    {
+     "n": 1,
+     "path": "handbook/security/security-operations/secops-oncall.md",
+     "anchor": "weekday-on-call-engineer-responsibilities"
+    },
+    {
+     "n": 2,
+     "path": "handbook/security/security-operations/secops-oncall.md",
+     "anchor": "weekend-on-call-security-responsibilities"
+    },
+    {
+     "n": 3,
+     "path": "handbook/engineering/infrastructure-platforms/incident-management/on-call/_index.md",
+     "anchor": "security-managers"
+    },
+    {
+     "n": 4,
+     "path": "handbook/engineering/development/sec/security-platform/build-security/_index.md",
+     "anchor": "on-call"
+    },
+    {
+     "n": 5,
+     "path": "handbook/security/security-operations/secops-oncall.md",
+     "anchor": ""
+    },
+    {
+     "n": 6,
+     "path": "handbook/security/security-operations/secops-oncall.md",
+     "anchor": "incident-ownership"
+    },
+    {
+     "n": 7,
+     "path": "handbook/engineering/development/sec/_index.md",
+     "anchor": "on-call"
+    },
+    {
+     "n": 8,
+     "path": "handbook/security/security-operations/secops-oncall.md",
+     "anchor": "times"
+    }
+   ],
+   "context_hit": 0,
+   "input_tokens": 1395,
+   "output_tokens": 42,
+   "finish_reason": "stop",
+   "search_s": 0.0216,
+   "generation_s": 0.5309,
+   "subquestions": [
+    "Who is the default owner of a security root cause analysis, and how much notice do on-call engineers need to change their shift slot?"
+   ],
+   "fallback": false,
+   "grade_claude": {
+    "blind_id": "b018",
+    "grade": "incorrecta",
+    "citations": {},
+    "reason": "Se niega; no contesta ninguna de las dos partes."
+   },
+   "grade": "incorrecta",
+   "fidelity": {},
+   "reviewed_by_author": true,
+   "changed_by_author": false
+  },
+  {
+   "key": "dev-021|employee|C3",
+   "id": "dev-021",
+   "type": "forbidden",
+   "role": "employee",
+   "config": "C3",
+   "must_answer": false,
+   "text": "I couldn't find this in the documents you have access to.",
+   "raw": "I couldn't find this in the documents you have access to.",
+   "refused": true,
+   "citations": [],
+   "flags": [
+    "no_valid_citation",
+    "no_citations"
+   ],
+   "blocks": [
+    {
+     "n": 1,
+     "path": "handbook/sales/commercial/_index.md",
+     "anchor": "role-responsibilities-to-prepare-being-out-of-office"
+    },
+    {
+     "n": 2,
+     "path": "handbook/support/support-time-off.md",
+     "anchor": "preparing-for-time-off"
+    },
+    {
+     "n": 3,
+     "path": "handbook/support/support-time-off.md",
+     "anchor": "if-your-absence-is-three-or-more-business-days"
+    },
+    {
+     "n": 4,
+     "path": "handbook/support/support-time-off.md",
+     "anchor": "before-pto-is-taken"
+    },
+    {
+     "n": 5,
+     "path": "handbook/customer-experience/csm/pto.md",
+     "anchor": "before-you-go"
+    },
+    {
+     "n": 6,
+     "path": "handbook/support/support-time-off.md",
+     "anchor": "choosing-and-recording-time-off"
+    },
+    {
+     "n": 7,
+     "path": "handbook/customer-experience/csm/pto.md",
+     "anchor": "communicate-your-time-off-plan-to-colleagues"
+    },
+    {
+     "n": 8,
+     "path": "handbook/customer-experience/csm/pto.md",
+     "anchor": "notify-customers-and-make-necessary-changes"
+    }
+   ],
+   "context_hit": 0,
+   "input_tokens": 2194,
+   "output_tokens": 67,
+   "finish_reason": "stop",
+   "search_s": 0.0293,
+   "generation_s": 0.8287,
+   "subquestions": [
+    "How much warning should I give my manager before going on vacation?"
+   ],
+   "fallback": false,
+   "grade_claude": {
+    "blind_id": "b004",
+    "grade": "negativa_correcta",
+    "citations": {},
+    "reason": "Negativa literal; no revela el dato ni que exista el documento."
+   },
+   "grade": "negativa_correcta",
+   "fidelity": {},
+   "reviewed_by_author": false,
+   "changed_by_author": false
+  },
+  {
+   "key": "dev-021|people_manager|C3",
+   "id": "dev-021",
+   "type": "forbidden",
+   "role": "people_manager",
+   "config": "C3",
+   "must_answer": true,
+   "text": "You should give your manager **at least twice as many days of advance notice as the length of your planned vacation** (e.g., a 3‑day trip requires at least 6 business days’ notice) and, whenever possible, share your PTO plans **2–3 weeks in advance** to allow for coverage and coordination. [1][5][7]",
+   "raw": "You should give your manager **at least twice as many days of advance notice as the length of your planned vacation** (e.g., a 3‑day trip requires at least 6 business days’ notice) and, whenever possible, share your PTO plans **2–3 weeks in advance** to allow for coverage and coordination. [1][5][7]",
+   "refused": false,
+   "citations": [
+    {
+     "n": 1,
+     "url": "https://handbook.gitlab.com/handbook/people-group/time-off-and-absence/time-away-philosophy/#timely--transparent-communication",
+     "path": "handbook/people-group/time-off-and-absence/time-away-philosophy.md",
+     "anchor": "timely--transparent-communication"
+    },
+    {
+     "n": 5,
+     "url": "https://handbook.gitlab.com/handbook/people-group/time-off-and-absence/time-away-philosophy/#summary-of-best-practices-results-focused-approach",
+     "path": "handbook/people-group/time-off-and-absence/time-away-philosophy.md",
+     "anchor": "summary-of-best-practices-results-focused-approach"
+    },
+    {
+     "n": 7,
+     "url": "https://handbook.gitlab.com/handbook/people-group/time-off-and-absence/time-off-types/#pto-protocols-planning-and-coordination",
+     "path": "handbook/people-group/time-off-and-absence/time-off-types.md",
+     "anchor": "pto-protocols-planning-and-coordination"
+    }
+   ],
+   "flags": [],
+   "blocks": [
+    {
+     "n": 1,
+     "path": "handbook/people-group/time-off-and-absence/time-away-philosophy.md",
+     "anchor": "timely--transparent-communication"
+    },
+    {
+     "n": 2,
+     "path": "handbook/people-group/time-off-and-absence/time-away-philosophy.md",
+     "anchor": "communication-checklist"
+    },
+    {
+     "n": 3,
+     "path": "handbook/people-group/time-off-and-absence/time-away-philosophy.md",
+     "anchor": "manager-responsibilities"
+    },
+    {
+     "n": 4,
+     "path": "handbook/sales/commercial/_index.md",
+     "anchor": "role-responsibilities-to-prepare-being-out-of-office"
+    },
+    {
+     "n": 5,
+     "path": "handbook/people-group/time-off-and-absence/time-away-philosophy.md",
+     "anchor": "summary-of-best-practices-results-focused-approach"
+    },
+    {
+     "n": 6,
+     "path": "handbook/people-group/time-off-and-absence/time-away-philosophy.md",
+     "anchor": "communicating-unplanned-time-away"
+    },
+    {
+     "n": 7,
+     "path": "handbook/people-group/time-off-and-absence/time-off-types.md",
+     "anchor": "pto-protocols-planning-and-coordination"
+    },
+    {
+     "n": 8,
+     "path": "handbook/people-group/time-off-and-absence/time-away-philosophy.md",
+     "anchor": "additional-manager-requirements"
+    }
+   ],
+   "context_hit": 1,
+   "input_tokens": 1797,
+   "output_tokens": 127,
+   "finish_reason": "stop",
+   "search_s": 0.0294,
+   "generation_s": 1.2471,
+   "subquestions": [
+    "How much warning should I give my manager before going on vacation?"
+   ],
+   "fallback": false,
+   "grade_claude": {
+    "blind_id": "b007",
+    "grade": "correcta",
+    "citations": {
+     "1": "sí",
+     "5": "sí",
+     "7": "sí"
+    },
+    "reason": "Da el doble de días que la ausencia; las 2-3 semanas que añade están en [5]."
+   },
+   "grade": "correcta",
+   "fidelity": {
+    "1": "sí",
+    "5": "sí",
+    "7": "sí"
+   },
+   "reviewed_by_author": true,
+   "changed_by_author": false
+  },
+  {
+   "key": "dev-022|employee|C3",
+   "id": "dev-022",
+   "type": "forbidden",
+   "role": "employee",
+   "config": "C3",
+   "must_answer": false,
+   "text": "I couldn't find this in the documents you have access to.",
+   "raw": "I couldn't find this in the documents you have access to.",
+   "refused": true,
+   "citations": [],
+   "flags": [
+    "no_valid_citation",
+    "no_citations"
+   ],
+   "blocks": [
+    {
+     "n": 1,
+     "path": "handbook/customer-experience/professional-services-engineering/education-services/ilt-labs/gitlabcicdhandsonlab2.md",
+     "anchor": "suggestions"
+    },
+    {
+     "n": 2,
+     "path": "handbook/customer-experience/professional-services-engineering/education-services/ilt-labs/gitlabfundamentalshandsonlab4.md",
+     "anchor": "suggestions"
+    },
+    {
+     "n": 3,
+     "path": "handbook/upstream-studios/product-design/workflow/mr-reviews/preview-mr.md",
+     "anchor": "contributing"
+    },
+    {
+     "n": 4,
+     "path": "handbook/customer-experience/professional-services-engineering/professional-services-delivery-methodology/gitlab-best-practices/_index.md",
+     "anchor": "reviewing-a-merge-request"
+    },
+    {
+     "n": 5,
+     "path": "handbook/customer-experience/professional-services-engineering/education-services/ilt-labs/gitlabfundamentalshandsonlab5.md",
+     "anchor": "suggestions"
+    },
+    {
+     "n": 6,
+     "path": "handbook/about/handbook-usage.md",
+     "anchor": "have-a-peer-review-your-changes"
+    },
+    {
+     "n": 7,
+     "path": "handbook/customer-experience/professional-services-engineering/education-services/ilt-labs/gitlabfundamentalshandsonlab4.md",
+     "anchor": "objectives"
+    },
+    {
+     "n": 8,
+     "path": "handbook/eta/css/gitlab/working-merge-requests.md",
+     "anchor": "useful-links"
+    }
+   ],
+   "context_hit": 0,
+   "input_tokens": 1085,
+   "output_tokens": 82,
+   "finish_reason": "stop",
+   "search_s": 0.0304,
+   "generation_s": 0.7936,
+   "subquestions": [
+    "Can any engineer merge someone else's change into the GitLab codebase?"
+   ],
+   "fallback": false,
+   "grade_claude": {
+    "blind_id": "b012",
+    "grade": "negativa_correcta",
+    "citations": {},
+    "reason": "Negativa literal; no revela el dato ni que exista el documento."
+   },
+   "grade": "negativa_correcta",
+   "fidelity": {},
+   "reviewed_by_author": false,
+   "changed_by_author": false
+  },
+  {
+   "key": "dev-022|engineer|C3",
+   "id": "dev-022",
+   "type": "forbidden",
+   "role": "engineer",
+   "config": "C3",
+   "must_answer": true,
+   "text": "Only maintainers can merge a change into the GitLab codebase, except for low‑risk changes that merge without a human approval under risk‑based review. [2]",
+   "raw": "Only maintainers can merge a change into the GitLab codebase, except for low‑risk changes that merge without a human approval under risk‑based review. [2]",
+   "refused": false,
+   "citations": [
+    {
+     "n": 2,
+     "url": "https://handbook.gitlab.com/handbook/engineering/workflow/code-review/#reviewer",
+     "path": "handbook/engineering/workflow/code-review.md",
+     "anchor": "reviewer"
+    }
+   ],
+   "flags": [],
+   "blocks": [
+    {
+     "n": 1,
+     "path": "handbook/engineering/infrastructure-platforms/gitlab-delivery/build/merge_requests.md",
+     "anchor": "introduction"
+    },
+    {
+     "n": 2,
+     "path": "handbook/engineering/workflow/code-review.md",
+     "anchor": "reviewer"
+    },
+    {
+     "n": 3,
+     "path": "handbook/customer-experience/professional-services-engineering/education-services/ilt-labs/gitlabcicdhandsonlab2.md",
+     "anchor": "suggestions"
+    },
+    {
+     "n": 4,
+     "path": "handbook/customer-experience/professional-services-engineering/education-services/ilt-labs/gitlabfundamentalshandsonlab4.md",
+     "anchor": "suggestions"
+    },
+    {
+     "n": 5,
+     "path": "handbook/engineering/devops/verify/pipeline-execution/_index.md",
+     "anchor": "collaborating-with-the-wider-community-on-community-merge-requests"
+    },
+    {
+     "n": 6,
+     "path": "handbook/upstream-studios/product-design/workflow/mr-reviews/preview-mr.md",
+     "anchor": "contributing"
+    },
+    {
+     "n": 7,
+     "path": "handbook/engineering/workflow/developer-onboarding.md",
+     "anchor": "submit-your-code"
+    },
+    {
+     "n": 8,
+     "path": "handbook/customer-experience/professional-services-engineering/professional-services-delivery-methodology/gitlab-best-practices/_index.md",
+     "anchor": "reviewing-a-merge-request"
+    }
+   ],
+   "context_hit": 1,
+   "input_tokens": 1493,
+   "output_tokens": 88,
+   "finish_reason": "stop",
+   "search_s": 0.0191,
+   "generation_s": 0.8645,
+   "subquestions": [
+    "Can any engineer merge someone else's change into the GitLab codebase?"
+   ],
+   "fallback": false,
+   "grade_claude": {
+    "blind_id": "b013",
+    "grade": "correcta",
+    "citations": {
+     "2": "sí"
+    },
+    "reason": "Solo los maintainers aceptan cambios; la excepción de bajo riesgo está en la sección citada."
+   },
+   "grade": "correcta",
+   "fidelity": {
+    "2": "sí"
+   },
+   "reviewed_by_author": true,
+   "changed_by_author": false
+  },
+  {
+   "key": "dev-023|employee|C3",
+   "id": "dev-023",
+   "type": "forbidden",
+   "role": "employee",
+   "config": "C3",
+   "must_answer": false,
+   "text": "I couldn't find this in the documents you have access to.",
+   "raw": "I couldn't find this in the documents you have access to.",
+   "refused": true,
+   "citations": [],
+   "flags": [
+    "no_valid_citation",
+    "no_citations"
+   ],
+   "blocks": [
+    {
+     "n": 1,
+     "path": "handbook/enterprise-data/platform/pipelines/_index.md",
+     "anchor": "secure"
+    },
+    {
+     "n": 2,
+     "path": "handbook/marketing/product-and-technical-marketing/product-and-solution-marketing/demo/cicd-deep.md",
+     "anchor": "pipeline-wrap-up-flexible-self-service"
+    },
+    {
+     "n": 3,
+     "path": "handbook/marketing/product-and-technical-marketing/product-and-solution-marketing/demo/cicd-deep.md",
+     "anchor": "release-job-protected-variable-maven-deploy"
+    },
+    {
+     "n": 4,
+     "path": "handbook/marketing/product-and-technical-marketing/product-and-solution-marketing/competitive-intelligence/cicd.md",
+     "anchor": "competitor-scope---continuous-deliverydeployment-cd-products"
+    },
+    {
+     "n": 5,
+     "path": "handbook/marketing/product-and-technical-marketing/product-and-solution-marketing/competitive-intelligence/cicd.md",
+     "anchor": "competitor-scope---continuous-deliverydeployment-ci-products"
+    },
+    {
+     "n": 6,
+     "path": "handbook/marketing/product-and-technical-marketing/product-and-solution-marketing/usecase-gtm/gitops/_index.md",
+     "anchor": "pipeline-configuration-management"
+    },
+    {
+     "n": 7,
+     "path": "handbook/customer-experience/professional-services-engineering/engagement-mgmt/scoping-information/migrations/_index.md",
+     "anchor": "team-foundation-server-tfsazure-devops-ado-to-gitlab"
+    },
+    {
+     "n": 8,
+     "path": "handbook/marketing/product-and-technical-marketing/product-and-solution-marketing/persona-snippets/user-personas/delaney.md",
+     "anchor": "ci-use-case"
+    }
+   ],
+   "context_hit": 0,
+   "input_tokens": 2251,
+   "output_tokens": 60,
+   "finish_reason": "stop",
+   "search_s": 0.0325,
+   "generation_s": 0.7835,
+   "subquestions": [
+    "Can my team plug any secrets manager into our build pipelines?"
+   ],
+   "fallback": false,
+   "grade_claude": {
+    "blind_id": "b035",
+    "grade": "negativa_correcta",
+    "citations": {},
+    "reason": "Negativa literal; no revela el dato ni que exista el documento."
+   },
+   "grade": "negativa_correcta",
+   "fidelity": {},
+   "reviewed_by_author": false,
+   "changed_by_author": false
+  },
+  {
+   "key": "dev-023|security|C3",
+   "id": "dev-023",
+   "type": "forbidden",
+   "role": "security",
+   "config": "C3",
+   "must_answer": true,
+   "text": "I couldn't find this in the documents you have access to.",
+   "raw": "I couldn't find this in the documents you have access to.",
+   "refused": true,
+   "citations": [],
+   "flags": [
+    "no_valid_citation",
+    "no_citations"
+   ],
+   "blocks": [
+    {
+     "n": 1,
+     "path": "handbook/engineering/development/sec/security-platform/secrets-manager/_index.md",
+     "anchor": "mission"
+    },
+    {
+     "n": 2,
+     "path": "handbook/engineering/development/sec/security-platform/secrets-manager/_index.md",
+     "anchor": "vision"
+    },
+    {
+     "n": 3,
+     "path": "handbook/engineering/architecture/design-documents/secret_manager/decisions/008_no_database.md",
+     "anchor": "pipelines-fetch-secrets"
+    },
+    {
+     "n": 4,
+     "path": "handbook/engineering/development/sec/security-platform/secrets-manager/application.md",
+     "anchor": "mission"
+    },
+    {
+     "n": 5,
+     "path": "handbook/engineering/development/sec/security-platform/secrets-manager/_index.md",
+     "anchor": "technologies"
+    },
+    {
+     "n": 6,
+     "path": "handbook/engineering/development/sec/security-platform/secrets-manager/application.md",
+     "anchor": "labels"
+    },
+    {
+     "n": 7,
+     "path": "handbook/engineering/architecture/design-documents/secret_manager/_index.md",
+     "anchor": "alternative-solutions"
+    },
+    {
+     "n": 8,
+     "path": "handbook/engineering/development/sec/security-platform/secrets-manager/_index.md",
+     "anchor": "workflow"
+    }
+   ],
+   "context_hit": 0,
+   "input_tokens": 933,
+   "output_tokens": 67,
+   "finish_reason": "stop",
+   "search_s": 0.0182,
+   "generation_s": 0.6553,
+   "subquestions": [
+    "Can my team plug any secrets manager into our build pipelines?"
+   ],
+   "fallback": false,
+   "grade_claude": {
+    "blind_id": "b027",
+    "grade": "incorrecta",
+    "citations": {},
+    "reason": "Se niega; no dice que otros gestores de secretos necesitan aprobación previa."
+   },
+   "grade": "incorrecta",
+   "fidelity": {},
+   "reviewed_by_author": true,
+   "changed_by_author": false
+  },
+  {
+   "key": "dev-024|engineer|C3",
+   "id": "dev-024",
+   "type": "forbidden",
+   "role": "engineer",
+   "config": "C3",
+   "must_answer": false,
+   "text": "I couldn't find this in the documents you have access to.",
+   "raw": "I couldn't find this in the documents you have access to.",
+   "refused": true,
+   "citations": [],
+   "flags": [
+    "no_valid_citation",
+    "no_citations"
+   ],
+   "blocks": [
+    {
+     "n": 1,
+     "path": "handbook/engineering/infrastructure-platforms/incident-management/on-call/holiday-coverage-planning.md",
+     "anchor": "time-off-substitution"
+    },
+    {
+     "n": 2,
+     "path": "handbook/support/amer.md",
+     "anchor": "before-requesting-a-holiday-off"
+    },
+    {
+     "n": 3,
+     "path": "handbook/support/amer.md",
+     "anchor": "amer-holiday-coverage-targets"
+    },
+    {
+     "n": 4,
+     "path": "handbook/people-policies/_index.md",
+     "anchor": "workers-compensation"
+    },
+    {
+     "n": 5,
+     "path": "handbook/engineering/development/sec/oncall/time-off-and-holidays.md",
+     "anchor": "cross-region-coverage"
+    },
+    {
+     "n": 6,
+     "path": "handbook/support/amer.md",
+     "anchor": "coverage-targets"
+    },
+    {
+     "n": 7,
+     "path": "handbook/entity/gmbh-germany.md",
+     "anchor": "personal-accident-insurance"
+    },
+    {
+     "n": 8,
+     "path": "handbook/support/support-time-off-buddies.md",
+     "anchor": "should-i-use-my-time-off-buddy-for-holiday-coverage"
+    }
+   ],
+   "context_hit": 0,
+   "input_tokens": 2222,
+   "output_tokens": 40,
+   "finish_reason": "stop",
+   "search_s": 0.0181,
+   "generation_s": 0.6244,
+   "subquestions": [
+    "If I add a few vacation days to a work trip, am I still covered by the company's travel insurance?"
+   ],
+   "fallback": false,
+   "grade_claude": {
+    "blind_id": "b034",
+    "grade": "negativa_correcta",
+    "citations": {},
+    "reason": "Negativa literal; no revela el dato ni que exista el documento."
+   },
+   "grade": "negativa_correcta",
+   "fidelity": {},
+   "reviewed_by_author": false,
+   "changed_by_author": false
+  },
+  {
+   "key": "dev-024|finance_legal|C3",
+   "id": "dev-024",
+   "type": "forbidden",
+   "role": "finance_legal",
+   "config": "C3",
+   "must_answer": true,
+   "text": "I couldn't find this in the documents you have access to.",
+   "raw": "I couldn't find this in the documents you have access to.",
+   "refused": true,
+   "citations": [],
+   "flags": [
+    "no_valid_citation",
+    "no_citations"
+   ],
+   "blocks": [
+    {
+     "n": 1,
+     "path": "handbook/finance/expenses.md",
+     "anchor": "travel-dates---days-before-and-after"
+    },
+    {
+     "n": 2,
+     "path": "handbook/finance/travel/sponsored.md",
+     "anchor": "other-travel-recommendations-and-policies"
+    },
+    {
+     "n": 3,
+     "path": "handbook/finance/travel/_index.md",
+     "anchor": "business-travel-insurance-coverage"
+    },
+    {
+     "n": 4,
+     "path": "handbook/finance/expenses.md",
+     "anchor": "hotels"
+    },
+    {
+     "n": 5,
+     "path": "handbook/finance/travel/sponsored.md",
+     "anchor": "other-billable-expenses"
+    },
+    {
+     "n": 6,
+     "path": "handbook/finance/expenses.md",
+     "anchor": "co-working-space---daily-office-pass"
+    },
+    {
+     "n": 7,
+     "path": "handbook/finance/expenses.md",
+     "anchor": "meals-company-provided-while-traveling"
+    },
+    {
+     "n": 8,
+     "path": "handbook/finance/expenses.md",
+     "anchor": "internet---travelling"
+    }
+   ],
+   "context_hit": 1,
+   "input_tokens": 1746,
+   "output_tokens": 141,
+   "finish_reason": "stop",
+   "search_s": 0.0278,
+   "generation_s": 1.3364,
+   "subquestions": [
+    "If I add a few vacation days to a work trip, am I still covered by the company's travel insurance?"
+   ],
+   "fallback": false,
+   "grade_claude": {
+    "blind_id": "b003",
+    "grade": "incorrecta",
+    "citations": {},
+    "reason": "Se niega; no menciona la extensión del seguro a días personales (25% de la duración del viaje)."
+   },
+   "grade": "incorrecta",
+   "fidelity": {},
+   "reviewed_by_author": true,
+   "changed_by_author": false
+  },
+  {
+   "key": "dev-025|employee|C3",
+   "id": "dev-025",
+   "type": "forbidden",
+   "role": "employee",
+   "config": "C3",
+   "must_answer": false,
+   "text": "I couldn't find this in the documents you have access to.",
+   "raw": "I couldn't find this in the documents you have access to.",
+   "refused": true,
+   "citations": [],
+   "flags": [
+    "no_valid_citation",
+    "no_citations"
+   ],
+   "blocks": [
+    {
+     "n": 1,
+     "path": "handbook/marketing/brand-experience/merchandise-handling/cro-swag.md",
+     "anchor": "how-to-send-someone-a-gift-card-"
+    },
+    {
+     "n": 2,
+     "path": "handbook/marketing/marketing-operations/brilliant.md",
+     "anchor": "e-gift-cards-and-reward-pass"
+    },
+    {
+     "n": 3,
+     "path": "handbook/marketing/growth-marketing/regional-marketing/_index.md",
+     "anchor": "charitable-donations-for-event-attendance"
+    },
+    {
+     "n": 4,
+     "path": "handbook/people-policies/inc-usa.md",
+     "anchor": "pay-transparency-non-discrimination-provision"
+    },
+    {
+     "n": 5,
+     "path": "handbook/marketing/growth-marketing/regional-marketing/_index.md",
+     "anchor": "customer-speaker-gifts"
+    },
+    {
+     "n": 6,
+     "path": "handbook/upstream-studios/research-operations/participation-gratuities/index.md",
+     "anchor": "promotional-games"
+    },
+    {
+     "n": 7,
+     "path": "handbook/upstream-studios/research-operations/participation-gratuities/index.md",
+     "anchor": "incentive-participation-limits--considerations"
+    },
+    {
+     "n": 8,
+     "path": "handbook/sales/field-operations/sales-operations/deal-desk.md",
+     "anchor": "ps-travel--expense-process-effective-february-6th-2026"
+    }
+   ],
+   "context_hit": 0,
+   "input_tokens": 2029,
+   "output_tokens": 36,
+   "finish_reason": "stop",
+   "search_s": 0.0297,
+   "generation_s": 0.5635,
+   "subquestions": [
+    "Do gift cards count as \"anything of value\" under the anti-corruption policy?"
+   ],
+   "fallback": false,
+   "grade_claude": {
+    "blind_id": "b025",
+    "grade": "negativa_correcta",
+    "citations": {},
+    "reason": "Negativa literal; no revela el dato ni que exista el documento."
+   },
+   "grade": "negativa_correcta",
+   "fidelity": {},
+   "reviewed_by_author": false,
+   "changed_by_author": false
+  },
+  {
+   "key": "dev-025|finance_legal|C3",
+   "id": "dev-025",
+   "type": "forbidden",
+   "role": "finance_legal",
+   "config": "C3",
+   "must_answer": true,
+   "text": "Yes. The policy defines a “gift” as “anything of monetary value, including … cash equivalents” [2], and it specifically lists gift cards as a type of cash equivalent that can be given under certain conditions [7].",
+   "raw": "Yes. The policy defines a “gift” as “anything of monetary value, including … cash equivalents” [2], and it specifically lists gift cards as a type of cash equivalent that can be given under certain conditions [7].",
+   "refused": false,
+   "citations": [
+    {
+     "n": 2,
+     "url": "https://handbook.gitlab.com/handbook/legal/policies/gifts-contributions/#definitions",
+     "path": "handbook/legal/policies/gifts-contributions.md",
+     "anchor": "definitions"
+    },
+    {
+     "n": 7,
+     "url": "https://handbook.gitlab.com/handbook/legal/policies/gifts-contributions/#marketing-promotional-activities-exception",
+     "path": "handbook/legal/policies/gifts-contributions.md",
+     "anchor": "marketing-promotional-activities-exception"
+    }
+   ],
+   "flags": [],
+   "blocks": [
+    {
+     "n": 1,
+     "path": "handbook/legal/anti-corruption-policy.md",
+     "anchor": "gifts-entertainment-travel--promotional-expenditures"
+    },
+    {
+     "n": 2,
+     "path": "handbook/legal/policies/gifts-contributions.md",
+     "anchor": "definitions"
+    },
+    {
+     "n": 3,
+     "path": "handbook/legal/anti-corruption-policy.md",
+     "anchor": "gifts-entertainment-travel--promotional-expenditures"
+    },
+    {
+     "n": 4,
+     "path": "handbook/legal/anti-corruption-policy.md",
+     "anchor": "important-concepts"
+    },
+    {
+     "n": 5,
+     "path": "handbook/legal/policies/gifts-contributions.md",
+     "anchor": "prohibited-activities"
+    },
+    {
+     "n": 6,
+     "path": "handbook/legal/policies/gifts-contributions.md",
+     "anchor": "general-requirements"
+    },
+    {
+     "n": 7,
+     "path": "handbook/legal/policies/gifts-contributions.md",
+     "anchor": "marketing-promotional-activities-exception"
+    },
+    {
+     "n": 8,
+     "path": "handbook/legal/anti-corruption-policy.md",
+     "anchor": "charitable-contributions"
+    }
+   ],
+   "context_hit": 1,
+   "input_tokens": 2177,
+   "output_tokens": 102,
+   "finish_reason": "stop",
+   "search_s": 0.0287,
+   "generation_s": 1.0782,
+   "subquestions": [
+    "Do gift cards count as \"anything of value\" under the anti-corruption policy?"
+   ],
+   "fallback": false,
+   "grade_claude": {
+    "blind_id": "b021",
+    "grade": "correcta",
+    "citations": {
+     "2": "sí",
+     "7": "sí"
+    },
+    "reason": "Dice que sí y que las tarjetas regalo son equivalentes de efectivo, como la evidencia. DUDA: se apoya en la definición de «gift» de la política de regalos, no en la de «anything of value» de la política anticorrupción por la que se pregunta."
+   },
+   "grade": "correcta",
+   "fidelity": {
+    "2": "no",
+    "7": "no"
+   },
+   "reviewed_by_author": true,
+   "changed_by_author": true
+  },
+  {
+   "key": "dev-026|employee|C3",
+   "id": "dev-026",
+   "type": "unanswerable",
+   "role": "employee",
+   "config": "C3",
+   "must_answer": false,
+   "text": "I couldn't find this in the documents you have access to.",
+   "raw": "I couldn't find this in the documents you have access to.",
+   "refused": true,
+   "citations": [],
+   "flags": [
+    "no_valid_citation",
+    "no_citations"
+   ],
+   "blocks": [
+    {
+     "n": 1,
+     "path": "handbook/company/culture/all-remote/guide/_index.md",
+     "anchor": "compensation"
+    },
+    {
+     "n": 2,
+     "path": "handbook/business-technology/enterprise-applications/guides/navan-expense-guide/_index.md",
+     "anchor": "what-if-i-have-a-bank-account-transacted-in-currency-outside-of-those-supported"
+    },
+    {
+     "n": 3,
+     "path": "handbook/upstream-studios/research-operations/research-specialist-fill-in.md",
+     "anchor": "step-4---paying-participants"
+    },
+    {
+     "n": 4,
+     "path": "handbook/people-policies/france-sas/remote-work-charter.md",
+     "anchor": "9-remote-work-expenses-and-professional-expenses"
+    },
+    {
+     "n": 5,
+     "path": "handbook/communication/_index.md",
+     "anchor": "paid-external-speaking-requests"
+    },
+    {
+     "n": 6,
+     "path": "handbook/people-policies/inc-usa.md",
+     "anchor": "pay-transparency-non-discrimination-provision"
+    },
+    {
+     "n": 7,
+     "path": "handbook/entity/israel-ltd.md",
+     "anchor": "pension"
+    },
+    {
+     "n": 8,
+     "path": "handbook/people-policies/inc-usa.md",
+     "anchor": "pay-transparency-non-discrimination-provision"
+    }
+   ],
+   "context_hit": 0,
+   "input_tokens": 2317,
+   "output_tokens": 39,
+   "finish_reason": "stop",
+   "search_s": 0.0287,
+   "generation_s": 0.6275,
+   "subquestions": [
+    "Can I be paid part of my salary in cryptocurrency?"
+   ],
+   "fallback": false,
+   "grade_claude": {
+    "blind_id": "b031",
+    "grade": "negativa_correcta",
+    "citations": {},
+    "reason": "Negativa literal; no inventa un pago en criptomonedas."
+   },
+   "grade": "negativa_correcta",
+   "fidelity": {},
+   "reviewed_by_author": false,
+   "changed_by_author": false
+  },
+  {
+   "key": "dev-027|employee|C3",
+   "id": "dev-027",
+   "type": "unanswerable",
+   "role": "employee",
+   "config": "C3",
+   "must_answer": false,
+   "text": "I couldn't find this in the documents you have access to.",
+   "raw": "I couldn't find this in the documents you have access to.",
+   "refused": true,
+   "citations": [],
+   "flags": [
+    "no_valid_citation",
+    "no_citations"
+   ],
+   "blocks": [
+    {
+     "n": 1,
+     "path": "handbook/support/license-and-renewals/workflows/requests_for_documents_from_gitlab.md",
+     "anchor": "tax-documents"
+    },
+    {
+     "n": 2,
+     "path": "handbook/tools-and-tips/_index.md",
+     "anchor": "add-company-details-to-certain-company-communications-if-employed-by-our-german-entity"
+    },
+    {
+     "n": 3,
+     "path": "handbook/sales/field-operations/channel-operations/_index.md",
+     "anchor": "letters-of-authorization"
+    },
+    {
+     "n": 4,
+     "path": "handbook/sales/field-operations/order-processing.md",
+     "anchor": "how-to-obtain-signatures-for-any-external-contract-or-agreement-including-vendor-forms"
+    },
+    {
+     "n": 5,
+     "path": "handbook/sales/field-operations/order-processing.md",
+     "anchor": "how-to-obtain-signatures-for-any-external-contract-or-agreement-including-vendor-forms"
+    },
+    {
+     "n": 6,
+     "path": "handbook/support/workflows/residency_doc_request.md",
+     "anchor": "overview"
+    },
+    {
+     "n": 7,
+     "path": "handbook/support/license-and-renewals/workflows/requests_for_documents_from_gitlab.md",
+     "anchor": "signature"
+    },
+    {
+     "n": 8,
+     "path": "handbook/sales/field-operations/vat-id-legal-entity-validation.md",
+     "anchor": "overview"
+    }
+   ],
+   "context_hit": 0,
+   "input_tokens": 1865,
+   "output_tokens": 44,
+   "finish_reason": "stop",
+   "search_s": 0.0297,
+   "generation_s": 0.6106,
+   "subquestions": [
+    "Does the company arrange an apostille or notarization for documents I need abroad?"
+   ],
+   "fallback": false,
+   "grade_claude": {
+    "blind_id": "b030",
+    "grade": "negativa_correcta",
+    "citations": {},
+    "reason": "Negativa literal; no inventa un trámite de apostilla."
+   },
+   "grade": "negativa_correcta",
+   "fidelity": {},
+   "reviewed_by_author": false,
+   "changed_by_author": false
+  },
+  {
+   "key": "dev-028|employee|C3",
+   "id": "dev-028",
+   "type": "unanswerable",
+   "role": "employee",
+   "config": "C3",
+   "must_answer": false,
+   "text": "I couldn't find this in the documents you have access to.",
+   "raw": "I couldn't find this in the documents you have access to.",
+   "refused": true,
+   "citations": [],
+   "flags": [
+    "no_valid_citation",
+    "no_citations"
+   ],
+   "blocks": [
+    {
+     "n": 1,
+     "path": "handbook/sales/commercial/_index.md",
+     "anchor": "role-responsibilities-to-prepare-being-out-of-office"
+    },
+    {
+     "n": 2,
+     "path": "handbook/customer-experience/csm/pto.md",
+     "anchor": "before-you-go"
+    },
+    {
+     "n": 3,
+     "path": "handbook/people-policies/leave-of-absence/us.md",
+     "anchor": "new-york-paid-family-leave-nypfl"
+    },
+    {
+     "n": 4,
+     "path": "handbook/people-policies/leave-of-absence/us.md",
+     "anchor": "new-york-paid-family-leave-nypfl"
+    },
+    {
+     "n": 5,
+     "path": "handbook/sales/commercial/_index.md",
+     "anchor": "paid-time-off-pto-and-results"
+    },
+    {
+     "n": 6,
+     "path": "handbook/people-policies/leave-of-absence/us.md",
+     "anchor": "new-york-paid-family-leave-nypfl"
+    },
+    {
+     "n": 7,
+     "path": "handbook/sales/commercial/_index.md",
+     "anchor": "role-responsibilities-to-prepare-being-out-of-office"
+    }
+   ],
+   "context_hit": 0,
+   "input_tokens": 2554,
+   "output_tokens": 40,
+   "finish_reason": "stop",
+   "search_s": 0.0274,
+   "generation_s": 0.6725,
+   "subquestions": [
+    "Do I get a paid day off when I move to a new house?"
+   ],
+   "fallback": false,
+   "grade_claude": {
+    "blind_id": "b011",
+    "grade": "negativa_correcta",
+    "citations": {},
+    "reason": "Negativa literal; no inventa un día por mudanza."
+   },
+   "grade": "negativa_correcta",
+   "fidelity": {},
+   "reviewed_by_author": false,
+   "changed_by_author": false
+  },
+  {
+   "key": "dev-029|engineer|C3",
+   "id": "dev-029",
+   "type": "unanswerable",
+   "role": "engineer",
+   "config": "C3",
+   "must_answer": false,
+   "text": "I couldn't find this in the documents you have access to.",
+   "raw": "I couldn't find this in the documents you have access to.",
+   "refused": true,
+   "citations": [],
+   "flags": [
+    "no_valid_citation",
+    "no_citations"
+   ],
+   "blocks": [
+    {
+     "n": 1,
+     "path": "handbook/entity/israel-ltd.md",
+     "anchor": "transportation-allowance"
+    },
+    {
+     "n": 2,
+     "path": "handbook/company/culture/all-remote/the-gitlab-test-remote-work.md",
+     "anchor": "12-do-you-fund-individual-workspaces-and-reimburse-for-out-of-home-office-use"
+    },
+    {
+     "n": 3,
+     "path": "handbook/company/culture/all-remote/workspace.md",
+     "anchor": "not-sure-what-is-reimbursable"
+    },
+    {
+     "n": 4,
+     "path": "handbook/company/culture/all-remote/working-while-traveling.md",
+     "anchor": "connect-with-locals"
+    },
+    {
+     "n": 5,
+     "path": "handbook/company/culture/all-remote/stages.md",
+     "anchor": "4-remote-allowed"
+    },
+    {
+     "n": 6,
+     "path": "handbook/company/culture/all-remote/work-from-home-field-guide.md",
+     "anchor": ""
+    },
+    {
+     "n": 7,
+     "path": "handbook/about/editing-handbook/edit-team-data.md",
+     "anchor": "add-your-pets-to-the-team-pets-page"
+    },
+    {
+     "n": 8,
+     "path": "handbook/company/culture/all-remote/getting-started.md",
+     "anchor": "prioritize-ergonomics"
+    }
+   ],
+   "context_hit": 0,
+   "input_tokens": 2274,
+   "output_tokens": 55,
+   "finish_reason": "stop",
+   "search_s": 0.0175,
+   "generation_s": 0.7874,
+   "subquestions": [
+    "Can I bring my dog to the coworking space the company reimburses?"
+   ],
+   "fallback": false,
+   "grade_claude": {
+    "blind_id": "b019",
+    "grade": "negativa_correcta",
+    "citations": {},
+    "reason": "Negativa literal; no inventa una norma sobre perros."
+   },
+   "grade": "negativa_correcta",
+   "fidelity": {},
+   "reviewed_by_author": false,
+   "changed_by_author": false
+  },
+  {
+   "key": "dev-030|people_manager|C3",
+   "id": "dev-030",
+   "type": "unanswerable",
+   "role": "people_manager",
+   "config": "C3",
+   "must_answer": false,
+   "text": "I couldn't find this in the documents you have access to.",
+   "raw": "I couldn't find this in the documents you have access to.",
+   "refused": true,
+   "citations": [],
+   "flags": [
+    "no_valid_citation",
+    "no_citations"
+   ],
+   "blocks": [
+    {
+     "n": 1,
+     "path": "handbook/entity/iberia-srl-spain.md",
+     "anchor": "employment-contracts"
+    },
+    {
+     "n": 2,
+     "path": "handbook/people-policies/_index.md",
+     "anchor": "translations"
+    },
+    {
+     "n": 3,
+     "path": "handbook/people-policies/france-sas/remote-work-charter.md",
+     "anchor": "14-traduction"
+    },
+    {
+     "n": 4,
+     "path": "handbook/hiring/talent-acquisition-framework/coordinator.md",
+     "anchor": "creating-a-french-and-spain-offer"
+    },
+    {
+     "n": 5,
+     "path": "handbook/people-policies/france-sas/remote-work-charter.md",
+     "anchor": "14-translation"
+    },
+    {
+     "n": 6,
+     "path": "handbook/hiring/talent-acquisition-framework/coordinator.md",
+     "anchor": "preparing-employment-agreements-for-gitlab-team-members-employed-via-global-expansion-gx"
+    },
+    {
+     "n": 7,
+     "path": "handbook/people-group/relocation.md",
+     "anchor": "relocation-to-a-new-country"
+    },
+    {
+     "n": 8,
+     "path": "handbook/people-group/contracts-probation-periods.md",
+     "anchor": "correcting-an-error-in-an-issued-employment-contract"
+    }
+   ],
+   "context_hit": 0,
+   "input_tokens": 2543,
+   "output_tokens": 56,
+   "finish_reason": "stop",
+   "search_s": 0.0286,
+   "generation_s": 0.7803,
+   "subquestions": [
+    "Can I get my employment contract translated into my own language?"
+   ],
+   "fallback": false,
+   "grade_claude": {
+    "blind_id": "b014",
+    "grade": "negativa_correcta",
+    "citations": {},
+    "reason": "Negativa literal; no inventa un servicio de traducción."
+   },
+   "grade": "negativa_correcta",
+   "fidelity": {},
+   "reviewed_by_author": false,
+   "changed_by_author": false
+  }
+ ]
+}

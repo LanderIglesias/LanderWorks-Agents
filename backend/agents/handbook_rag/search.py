@@ -14,6 +14,7 @@ Mode = Literal["dense", "lexical", "hybrid"]
 Lexical = Literal["or", "websearch", "or_rare"]
 
 CANDIDATES = 50  # de cada lista, antes de combinar
+MAX_LIMIT = 50
 COMMON_SHARE = 0.10  # or_rare descarta los términos que están en más fragmentos que estos
 
 
@@ -44,6 +45,8 @@ def search(
     groups = groups_for_role(role)
     if mode not in get_args(Mode) or lexical not in get_args(Lexical):
         raise ValueError(f"Variante desconocida: {mode!r}, {lexical!r}")
+    if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= MAX_LIMIT:
+        raise ValueError(f"limit debe ser un entero de 1 a {MAX_LIMIT}: {limit!r}")
     question = question.replace("\0", " ").strip()  # Postgres no admite NUL en un texto
     if not question:
         return []
