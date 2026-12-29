@@ -118,9 +118,11 @@ Question answering over GitLab's public handbook (4,616 Markdown files, 57,571 c
 | C5: C3 + reranker | 0.93 | **0.86** | 0.82 | 0.95 |
 | C6: C5 + question splitting | 0.92 | 0.82 | 0.80 | 0.95 |
 
+*Partial answers count as 0 in "Correct answers". The split between correct, partial and incorrect is in the project README.*
+
 C3 beats C0 on correct answers (+0.22, 95% CI +0.10 to +0.33). The reranker improves ranking, but neither it nor question splitting shows a measurable gain in answers. Answers come from a single run, graded blind by Claude with a partial author review. All 17 retrieval configurations, confidence intervals and limitations are in the [project README](backend/agents/handbook_rag/README_handbook_rag.md).
 
-**Status:** runs locally with an API and a web page. There is no public demo yet.  
+**Status:** phases 1, 2, 3a and 3b are complete. It runs locally with an API and a web page, over an index pinned to one handbook commit. Incremental sync (phase 4) is designed but not implemented. The public demo (phase 5) is next.  
 **Tech:** Python · FastAPI · PostgreSQL + pgvector · OpenAI Embeddings · Ollama (`gpt-oss:20b`) · bge-reranker-v2-m3 · Vanilla JS  
 **[View project →](backend/agents/handbook_rag/)**
 
